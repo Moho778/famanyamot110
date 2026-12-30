@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "فمن یمت | پخش آثار مذهبی",
+  "short_name": "فمن یمت",
+  "description": "آرشیو و پخش آثار و مداحی‌های مذهبی",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090909",
+  "theme_color": "#120707",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
