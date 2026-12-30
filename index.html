@@ -246,7 +246,7 @@ footer{color:#777}
     <div class="pro-cover"><div class="cover-glow"></div><img src="./icon.svg" alt="نشان فمن یمت"><span class="cover-caption">F A M A N  Y A M A T</span></div>
     <div class="pro-track-info"><div class="now-title" id="nowPlaying">هنوز اثری انتخاب نشده است</div><div class="pro-subtitle" id="playerSubtitle">یک اثر از فهرست انتخاب کن</div></div>
     <audio id="player" preload="metadata"></audio>
-    <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="currentTime">۰:۰۰</span><span id="duration">۰:۰۰</span></div></div>
+    <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div></div>
     <div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="پخش تصادفی" title="پخش تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار اثر">↻</button></div>
     <div class="pro-tools"><button class="tool-btn" id="sleepToggle" type="button">☾ حالت خواب</button><button class="tool-btn" id="queueToggle" type="button">☷ صف پخش</button><button class="tool-btn" id="setAsToggle" type="button">⋯ تنظیم به‌عنوان</button></div>
     <div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پس از پایان این آهنگ</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
@@ -497,8 +497,8 @@ document.getElementById('localAudioPicker').addEventListener('change',async even
 });
 
 const seekBar=document.getElementById('seekBar');
-const currentTimeLabel=document.getElementById('currentTime');
-const durationLabel=document.getElementById('duration');
+const totalTimeLabel=document.getElementById('totalTime');
+const remainingTimeLabel=document.getElementById('remainingTime');
 const playerSubtitle=document.getElementById('playerSubtitle');
 const playerSource=document.getElementById('playerSource');
 function formatPlayerTime(seconds){
@@ -507,11 +507,12 @@ function formatPlayerTime(seconds){
  return mins.toLocaleString('fa-IR')+':'+String(secs).padStart(2,'0').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 }
 function updatePlayerProgress(){
- const duration=player.duration||0,current=player.currentTime||0;
+ const duration=Number.isFinite(player.duration)?player.duration:0,current=Number.isFinite(player.currentTime)?player.currentTime:0;
+ const remaining=Math.max(0,duration-current);
  seekBar.value=duration?Math.round(current/duration*1000):0;
  seekBar.style.setProperty('--progress',(duration?current/duration*100:0)+'%');
- currentTimeLabel.textContent=formatPlayerTime(current);
- durationLabel.textContent=formatPlayerTime(duration);
+ totalTimeLabel.textContent='مدت کل: '+formatPlayerTime(duration);
+ remainingTimeLabel.textContent='مانده: '+formatPlayerTime(remaining);
 }
 seekBar.addEventListener('input',()=>{
  if(player.duration){player.currentTime=(Number(seekBar.value)/1000)*player.duration;updatePlayerProgress();}
