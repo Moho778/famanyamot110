@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
     paths:
+      - "index.html"
+      - "service-worker.js"
+      - "manifest.webmanifest"
+      - "icon.svg"
+      - "src/**"
       - "offline/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
