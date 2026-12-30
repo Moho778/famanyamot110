@@ -80,13 +80,46 @@ audio{width:100%;height:42px;margin:12px 0 7px;accent-color:var(--gold)}
 footer{text-align:center;color:#766a5a;font-size:10px;padding:24px 12px 5px}
 @media(max-width:720px){.topbar{padding:15px 14px 8px}.brand img{width:52px;height:52px}.admin-btn{padding:9px;font-size:11px}main{padding:8px 12px}.hero{padding:22px 18px}.layout{grid-template-columns:1fr}.player-card{position:static;grid-row:1}.cover{height:145px}.track-list{max-height:350px}.card{padding:15px}}
 @media(min-width:721px){.hero{padding:30px 32px}}
+
+/* بازطراحی رابط: پلیر اصلی و پنل‌های جانبی */
+.layout{display:flex;flex-direction:column;gap:14px}
+.layout>section:first-child{order:2;width:100%}
+.layout>section:last-child{order:1;width:100%;max-width:680px;margin:0 auto}
+.player-card{position:static}
+.library{max-width:900px;margin:0 auto}
+.topbar{max-width:900px}
+.top-actions{flex-wrap:wrap}
+.side-action{border:1px solid var(--line);background:#17110d;color:var(--gold2);border-radius:14px;padding:10px 13px;font-size:12px}
+#pluginDrawer{position:fixed;z-index:1002;top:0;right:0;height:100dvh;width:min(440px,92vw);overflow:auto;background:linear-gradient(160deg,#211710,#100d0b);border-left:1px solid #6c4d28;box-shadow:-18px 0 55px #0009;padding:16px;transform:translateX(110%);transition:transform .25s ease}
+#pluginDrawer.open{transform:translateX(0)}
+#drawerBackdrop{position:fixed;z-index:1001;inset:0;background:#0009;opacity:0;pointer-events:none;transition:opacity .25s}
+#drawerBackdrop.open{opacity:1;pointer-events:auto}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.drawer-head strong{color:var(--gold2);font-size:16px}
+.drawer-close{border:1px solid var(--line);background:#17110d;color:var(--gold2);border-radius:11px;padding:8px 12px}
+#pluginContent{display:grid;gap:14px}
+#pluginContent>.card{margin:0!important}
+#pluginContent #accountCard{width:100%}
+@media(max-width:720px){
+ .topbar{align-items:flex-start}
+ .top-actions{justify-content:flex-end}
+ .side-action,.admin-btn{padding:9px 10px}
+ .cover{height:160px}
+ .player-card{max-width:none}
+}
+
 </style>
 </head>
 <body>
 <header class="topbar">
  <div class="brand"><img src="./icon.svg" alt=""><div><div class="brand-title">فمن یمت</div></div></div>
- <div class="top-actions"><button class="icon-btn install" id="installButton" type="button" aria-label="نصب برنامه">نصب اپ</button><button class="admin-btn" id="adminToggle" type="button">مدیریت</button></div>
+ <div class="top-actions"><button class="side-action" id="libraryToggle" type="button">کتابخانه</button><button class="side-action" id="adminToggle" type="button">افزونه‌ها</button><button class="icon-btn install" id="installButton" type="button" aria-label="نصب برنامه">نصب اپ</button></div>
 </header>
+<div id="drawerBackdrop"></div>
+<aside id="pluginDrawer" aria-label="افزونه‌های برنامه" aria-hidden="true">
+ <div class="drawer-head"><strong>افزونه‌های فمن یمت</strong><button class="drawer-close" id="closePlugins" type="button">بستن ✕</button></div>
+ <div id="pluginContent"></div>
+</aside>
 <main>
   <div class="layout">
   <section class="card library">
@@ -228,7 +261,7 @@ player.addEventListener('pause',()=>document.getElementById('playPause').textCon
 player.addEventListener('ended',()=>{if(repeatMode)player.currentTime=0,player.play().catch(()=>{});else nextTrack();});
 document.getElementById('shuffle').addEventListener('click',event=>{shuffleMode=!shuffleMode;event.currentTarget.classList.toggle('on',shuffleMode);document.getElementById('playerHint').textContent=shuffleMode?'پخش تصادفی فعال شد.':'پخش تصادفی خاموش شد.';});
 document.getElementById('repeat').addEventListener('click',event=>{repeatMode=!repeatMode;event.currentTarget.classList.toggle('on',repeatMode);document.getElementById('playerHint').textContent=repeatMode?'تکرار اثر فعال شد.':'تکرار اثر خاموش شد.';});
-document.getElementById('adminToggle').addEventListener('click',()=>{const details=document.getElementById('adminDetails');details.open=!details.open;document.getElementById('adminCard').scrollIntoView({behavior:'smooth',block:'center'});});
+
 document.getElementById('uploadButton').addEventListener('click',async()=>{
  const password=document.getElementById('adminPassword').value,file=document.getElementById('audioFile').files[0],button=document.getElementById('uploadButton');
  if(password.length<8||password.length>64){message('رمز باید بین ۸ تا ۶۴ نویسه باشد.');return;}
@@ -245,6 +278,18 @@ document.getElementById('uploadButton').addEventListener('click',async()=>{
  }catch(error){message(error.name==='AbortError'?'زمان بارگذاری بیش از حد طول کشید. اتصال اینترنت و گزارش تابع را بررسی کن.':'خطا: '+error.message);}
  finally{clearTimeout(timeout);button.disabled=false;}
 });
+
+
+const pluginDrawer=document.getElementById('pluginDrawer');
+const drawerBackdrop=document.getElementById('drawerBackdrop');
+const pluginContent=document.getElementById('pluginContent');
+pluginContent.append(document.getElementById('adminCard'),document.getElementById('accountCard'));
+function openPlugins(){pluginDrawer.classList.add('open');drawerBackdrop.classList.add('open');pluginDrawer.setAttribute('aria-hidden','false');}
+function closePlugins(){pluginDrawer.classList.remove('open');drawerBackdrop.classList.remove('open');pluginDrawer.setAttribute('aria-hidden','true');}
+document.getElementById('adminToggle').addEventListener('click',openPlugins);
+document.getElementById('closePlugins').addEventListener('click',closePlugins);
+drawerBackdrop.addEventListener('click',closePlugins);
+document.getElementById('libraryToggle').addEventListener('click',()=>document.querySelector('.library').scrollIntoView({behavior:'smooth',block:'start'}));
 
 const authStatus=document.getElementById('authStatus');
 function authMessage(text){authStatus.textContent=text;}
