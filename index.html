@@ -153,15 +153,21 @@ const list=document.getElementById('trackList');
 let tracks=[],currentIndex=-1,filterMode='all',shuffleMode=false,repeatMode=false;
 let favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem('faman-favorites')||'[]'));}catch(_){}
-const cleanName=name=>name.replace(/^\d+-/,'').replace(/%20/g,' ');
+const cleanName=name=>String(name).split('/').pop().replace(/^\d+-/,'').replace(/%20/g,' ');
 function saveFavorites(){try{localStorage.setItem('faman-favorites',JSON.stringify([...favorites]));}catch(_){}}
 function message(text){document.getElementById('status').textContent=text;}
 async function loadTracks(){
  document.getElementById('count').textContent='در حال دریافت…';
  list.innerHTML='<div class="empty">در حال دریافت آرشیو صوتی…</div>';
- const {data,error}=await db.storage.from(PUBLIC_BUCKET).list('',{limit:500,sortBy:{column:'name',order:'asc'}});
- if(error){list.innerHTML='<div class="empty">دریافت آرشیو ناموفق بود.<br>'+escapeHtml(error.message)+'</div>';document.getElementById('count').textContent='خطا در دریافت';return;}
- tracks=(data||[]).filter(file=>/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)).sort((a,b)=>a.name.localeCompare(b.name,'fa'));
+ const storage=db.storage.from(PUBLIC_BUCKET);
+ const [rootResult,approvedResult]=await Promise.all([
+  storage.list('',{limit:500,sortBy:{column:'name',order:'asc'}}),
+  storage.list('approved',{limit:500,sortBy:{column:'name',order:'asc'}})
+ ]);
+ if(rootResult.error){list.innerHTML='<div class="empty">دریافت آرشیو ناموفق بود.<br>'+escapeHtml(rootResult.error.message)+'</div>';document.getElementById('count').textContent='خطا در دریافت';return;}
+ const rootFiles=(rootResult.data||[]).filter(file=>/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)).map(file=>({...file,path:file.name}));
+ const approvedFiles=(approvedResult.error?[]:(approvedResult.data||[])).filter(file=>/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)).map(file=>({...file,path:'approved/'+file.name}));
+ tracks=[...rootFiles,...approvedFiles].sort((a,b)=>a.name.localeCompare(b.name,'fa'));
  document.getElementById('count').textContent=tracks.length+' اثر';
  renderTracks();
 }
@@ -188,7 +194,7 @@ function renderTracks(){
 }
 function playTrack(index){
  if(index<0||index>=tracks.length){document.getElementById('playerHint').textContent='به انتهای آرشیو رسیدی.';return;}
- currentIndex=index;const file=tracks[index];const {data}=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.name);
+ currentIndex=index;const file=tracks[index];const {data}=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name);
  player.src=data.publicUrl;document.getElementById('nowPlaying').textContent=cleanName(file.name);
  document.getElementById('playerHint').textContent='اثر '+(index+1)+' از '+tracks.length;
  document.getElementById('playPause').textContent='Ⅱ';renderTracks();
