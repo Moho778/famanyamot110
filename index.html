@@ -140,6 +140,7 @@ footer{text-align:center;color:#766a5a;font-size:10px;padding:24px 12px 5px}
 const PROJECT_URL='https://eohtqhzgdryzjrqcbjly.supabase.co';
 const PUBLIC_KEY='sb_publishable_DqiZn1hvKNJPIjw46NEekA_hMqJ4lvF';
 const BUCKET='newbucket';
+const PUBLIC_BUCKET='tracks';
 const FUNCTION_URL=PROJECT_URL+'/functions/v1/admin-upload';
 const db=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY);
 const player=document.getElementById('player');
@@ -153,7 +154,7 @@ function message(text){document.getElementById('status').textContent=text;}
 async function loadTracks(){
  document.getElementById('count').textContent='در حال دریافت…';
  list.innerHTML='<div class="empty">در حال دریافت آرشیو صوتی…</div>';
- const {data,error}=await db.storage.from(BUCKET).list('',{limit:500,sortBy:{column:'name',order:'asc'}});
+ const {data,error}=await db.storage.from(PUBLIC_BUCKET).list('',{limit:500,sortBy:{column:'name',order:'asc'}});
  if(error){list.innerHTML='<div class="empty">دریافت آرشیو ناموفق بود.<br>'+escapeHtml(error.message)+'</div>';document.getElementById('count').textContent='خطا در دریافت';return;}
  tracks=(data||[]).filter(file=>/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)).sort((a,b)=>a.name.localeCompare(b.name,'fa'));
  document.getElementById('count').textContent=tracks.length+' اثر';
@@ -182,7 +183,7 @@ function renderTracks(){
 }
 function playTrack(index){
  if(index<0||index>=tracks.length){document.getElementById('playerHint').textContent='به انتهای آرشیو رسیدی.';return;}
- currentIndex=index;const file=tracks[index];const {data}=db.storage.from(BUCKET).getPublicUrl(file.name);
+ currentIndex=index;const file=tracks[index];const {data}=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.name);
  player.src=data.publicUrl;document.getElementById('nowPlaying').textContent=cleanName(file.name);
  document.getElementById('playerHint').textContent='اثر '+(index+1)+' از '+tracks.length;
  document.getElementById('playPause').textContent='Ⅱ';renderTracks();
