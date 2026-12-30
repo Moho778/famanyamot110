@@ -3,6 +3,25 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const corsHeaders = { "Content-Type": "application/json" };
 
 Deno.serve(async (req) => {
+  const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  if (req.method === "GET") {
+    const setupSecret = Deno.env.get("TELEGRAM_SETUP_SECRET");
+    const supplied = new URL(req.url).searchParams.get("setup");
+    if (!setupSecret || supplied !== setupSecret || !botToken || !supabaseUrl) {
+      return new Response("Not found", { status: 404 });
+    }
+    const webhookSecret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET");
+    if (!webhookSecret) return Response.json({ ok: false, error: "Missing webhook secret" }, { status: 500 });
+    const webhookUrl = `${supabaseUrl}/functions/v1/telegram-channel`;
+    const result = await fetch(`https://api.telegram.org/bot${botToken}/setWebhook`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url: webhookUrl, secret_token: webhookSecret, allowed_updates: ["channel_post"] }),
+    });
+    const payload = await result.json();
+    return Response.json({ ok: Boolean(payload.ok), description: payload.description ?? "Webhook setup finished" });
+  }
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   const expectedSecret = Deno.env.get("TELEGRAM_WEBHOOK_SECRET");
   if (!expectedSecret || req.headers.get("x-telegram-bot-api-secret-token") !== expectedSecret) {
