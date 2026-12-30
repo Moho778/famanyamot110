@@ -129,6 +129,11 @@ footer{text-align:center;color:#766a5a;font-size:10px;padding:24px 12px 5px}
       <h3 class="section-title" style="font-size:14px">بررسی آثار ارسالی</h3>
       <p class="note">فقط حسابی که مدیر شده باشد این بخش را می‌بیند.</p>
       <div id="pendingTracks" class="empty">در حال بررسی دسترسی…</div>
+       <div style="margin-top:20px;border-top:1px solid #38291c;padding-top:16px">
+        <div class="section-head"><h3 class="section-title" style="font-size:14px">مدیریت آرشیو عمومی</h3><button class="icon-btn" id="refreshAdminArchive" type="button">↻ تازه‌سازی</button></div>
+        <p class="note">آثار منتشرشده را ببین و در صورت نیاز از آرشیو عمومی حذف کن.</p>
+        <div id="approvedTracks" class="empty">در حال دریافت آرشیو…</div>
+       </div>
      </div>
      <input class="field" id="submissionTitle" type="text" maxlength="120" placeholder="عنوان مداحی">
      <input class="field" id="submissionFile" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*">
@@ -255,6 +260,7 @@ async function setAccount(session){
    if(!error&&profile?.role==='admin'){
     document.getElementById('adminModeration').hidden=false;
     await loadPendingTracks();
+    await loadApprovedTracks();
    }
   }catch(error){authMessage('بررسی دسترسی مدیر انجام نشد: '+error.message);}
  }
@@ -296,6 +302,40 @@ async function loadPendingTracks(){
   actions.append(approve,reject);row.append(title,path);if(previewNote)row.append(previewNote);else row.append(preview);row.append(actions);box.append(row);
  }
 }
+async function loadApprovedTracks(){
+ const box=document.getElementById('approvedTracks');
+ box.textContent='در حال دریافت آرشیو…';
+ const {data,error}=await db.from('tracks').select('id,title,storage_path,created_at').eq('status','approved').order('created_at',{ascending:false});
+ if(error){box.textContent='دریافت آرشیو ناموفق بود: '+error.message;return;}
+ if(!data?.length){box.textContent='هنوز اثری در آرشیو عمومی ثبت نشده است.';return;}
+ box.innerHTML='';
+ for(const track of data){
+  const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid #38291c;padding:11px 0;text-align:right';
+  const info=document.createElement('div');info.style.cssText='min-width:0;flex:1';
+  const title=document.createElement('div');title.style.cssText='font-size:12px;color:#f0d99c;overflow-wrap:anywhere';title.textContent=track.title||('اثر شماره '+track.id);
+  const path=document.createElement('div');path.className='note';path.textContent='شناسه: '+track.id;
+  info.append(title,path);
+  const remove=document.createElement('button');remove.type='button';remove.className='icon-btn';remove.style.cssText='color:#ffb5a9;border-color:#754038;white-space:nowrap';remove.textContent='حذف از آرشیو';
+  remove.addEventListener('click',()=>deleteApprovedTrack(track,remove));
+  row.append(info,remove);box.append(row);
+ }
+}
+async function deleteApprovedTrack(track,button){
+ if(!confirm('اثر «'+track.title+'» برای همیشه از آرشیو عمومی حذف شود؟'))return;
+ button.disabled=true;button.textContent='در حال حذف…';
+ try{
+  const {error:removeError}=await db.storage.from(PUBLIC_BUCKET).remove([track.storage_path]);
+  if(removeError)throw removeError;
+  const {error:updateError}=await db.from('tracks').update({status:'rejected'}).eq('id',track.id).eq('status','approved');
+  if(updateError)throw updateError;
+  authMessage('اثر از آرشیو عمومی حذف شد.');
+  await loadApprovedTracks();await loadTracks();
+ }catch(error){
+  authMessage('حذف کامل نشد: '+error.message);
+  button.disabled=false;button.textContent='حذف از آرشیو';
+ }
+}
+document.getElementById('refreshAdminArchive').addEventListener('click',loadApprovedTracks);
 async function moderateTrack(track,decision,approveButton,rejectButton){
  approveButton.disabled=true;rejectButton.disabled=true;
  const box=document.getElementById('pendingTracks');
@@ -319,7 +359,7 @@ async function moderateTrack(track,decision,approveButton,rejectButton){
   if(updateError)throw updateError;
   if(decision==='approved')authMessage('اثر تأیید و به آرشیو عمومی منتقل شد.');
   else authMessage('اثر رد شد و در آرشیو عمومی نمایش داده نمی‌شود.');
-  await loadPendingTracks();await loadTracks();
+  await loadPendingTracks();await loadApprovedTracks();await loadTracks();
  }catch(error){
   authMessage('خطا در مرحله «'+stage+'»: '+error.message);
   approveButton.disabled=false;rejectButton.disabled=false;
