@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111"><meta name="description" content="فمن یمت پلیر؛ پخش آفلاین مداحی‌ها">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>فمن یمت پلیر</title>
+<style>
+:root{color-scheme:dark;--muted:#aaa;--red:#a71925;--gold:#d5b36b}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#351116 0,#101010 42%);color:#f5f2ec;font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+main{width:min(720px,100%);margin:auto;padding:20px 15px 34px}header{text-align:center;padding:22px 8px}
+.logo{width:84px;height:84px;border-radius:25px;margin:auto auto 13px;background:linear-gradient(145deg,#292929,#080808);border:1px solid #6f3438;display:grid;place-items:center;box-shadow:0 10px 35px #0008,inset 0 0 22px #8f172333}
+.logo span{font-size:38px;color:var(--gold)}h1{font-size:24px;margin:0 0 8px}.sub,.muted{color:var(--muted);font-size:13px}
+.panel{background:#1b1b1bef;border:1px solid #ffffff12;border-radius:20px;padding:17px;margin:13px 0;box-shadow:0 12px 30px #0004}
+.actions{display:flex;gap:10px;flex-wrap:wrap}button,.pick{border:0;border-radius:13px;padding:12px 15px;background:var(--red);color:white;font:inherit;font-size:14px;cursor:pointer}
+.secondary{background:#333;color:#eee}input[type=file]{display:none}.pick{display:inline-flex;align-items:center;justify-content:center}
+.now{font-size:16px;font-weight:bold;margin:5px 0 7px;overflow-wrap:anywhere}.controls{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0}
+.play{width:58px;height:58px;border-radius:50%;font-size:22px;background:var(--red);border:1px solid #e66b73}
+input[type=range]{width:100%;accent-color:#c52a36}.times{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:5px}
+.list{list-style:none;padding:0;margin:12px 0 0}.track{display:flex;align-items:center;gap:12px;padding:13px 10px;border-bottom:1px solid #ffffff12;cursor:pointer}
+.track.active{background:#a719251c;border-radius:12px}.num{color:var(--gold);width:25px;text-align:center}.name{flex:1;overflow-wrap:anywhere;font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:26px 8px;font-size:13px;line-height:2}.install{display:none;width:100%;margin-bottom:12px;background:#75551c}.install.show{display:block}
+footer{text-align:center;color:#777;font-size:11px;padding:18px}
+</style></head><body><main>
+<header><div class="logo"><span>♫</span></div><h1>فمن یمت پلیر</h1><div class="sub">پخش آفلاین مداحی‌ها از حافظه گوشی</div></header>
+<button class="install" id="install">＋ نصب فمن یمت پلیر روی گوشی</button>
+<section class="panel"><div class="actions"><label class="pick" for="files">＋ افزودن فایل صوتی</label><input id="files" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" multiple><button class="secondary" id="clear">پاک‌کردن فهرست</button></div>
+<div style="margin-top:20px"><div class="muted">در حال پخش</div><div class="now" id="current">هنوز فایلی انتخاب نشده</div><div class="muted" id="status">برای شروع، فایل‌های صوتی را از حافظه گوشی اضافه کنید.</div>
+<div class="controls"><button class="secondary" id="prev">⏮</button><button class="play" id="toggle">▶</button><button class="secondary" id="next">⏭</button></div>
+<input id="seek" type="range" min="0" max="1000" value="0"><div class="times"><span id="elapsed">00:00</span><span id="duration">00:00</span></div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:15px"><span>🔈</span><input id="volume" type="range" min="0" max="1" step=".01" value=".85"><span>🔊</span></div></div></section>
+<section class="panel"><strong>فهرست پخش</strong><div class="muted" style="margin-top:5px">فایل‌ها فقط در همین نشست مرورگر نگهداری می‌شوند.</div><ul class="list" id="list"><li class="empty">فهرست فعلاً خالی است.<br>مداحی‌ها را از حافظه گوشی انتخاب کنید.</li></ul></section>
+<footer>فمن یمت پلیر — نسخه نصب‌شدنی آفلاین</footer></main><audio id="audio" preload="metadata"></audio>
+<script>
+const $=id=>document.getElementById(id),audio=$('audio');let tracks=[],current=-1,urls=[];
+const fmt=s=>{if(!Number.isFinite(s))return'00:00';s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function render(){const list=$('list');list.innerHTML='';if(!tracks.length){list.innerHTML='<li class="empty">فهرست فعلاً خالی است.<br>مداحی‌ها را از حافظه گوشی انتخاب کنید.</li>';return}tracks.forEach((f,i)=>{const li=document.createElement('li');li.className='track'+(i===current?' active':'');li.innerHTML='<span class="num">'+(i+1)+'</span><span class="name"></span><span class="muted">▶</span>';li.querySelector('.name').textContent=f.name;li.onclick=()=>load(i,true);list.appendChild(li)})}
+function load(i,play=false){if(i<0||i>=tracks.length)return;current=i;audio.src=urls[i];$('current').textContent=tracks[i].name;$('status').textContent='آماده پخش';render();if(play)audio.play().catch(()=>{});buttonState()}
+function buttonState(){$('toggle').textContent=audio.paused?'▶':'Ⅱ'}
+$('files').onchange=e=>{[...e.target.files].filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name)).forEach(f=>{tracks.push(f);urls.push(URL.createObjectURL(f))});if(current<0&&tracks.length)load(0);render();e.target.value=''};
+$('toggle').onclick=()=>{if(current<0){if(tracks.length)load(0,true);return}audio.paused?audio.play().catch(()=>{}):audio.pause();buttonState()};
+$('prev').onclick=()=>{if(tracks.length)load((current-1+tracks.length)%tracks.length,true)};$('next').onclick=()=>{if(tracks.length)load((current+1)%tracks.length,true)};
+$('clear').onclick=()=>{audio.pause();audio.removeAttribute('src');audio.load();urls.forEach(URL.revokeObjectURL);urls=[];tracks=[];current=-1;$('current').textContent='هنوز فایلی انتخاب نشده';$('status').textContent='برای شروع فایل صوتی اضافه کنید.';$('seek').value=0;$('elapsed').textContent='00:00';$('duration').textContent='00:00';buttonState();render()};
+audio.onplay=buttonState;audio.onpause=buttonState;audio.ontimeupdate=()=>{if(audio.duration){$('seek').value=audio.currentTime/audio.duration*1000;$('elapsed').textContent=fmt(audio.currentTime)}};audio.onloadedmetadata=()=>$('duration').textContent=fmt(audio.duration);audio.onended=()=>{if(current<tracks.length-1)load(current+1,true);else buttonState()};
+$('seek').oninput=()=>{if(audio.duration)audio.currentTime=$('seek').value/1000*audio.duration};$('volume').oninput=()=>audio.volume=$('volume').value;audio.volume=.85;render();buttonState();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+let deferredPrompt;$('install').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('install').classList.remove('show')};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('install').classList.add('show')});
+</script></body></html>
