@@ -1,212 +1,221 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#120707">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0908">
 <meta name="description" content="فمن یمت؛ آرشیو و پخش آثار و مداحی‌های مذهبی">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg">
-<title>فمن یمت پلیر</title>
+<title>فمن یمت | محفل صوتی</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{color-scheme:dark;--bg:#0b0908;--panel:#171310;--panel2:#211914;--line:#38291c;--gold:#d8b46a;--gold2:#f0d99c;--red:#8e2922;--muted:#a99d8b;--text:#f7f0e4}
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:#fff;font-family:Tahoma,Arial,sans-serif}
-header{text-align:center;padding:25px 12px;background:#160707;border-bottom:2px solid #c00}
-h1{color:#f22;margin:0 0 8px;font-size:26px}
-header p{color:#bbb;margin:0}
-.install-btn{display:none;width:auto;margin:14px auto 0;padding:10px 18px;background:linear-gradient(135deg,#d2a64a,#8f5c1c);color:#160d05;font-weight:bold;border:1px solid #f1d58a;border-radius:22px}
-.install-help{font-size:12px;color:#bda77c;margin:8px 0 0}
-main{max-width:650px;margin:20px auto;padding:15px}
-.panel{background:#171717;border:1px solid #333;border-radius:15px;padding:18px;margin-bottom:18px}
-h2{font-size:18px;color:#f44;margin-top:0}
-input,button{font:inherit;border-radius:9px;padding:12px;width:100%;margin:6px 0}
-input{background:#090909;color:white;border:1px solid #555}
-button{background:#b90000;color:white;border:0;cursor:pointer}
-button:active{opacity:.7}
-button.secondary{background:#333}
-#trackList{max-height:330px;overflow:auto}
-.track{padding:13px;border-bottom:1px solid #333;cursor:pointer}
-.track:hover,.track.active{background:#351010;color:#ff7777}
-audio{width:100%;margin-top:12px}
-.controls{display:flex;gap:8px}
-.controls button{flex:1}
-.small{color:#aaa;font-size:13px;line-height:1.8}
-#status{color:#ff7777;white-space:pre-wrap;font-size:13px}
-.hidden{display:none}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#392516 0%,#17100c 35%,var(--bg) 72%);color:var(--text);font-family:Tahoma,"Segoe UI",sans-serif;padding-bottom:30px}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{max-width:980px;margin:auto;padding:20px 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand img{width:62px;height:62px;filter:drop-shadow(0 5px 16px #b58b3a44)}
+.brand-title{font-size:clamp(20px,4vw,27px);font-weight:800;letter-spacing:-.7px;color:var(--gold2)}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:5px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.icon-btn,.admin-btn{border:1px solid var(--line);background:#17110d;color:var(--gold2);border-radius:14px;padding:10px 13px}
+.admin-btn{font-size:12px}
+main{max-width:980px;margin:0 auto;padding:10px 18px}
+.hero{position:relative;overflow:hidden;border:1px solid #6c4d28;border-radius:25px;padding:25px 24px;margin:8px 0 18px;background:linear-gradient(115deg,#25170f 0%,#17100d 58%,#32150f 100%);box-shadow:0 16px 45px #0007}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #d5b36a22;border-radius:50%;left:-55px;top:-95px;box-shadow:0 0 0 22px #d5b36a08,0 0 0 48px #d5b36a05}
+.hero-kicker{color:var(--gold);font-size:11px;letter-spacing:1.5px}
+.hero h1{font-size:clamp(24px,5vw,36px);margin:10px 0 8px;color:#f5dfad}
+.hero p{margin:0;color:#c5b7a2;font-size:13px;line-height:2}
+.hero-rule{width:75px;height:2px;background:linear-gradient(90deg,transparent,var(--gold));margin-top:18px}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:16px;align-items:start}
+.card{background:linear-gradient(145deg,#1b1511,#120f0d);border:1px solid var(--line);border-radius:21px;padding:18px;box-shadow:0 10px 28px #0003}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.section-title{font-size:16px;color:var(--gold2);margin:0}
+.count{font-size:11px;color:var(--muted)}
+.search-wrap{position:relative;margin-bottom:12px}
+.search-wrap input{width:100%;border:1px solid #4a3828;background:#0d0b09;border-radius:13px;padding:13px 42px 13px 13px;color:var(--text);outline:none}
+.search-wrap input:focus{border-color:var(--gold)}
+.search-mark{position:absolute;right:14px;top:13px;color:var(--gold);font-size:17px}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.filter{border:1px solid var(--line);background:#17120e;color:#b9aa94;padding:8px 12px;border-radius:20px;font-size:11px}
+.filter.active{background:#5b351c;color:#ffe8b1;border-color:#a47b3f}
+.track-list{max-height:430px;overflow:auto;scrollbar-color:#614626 transparent}
+.track{width:100%;display:flex;align-items:center;gap:12px;text-align:right;background:transparent;border:0;border-bottom:1px solid #30251d;color:var(--text);padding:12px 5px;border-radius:10px}
+.track:hover,.track.active{background:#332317}
+.track-no{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#2c2118;color:var(--gold);display:grid;place-items:center;font-size:12px}
+.track.active .track-no{background:#70451f;color:#fff0bd}
+.track-info{min-width:0;flex:1}
+.track-name{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-meta{font-size:10px;color:var(--muted);margin-top:5px}
+.fav{border:0;background:transparent;color:#887967;font-size:20px;padding:5px}
+.fav.on{color:#e6b75d}
+.empty{padding:30px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:2}
+.player-card{position:sticky;top:12px}
+.cover{height:170px;border-radius:16px;background:radial-gradient(circle at 50% 43%,#8d5c28 0,#422719 25%,#1a120d 66%);border:1px solid #5a4025;display:grid;place-items:center;position:relative;overflow:hidden;margin-bottom:16px}
+.cover:before,.cover:after{content:"";position:absolute;width:125px;height:125px;border:1px solid #d9b66b66;transform:rotate(45deg);border-radius:22px}
+.cover:after{width:95px;height:95px}
+.cover img{width:100px;height:100px;position:relative;z-index:1;filter:drop-shadow(0 0 15px #e0b85d77)}
+.now-label{font-size:10px;color:var(--gold);margin-bottom:7px}
+.now-title{font-size:14px;font-weight:700;line-height:1.8;min-height:48px;overflow-wrap:anywhere}
+audio{width:100%;height:42px;margin:12px 0 7px;accent-color:var(--gold)}
+.play-controls{display:flex;align-items:center;justify-content:center;gap:9px}
+.control{border:1px solid #4c3927;background:#211811;color:var(--gold2);width:43px;height:43px;border-radius:14px;font-size:16px}
+.control.main{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#d9b66c,#9b6b2d);color:#1a1008;border:0;font-size:19px}
+.control.on{border-color:var(--gold);background:#4b321b}
+.player-hint{font-size:10px;color:var(--muted);text-align:center;margin:12px 0 0}
+.admin-card{margin-top:16px}
+.admin-card details summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:var(--gold2);font-size:13px}
+.admin-card details summary::-webkit-details-marker{display:none}
+.admin-inner{padding-top:16px}
+.field{width:100%;padding:12px;border:1px solid #4a3828;background:#0d0b09;border-radius:12px;color:var(--text);margin:6px 0 10px}
+.primary{border:1px solid #c69b52;background:linear-gradient(135deg,#d7b46b,#9d6d31);color:#1b1208;border-radius:12px;padding:12px 16px;font-weight:700;width:100%}
+.primary:disabled{opacity:.55;cursor:wait}
+.status{font-size:11px;line-height:1.8;color:var(--gold2);min-height:18px}
+.note{font-size:10px;color:var(--muted);line-height:1.9}
+.install{display:none}
+footer{text-align:center;color:#766a5a;font-size:10px;padding:24px 12px 5px}
+@media(max-width:720px){.topbar{padding:15px 14px 8px}.brand img{width:52px;height:52px}.admin-btn{padding:9px;font-size:11px}main{padding:8px 12px}.hero{padding:22px 18px}.layout{grid-template-columns:1fr}.player-card{position:static;grid-row:1}.cover{height:145px}.track-list{max-height:350px}.card{padding:15px}}
+@media(min-width:721px){.hero{padding:30px 32px}}
 </style>
 </head>
 <body>
-<header>
-<h1>فمن یمت پلیر</h1>
-<p>پخش صوت و آثار مذهبی</p>
-<button id="installButton" class="install-btn" type="button">نصب فمن یمت روی گوشی</button>
-<p id="installHelp" class="install-help">برای نصب، از منوی مرورگر گزینه «افزودن به صفحه اصلی» را انتخاب کن.</p>
+<header class="topbar">
+ <div class="brand"><img src="./icon.svg" alt=""><div><div class="brand-title">فمن یمت</div><div class="brand-sub">محفل صوتی آثار و مداحی‌های مذهبی</div></div></div>
+ <div class="top-actions"><button class="icon-btn install" id="installButton" type="button" aria-label="نصب برنامه">نصب اپ</button><button class="admin-btn" id="adminToggle" type="button">مدیریت</button></div>
 </header>
 <main>
-<section class="panel">
-<h2>جست‌وجوی فایل صوتی</h2>
-<input id="search" placeholder="نام فایل را جست‌وجو کن...">
-<div id="trackList">در حال دریافت فایل‌ها...</div>
-</section>
-<section class="panel">
-<h2>پخش‌کننده</h2>
-<div id="nowPlaying">هنوز فایلی انتخاب نشده است</div>
-<audio id="player" controls preload="metadata"></audio>
-<div class="controls">
-<button class="secondary" id="previous">قبلی</button>
-<button class="secondary" id="next">بعدی</button>
-</div>
-</section>
-<section class="panel">
-<button id="adminToggle">ورود به پنل مدیریت</button>
-<div id="adminPanel" class="hidden">
-<h2>پنل مدیریت و آپلود صوت</h2>
-<p class="small">رمز مدیریت و فایل صوتی را وارد کن.</p>
-<input id="adminPassword" type="password" autocomplete="current-password" maxlength="64" placeholder="رمز مدیریت">
-<input id="audioFile" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*">
-<button id="uploadButton">آپلود فایل صوتی</button>
-<p id="status"></p>
-</div>
-</section>
+ <section class="hero"><div class="hero-kicker">FAMAN YAMAT • AUDIO LIBRARY</div><h1>به محفل صوتی فمن یمت خوش آمدی</h1><p>آرشیوی برای شنیدن و همراه داشتن آثار و مداحی‌های مذهبی؛ ساده، آرام و همیشه در دسترس.</p><div class="hero-rule"></div></section>
+ <div class="layout">
+  <section class="card library">
+   <div class="section-head"><h2 class="section-title">آرشیو صوتی</h2><span class="count" id="count">در حال بارگذاری…</span></div>
+   <div class="search-wrap"><span class="search-mark">⌕</span><input id="search" type="search" placeholder="جست‌وجو در نام مداحی…" autocomplete="off"></div>
+   <div class="filters"><button class="filter active" data-filter="all">همه آثار</button><button class="filter" data-filter="favorites">علاقه‌مندی‌ها</button><button class="filter" id="refresh" type="button">↻ تازه‌سازی</button></div>
+   <div class="track-list" id="trackList"><div class="empty">در حال دریافت آرشیو صوتی…</div></div>
+  </section>
+  <section>
+   <div class="card player-card">
+    <div class="section-head"><h2 class="section-title">پخش‌کننده</h2><span class="count">FAMAN YAMAT PLAYER</span></div>
+    <div class="cover"><img src="./icon.svg" alt="نشان فمن یمت"></div>
+    <div class="now-label">در حال پخش</div><div class="now-title" id="nowPlaying">هنوز اثری انتخاب نشده است</div>
+    <audio id="player" controls preload="metadata"></audio>
+    <div class="play-controls"><button class="control" id="shuffle" type="button" aria-label="پخش تصادفی" title="پخش تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار اثر">↻</button></div>
+    <p class="player-hint" id="playerHint">برای شروع، یکی از آثار آرشیو را انتخاب کن.</p>
+   </div>
+   <section class="card admin-card" id="adminCard">
+    <details id="adminDetails"><summary><span>پنل مدیریت و بارگذاری اثر</span><span>＋</span></summary>
+     <div class="admin-inner"><p class="note">برای افزودن اثر، رمز مدیریت و فایل صوتی را وارد کن.</p>
+      <input class="field" id="adminPassword" type="password" autocomplete="current-password" maxlength="64" placeholder="رمز مدیریت">
+      <input class="field" id="audioFile" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*">
+      <button class="primary" id="uploadButton" type="button">بارگذاری فایل صوتی</button><p class="status" id="status" role="status" aria-live="polite"></p>
+      <p class="note">حداکثر حجم فایل: ۵۰ مگابایت. رمز مدیریت در این دستگاه ذخیره نمی‌شود.</p>
+     </div>
+    </details>
+   </section>
+  </section>
+ </div>
 </main>
+<footer>فمن یمت · محفل صوتی آثار مذهبی</footer>
 <script>
 const PROJECT_URL='https://aynttkwsjcsqekozpqhu.supabase.co';
 const PUBLIC_KEY='sb_publishable_qztglrbcRsrzczgTZA9F_Q_jxeUszFe';
 const BUCKET='famanyamot';
 const FUNCTION_URL=PROJECT_URL+'/functions/v1/admin-upload';
 const db=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY);
-
-// PWA: ثبت سرویس‌ورکر برای نصب و باز شدن سریع‌تر پوسته برنامه
-if ("serviceWorker" in navigator) {
- window.addEventListener("load", () => {
-  navigator.serviceWorker.register("./service-worker.js").catch(error => {
-   console.warn("Service worker registration failed:", error);
-  });
- });
-}
-
-let installPrompt = null;
-const installButton = document.getElementById("installButton");
-const installHelp = document.getElementById("installHelp");
-
-window.addEventListener("beforeinstallprompt", event => {
- event.preventDefault();
- installPrompt = event;
- installButton.style.display = "block";
- installHelp.textContent = "با زدن دکمه زیر، برنامه را روی گوشی نصب کن.";
-});
-
-installButton.addEventListener("click", async () => {
- if (!installPrompt) {
-  installHelp.textContent = "از منوی مرورگر، گزینه «افزودن به صفحه اصلی» را انتخاب کن.";
-  return;
- }
- installPrompt.prompt();
- await installPrompt.userChoice;
- installPrompt = null;
- installButton.style.display = "none";
-});
-
-window.addEventListener("appinstalled", () => {
- installButton.style.display = "none";
- installHelp.textContent = "فمن یمت با موفقیت نصب شد.";
-});
 const player=document.getElementById('player');
 const list=document.getElementById('trackList');
-let tracks=[];
-let currentIndex=-1;
-
-function showName(name){
- return name.replace(/^\d+-/,'').replace(/%20/g,' ');
-}
-
+let tracks=[],currentIndex=-1,filterMode='all',shuffleMode=false,repeatMode=false;
+let favorites=new Set();
+try{favorites=new Set(JSON.parse(localStorage.getItem('faman-favorites')||'[]'));}catch(_){}
+const cleanName=name=>name.replace(/^\d+-/,'').replace(/%20/g,' ');
+function saveFavorites(){try{localStorage.setItem('faman-favorites',JSON.stringify([...favorites]));}catch(_){}}
+function message(text){document.getElementById('status').textContent=text;}
 async function loadTracks(){
- list.textContent='در حال دریافت فایل‌ها...';
- const {data,error}=await db.storage.from(BUCKET).list('',{
-  limit:200,sortBy:{column:'name',order:'asc'}
- });
- if(error){list.textContent='خطا در دریافت فایل‌ها: '+error.message;return;}
- tracks=(data||[]).filter(file=>/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name));
+ document.getElementById('count').textContent='در حال دریافت…';
+ list.innerHTML='<div class="empty">در حال دریافت آرشیو صوتی…</div>';
+ const {data,error}=await db.storage.from(BUCKET).list('',{limit:500,sortBy:{column:'name',order:'asc'}});
+ if(error){list.innerHTML='<div class="empty">دریافت آرشیو ناموفق بود.<br>'+escapeHtml(error.message)+'</div>';document.getElementById('count').textContent='خطا در دریافت';return;}
+ tracks=(data||[]).filter(file=>/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)).sort((a,b)=>a.name.localeCompare(b.name,'fa'));
+ document.getElementById('count').textContent=tracks.length+' اثر';
  renderTracks();
 }
-
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function renderTracks(){
- const query=document.getElementById('search').value.trim().toLowerCase();
- const filtered=tracks.map((file,index)=>({file,index}))
-  .filter(item=>showName(item.file.name).toLowerCase().includes(query));
+ const query=document.getElementById('search').value.trim().toLocaleLowerCase('fa');
+ const visible=tracks.map((file,index)=>({file,index})).filter(item=>{
+  const matches=cleanName(item.file.name).toLocaleLowerCase('fa').includes(query);
+  return matches&&(filterMode!=='favorites'||favorites.has(item.file.name));
+ });
  list.innerHTML='';
- if(!filtered.length){list.textContent='فایلی پیدا نشد.';return;}
- filtered.forEach(item=>{
-  const div=document.createElement('div');
-  div.className='track'+(currentIndex===item.index?' active':'');
-  div.textContent=showName(item.file.name);
-  div.onclick=()=>playTrack(item.index);
-  list.appendChild(div);
+ if(!visible.length){list.innerHTML='<div class="empty">'+(filterMode==='favorites'?'هنوز اثری به علاقه‌مندی‌ها اضافه نکرده‌ای.':'اثری با این مشخصات پیدا نشد.')+'</div>';return;}
+ visible.forEach((item,position)=>{
+  const row=document.createElement('div');row.className='track'+(currentIndex===item.index?' active':'');
+  const no=document.createElement('span');no.className='track-no';no.textContent=currentIndex===item.index?'♫':String(position+1).padStart(2,'0');
+  const info=document.createElement('span');info.className='track-info';
+  const name=document.createElement('span');name.className='track-name';name.textContent=cleanName(item.file.name);
+  const meta=document.createElement('span');meta.className='track-meta';meta.textContent=item.file.name.split('.').pop().toUpperCase();
+  info.append(name,document.createElement('br'),meta);
+  const fav=document.createElement('button');fav.className='fav'+(favorites.has(item.file.name)?' on':'');fav.type='button';fav.textContent=favorites.has(item.file.name)?'♥':'♡';fav.setAttribute('aria-label','افزودن به علاقه‌مندی‌ها');
+  fav.addEventListener('click',event=>{event.stopPropagation();if(favorites.has(item.file.name))favorites.delete(item.file.name);else favorites.add(item.file.name);saveFavorites();renderTracks();});
+  row.append(no,info,fav);row.addEventListener('click',()=>playTrack(item.index));list.appendChild(row);
  });
 }
-
 function playTrack(index){
- if(index<0||index>=tracks.length)return;
- currentIndex=index;
- const file=tracks[index];
- const {data}=db.storage.from(BUCKET).getPublicUrl(file.name);
- player.src=data.publicUrl;
- document.getElementById('nowPlaying').textContent=showName(file.name);
- player.play().catch(()=>{});
- renderTracks();
+ if(index<0||index>=tracks.length){document.getElementById('playerHint').textContent='به انتهای آرشیو رسیدی.';return;}
+ currentIndex=index;const file=tracks[index];const {data}=db.storage.from(BUCKET).getPublicUrl(file.name);
+ player.src=data.publicUrl;document.getElementById('nowPlaying').textContent=cleanName(file.name);
+ document.getElementById('playerHint').textContent='اثر '+(index+1)+' از '+tracks.length;
+ document.getElementById('playPause').textContent='Ⅱ';renderTracks();
+ player.play().catch(()=>{document.getElementById('playPause').textContent='▶';document.getElementById('playerHint').textContent='برای پخش، دکمه پخش را لمس کن.';});
 }
-
+function nextTrack(){
+ if(!tracks.length)return;
+ if(shuffleMode&&tracks.length>1){let next=currentIndex;while(next===currentIndex)next=Math.floor(Math.random()*tracks.length);playTrack(next);}
+ else if(currentIndex<tracks.length-1)playTrack(currentIndex+1);
+ else if(repeatMode)playTrack(0);
+ else document.getElementById('playerHint').textContent='پخش آرشیو به پایان رسید.';
+}
 document.getElementById('search').addEventListener('input',renderTracks);
-document.getElementById('previous').onclick=()=>playTrack(currentIndex-1);
-document.getElementById('next').onclick=()=>playTrack(currentIndex+1);
-player.addEventListener('ended',()=>playTrack(currentIndex+1));
-
-document.getElementById('adminToggle').onclick=()=>{
- document.getElementById('adminPanel').classList.toggle('hidden');
-};
-
-document.getElementById('uploadButton').onclick=async()=>{
- const password=document.getElementById('adminPassword').value;
- const file=document.getElementById('audioFile').files[0];
- const status=document.getElementById('status');
- const button=document.getElementById('uploadButton');
-
- if(password.length<8||password.length>64){
-  status.textContent='رمز باید بین ۸ تا ۶۴ نویسه باشد.';
-  return;
- }
- if(!file){status.textContent='اول فایل صوتی را انتخاب کن.';return;}
- if(file.size>50*1024*1024){
-  status.textContent='حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.';
-  return;
- }
-
- button.disabled=true;
- status.textContent='در حال آپلود...';
+document.querySelectorAll('.filter[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+ filterMode=button.dataset.filter;document.querySelectorAll('.filter[data-filter]').forEach(b=>b.classList.toggle('active',b===button));renderTracks();
+}));
+document.getElementById('refresh').addEventListener('click',loadTracks);
+document.getElementById('previous').addEventListener('click',()=>{if(currentIndex>0)playTrack(currentIndex-1);});
+document.getElementById('next').addEventListener('click',nextTrack);
+document.getElementById('playPause').addEventListener('click',()=>{
+ if(!player.src){if(tracks.length)playTrack(0);return;}
+ if(player.paused)player.play().catch(()=>{});else player.pause();
+});
+player.addEventListener('play',()=>document.getElementById('playPause').textContent='Ⅱ');
+player.addEventListener('pause',()=>document.getElementById('playPause').textContent='▶');
+player.addEventListener('ended',()=>{if(repeatMode)player.currentTime=0,player.play().catch(()=>{});else nextTrack();});
+document.getElementById('shuffle').addEventListener('click',event=>{shuffleMode=!shuffleMode;event.currentTarget.classList.toggle('on',shuffleMode);document.getElementById('playerHint').textContent=shuffleMode?'پخش تصادفی فعال شد.':'پخش تصادفی خاموش شد.';});
+document.getElementById('repeat').addEventListener('click',event=>{repeatMode=!repeatMode;event.currentTarget.classList.toggle('on',repeatMode);document.getElementById('playerHint').textContent=repeatMode?'تکرار اثر فعال شد.':'تکرار اثر خاموش شد.';});
+document.getElementById('adminToggle').addEventListener('click',()=>{const details=document.getElementById('adminDetails');details.open=!details.open;document.getElementById('adminCard').scrollIntoView({behavior:'smooth',block:'center'});});
+document.getElementById('uploadButton').addEventListener('click',async()=>{
+ const password=document.getElementById('adminPassword').value,file=document.getElementById('audioFile').files[0],button=document.getElementById('uploadButton');
+ if(password.length<8||password.length>64){message('رمز باید بین ۸ تا ۶۴ نویسه باشد.');return;}
+ if(!file){message('ابتدا فایل صوتی را انتخاب کن.');return;}
+ if(file.size>50*1024*1024){message('حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.');return;}
+ button.disabled=true;message('در حال بارگذاری… لطفاً صفحه را نبند.');
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),120000);
  try{
-  const form=new FormData();
-  form.append('password',password);
-  form.append('file',file);
-  const response=await fetch(FUNCTION_URL,{
-   method:'POST',
-   headers:{'apikey':PUBLIC_KEY},
-   body:form
-  });
-  const result=await response.json();
-  if(!response.ok)throw new Error(result.error||'آپلود انجام نشد.');
-  status.textContent='فایل با موفقیت آپلود شد.';
-  document.getElementById('audioFile').value='';
-  document.getElementById('adminPassword').value='';
-  await loadTracks();
- }catch(error){
-  status.textContent='خطا: '+error.message;
- }finally{
-  button.disabled=false;
- }
-};
+  const form=new FormData();form.append('password',password);form.append('file',file);
+  const response=await fetch(FUNCTION_URL,{method:'POST',headers:{apikey:PUBLIC_KEY},body:form,signal:controller.signal});
+  let result={};try{result=await response.json();}catch(_){}
+  if(!response.ok)throw new Error(result.error||('خطای سرور ('+response.status+')'));
+  message('فایل با موفقیت بارگذاری شد.');document.getElementById('audioFile').value='';document.getElementById('adminPassword').value='';await loadTracks();
+ }catch(error){message(error.name==='AbortError'?'زمان بارگذاری بیش از حد طول کشید. اتصال اینترنت و گزارش تابع را بررسی کن.':'خطا: '+error.message);}
+ finally{clearTimeout(timeout);button.disabled=false;}
+});
+let installPrompt=null;const installButton=document.getElementById('installButton');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installButton.style.display='block';});
+installButton.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.style.display='none';});
+window.addEventListener('appinstalled',()=>{installButton.style.display='none';});
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(error=>console.warn('PWA registration:',error)));}
 loadTracks();
 </script>
 </body>
