@@ -539,15 +539,35 @@ async function loadPendingTracks(){
 async function loadApprovedTracks(){
  const box=document.getElementById('approvedTracks');
  box.textContent='در حال دریافت آرشیو…';
- const {data,error}=await db.from('tracks').select('id,title,storage_path,created_at').eq('status','approved').order('created_at',{ascending:false});
- if(error){box.textContent='دریافت آرشیو ناموفق بود: '+error.message;return;}
- if(!data?.length){box.textContent='هنوز اثری در آرشیو عمومی ثبت نشده است.';return;}
+ const [tableResult,rootResult,approvedResult]=await Promise.all([
+  db.from('tracks').select('id,title,storage_path,created_at').eq('status','approved').order('created_at',{ascending:false}),
+  db.storage.from(PUBLIC_BUCKET).list('',{limit:500,sortBy:{column:'name',order:'asc'}}),
+  db.storage.from(PUBLIC_BUCKET).list('approved',{limit:500,sortBy:{column:'name',order:'asc'}})
+ ]);
+ if(tableResult.error){box.textContent='دریافت رکوردهای آرشیو ناموفق بود: '+tableResult.error.message;return;}
+ if(rootResult.error){box.textContent='دریافت فایل‌های آرشیو ناموفق بود: '+rootResult.error.message;return;}
+ const byPath=new Map();
+ for(const track of (tableResult.data||[])){
+  if(track.storage_path)byPath.set(track.storage_path,{...track,managedRecord:true});
+ }
+ const audioFile=file=>/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name||'');
+ for(const file of (rootResult.data||[]).filter(audioFile)){
+  if(!byPath.has(file.name))byPath.set(file.name,{id:null,title:file.name.split('/').pop(),storage_path:file.name,managedRecord:false});
+ }
+ if(!approvedResult.error){
+  for(const file of (approvedResult.data||[]).filter(audioFile)){
+   const path='approved/'+file.name;
+   if(!byPath.has(path))byPath.set(path,{id:null,title:file.name,storage_path:path,managedRecord:false});
+  }
+ }
+ const items=[...byPath.values()];
+ if(!items.length){box.textContent='هنوز اثری در آرشیو عمومی ثبت نشده است.';return;}
  box.innerHTML='';
- for(const track of data){
+ for(const track of items){
   const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid #38291c;padding:11px 0;text-align:right';
   const info=document.createElement('div');info.style.cssText='min-width:0;flex:1';
-  const title=document.createElement('div');title.style.cssText='font-size:12px;color:#f0d99c;overflow-wrap:anywhere';title.textContent=track.title||('اثر شماره '+track.id);
-  const path=document.createElement('div');path.className='note';path.textContent='شناسه: '+track.id;
+  const title=document.createElement('div');title.style.cssText='font-size:12px;color:#f0d99c;overflow-wrap:anywhere';title.textContent=track.title||track.storage_path;
+  const path=document.createElement('div');path.className='note';path.textContent=track.managedRecord?'ثبت‌شده در فهرست آثار':'فایل آرشیو تلگرام/آپلود مستقیم';
   info.append(title,path);
   const remove=document.createElement('button');remove.type='button';remove.className='icon-btn';remove.style.cssText='color:#ffb5a9;border-color:#754038;white-space:nowrap';remove.textContent='حذف از آرشیو';
   remove.addEventListener('click',()=>deleteApprovedTrack(track,remove));
@@ -555,17 +575,19 @@ async function loadApprovedTracks(){
  }
 }
 async function deleteApprovedTrack(track,button){
- if(!confirm('اثر «'+track.title+'» برای همیشه از آرشیو عمومی حذف شود؟'))return;
+ if(!confirm('اثر «'+(track.title||track.storage_path)+'» از آرشیو عمومی حذف شود؟'))return;
  button.disabled=true;button.textContent='در حال حذف…';
  try{
   const {error:removeError}=await db.storage.from(PUBLIC_BUCKET).remove([track.storage_path]);
   if(removeError)throw removeError;
-  const {error:updateError}=await db.from('tracks').update({status:'rejected'}).eq('id',track.id).eq('status','approved');
-  if(updateError)throw updateError;
+  if(track.id){
+   const {error:updateError}=await db.from('tracks').update({status:'rejected'}).eq('id',track.id).eq('status','approved');
+   if(updateError)throw updateError;
+  }
   authMessage('اثر از آرشیو عمومی حذف شد.');
   await loadApprovedTracks();await loadTracks();
  }catch(error){
-  authMessage('حذف کامل نشد: '+error.message);
+  authMessage('حذف کامل نشد: '+error.message+' (ممکن است سیاست حذف Storage اجازه ندهد.)');
   button.disabled=false;button.textContent='حذف از آرشیو';
  }
 }
