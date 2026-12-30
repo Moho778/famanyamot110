@@ -46,6 +46,9 @@ on conflict (id) do update set email = excluded.email;
 
 alter table public.profiles enable row level security;
 
+grant select on public.profiles to authenticated;
+grant select, update on public.tracks to authenticated;
+
 drop policy if exists "Users can read their own profile" on public.profiles;
 create policy "Users can read their own profile"
 on public.profiles for select to authenticated
