@@ -179,6 +179,9 @@ footer{color:#777}
  .topbar{flex-wrap:wrap}
  .top-actions{flex-wrap:wrap}
 }
+/* Keep the shared audio player inside whichever music plugin is open */
+.plugin-panel .player-card{position:static!important;width:100%;max-width:none;margin:0 0 14px}
+.plugin-player-slot{width:100%;max-width:760px;margin:0 auto}
 /* Single player view after separating the two music plugins */
 .layout{grid-template-columns:minmax(0,1fr);justify-items:center}
 .layout>section{width:100%;max-width:760px;margin:0 auto}
@@ -480,15 +483,30 @@ const pluginDrawer=document.getElementById('pluginDrawer');
 const personalDrawer=document.getElementById('personalDrawer');
 const publicDrawer=document.getElementById('publicDrawer');
 const pluginContent=document.getElementById('pluginContent');
+const playerCard=document.querySelector('.player-card');
+const playerHome=playerCard.parentNode;
+const playerHomeMarker=document.createComment('player-home');
+playerHome.insertBefore(playerHomeMarker,playerCard.nextSibling);
+const personalContent=document.getElementById('personalContent');
+const publicContent=document.getElementById('publicContent');
+const personalPlayerSlot=document.createElement('div');
+const publicPlayerSlot=document.createElement('div');
+personalPlayerSlot.className='plugin-player-slot';
+publicPlayerSlot.className='plugin-player-slot';
 pluginContent.append(document.getElementById('adminCard'),document.getElementById('accountCard'));
-document.getElementById('personalContent').append(document.querySelector('.layout > .library'));
-document.getElementById('publicContent').append(document.getElementById('publicLibrary'));
+personalContent.append(document.querySelector('.layout > .library'),personalPlayerSlot);
+publicContent.append(document.getElementById('publicLibrary'),publicPlayerSlot);
 const drawers=[personalDrawer,publicDrawer,pluginDrawer];
+function returnPlayerHome(){playerHomeMarker.parentNode.insertBefore(playerCard,playerHomeMarker.nextSibling);}
 function openDrawer(drawer){
+ if(drawer===personalDrawer)personalPlayerSlot.append(playerCard);
+ else if(drawer===publicDrawer)publicPlayerSlot.append(playerCard);
+ else returnPlayerHome();
  drawers.forEach(item=>{item.classList.toggle('open',item===drawer);item.setAttribute('aria-hidden',item===drawer?'false':'true');});
  drawerBackdrop.classList.add('open');
 }
 function closePlugins(){
+ returnPlayerHome();
  drawers.forEach(item=>{item.classList.remove('open');item.setAttribute('aria-hidden','true');});
  drawerBackdrop.classList.remove('open');
 }
