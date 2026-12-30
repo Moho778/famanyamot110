@@ -87,6 +87,11 @@ drop policy if exists "Approved tracks are public" on public.tracks;
 create policy "Approved tracks are public"
   on public.tracks for select to anon, authenticated using (status = 'approved');
 
+drop policy if exists "Users can submit pending tracks" on public.tracks;
+create policy "Users can submit pending tracks"
+  on public.tracks for insert to authenticated
+  with check (submitted_by = auth.uid() and status = 'pending');
+
 drop policy if exists "Users can read their own submissions" on public.tracks;
 create policy "Users can read their own submissions"
   on public.tracks for select to authenticated using (submitted_by = auth.uid());
