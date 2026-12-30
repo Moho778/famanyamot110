@@ -113,20 +113,20 @@ footer{text-align:center;color:#766a5a;font-size:10px;padding:24px 12px 5px}
 <body>
 <header class="topbar">
  <div class="brand"><img src="./icon.svg" alt=""><div><div class="brand-title">فمن یمت</div></div></div>
- <div class="top-actions"><button class="side-action" id="libraryToggle" type="button">کتابخانه</button><button class="side-action" id="adminToggle" type="button">افزونه‌ها</button><button class="icon-btn install" id="installButton" type="button" aria-label="نصب برنامه">نصب اپ</button></div>
+ <div class="top-actions"><button class="side-action" id="libraryToggle" type="button">پلی‌لیست شخصی</button><button class="side-action" id="adminToggle" type="button">ارسال مداحی</button><button class="icon-btn install" id="installButton" type="button" aria-label="نصب برنامه">نصب اپ</button></div>
 </header>
 <div id="drawerBackdrop"></div>
 <aside id="pluginDrawer" aria-label="افزونه‌های برنامه" aria-hidden="true">
- <div class="drawer-head"><strong>افزونه‌های فمن یمت</strong><button class="drawer-close" id="closePlugins" type="button">بستن ✕</button></div>
+ <div class="drawer-head"><strong>ارسال مداحی و حساب کاربری</strong><button class="drawer-close" id="closePlugins" type="button">بستن ✕</button></div>
  <div id="pluginContent"></div>
 </aside>
 <main>
   <div class="layout">
   <section class="card library">
-   <div class="section-head"><h2 class="section-title">آرشیو</h2><span class="count" id="count">…</span></div>
+   <div class="section-head"><h2 class="section-title">پلی‌لیست شخصی</h2><span class="count" id="count">…</span></div>
    <div class="search-wrap"><span class="search-mark">⌕</span><input id="search" type="search" placeholder="جست‌وجو در نام مداحی…" autocomplete="off"></div>
    <div class="filters"><button class="filter active" data-filter="all">همه آثار</button><button class="filter" data-filter="favorites">علاقه‌مندی‌ها</button><button class="filter" id="refresh" type="button">↻ تازه‌سازی</button></div>
-   <div class="track-list" id="trackList"><div class="empty">در حال دریافت آرشیو صوتی…</div></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="chooseLocalAudio" type="button">＋ افزودن آهنگ‌های گوشی</button><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo">فایل‌های صوتی دلخواهت را از گوشی انتخاب کن.</span></div><div class="track-list" id="trackList"><div class="empty">در حال دریافت آرشیو صوتی…</div></div>
   </section>
   <section>
    <div class="card player-card">
@@ -188,7 +188,7 @@ const FUNCTION_URL=PROJECT_URL+'/functions/v1/admin-upload';
 const db=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY);
 const player=document.getElementById('player');
 const list=document.getElementById('trackList');
-let tracks=[],currentIndex=-1,filterMode='all',shuffleMode=false,repeatMode=false;
+let tracks=[],localTracks=[],currentIndex=-1,filterMode='all',shuffleMode=false,repeatMode=false;
 let favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem('faman-favorites')||'[]'));}catch(_){}
 const cleanName=name=>String(name).split('/').pop().replace(/^\d+-/,'').replace(/%20/g,' ');
@@ -205,7 +205,7 @@ async function loadTracks(){
  if(rootResult.error){list.innerHTML='<div class="empty">دریافت آرشیو ناموفق بود.<br>'+escapeHtml(rootResult.error.message)+'</div>';document.getElementById('count').textContent='خطا در دریافت';return;}
  const rootFiles=(rootResult.data||[]).filter(file=>/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)).map(file=>({...file,path:file.name}));
  const approvedFiles=(approvedResult.error?[]:(approvedResult.data||[])).filter(file=>/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)).map(file=>({...file,path:'approved/'+file.name}));
- tracks=[...rootFiles,...approvedFiles].sort((a,b)=>a.name.localeCompare(b.name,'fa'));
+ tracks=[...localTracks,...rootFiles,...approvedFiles].sort((a,b)=>{if(a.localFile&&!b.localFile)return -1;if(!a.localFile&&b.localFile)return 1;return a.name.localeCompare(b.name,'fa');});
  document.getElementById('count').textContent=tracks.length+' اثر';
  renderTracks();
 }
@@ -233,7 +233,7 @@ function renderTracks(){
 function playTrack(index){
  if(index<0||index>=tracks.length){document.getElementById('playerHint').textContent='به انتهای آرشیو رسیدی.';return;}
  currentIndex=index;const file=tracks[index];const {data}=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name);
- player.src=data.publicUrl;document.getElementById('nowPlaying').textContent=cleanName(file.name);
+ player.src=file.localFile?file.localUrl:data.publicUrl;document.getElementById('nowPlaying').textContent=cleanName(file.name);
  document.getElementById('playerHint').textContent='اثر '+(index+1)+' از '+tracks.length;
  document.getElementById('playPause').textContent='Ⅱ';renderTracks();
  player.play().catch(()=>{document.getElementById('playPause').textContent='▶';document.getElementById('playerHint').textContent='برای پخش، دکمه پخش را لمس کن.';});
@@ -250,6 +250,18 @@ document.querySelectorAll('.filter[data-filter]').forEach(button=>button.addEven
  filterMode=button.dataset.filter;document.querySelectorAll('.filter[data-filter]').forEach(b=>b.classList.toggle('active',b===button));renderTracks();
 }));
 document.getElementById('refresh').addEventListener('click',loadTracks);
+document.getElementById('chooseLocalAudio').addEventListener('click',()=>document.getElementById('localAudioPicker').click());
+document.getElementById('localAudioPicker').addEventListener('change',event=>{
+ const chosen=Array.from(event.target.files||[]);
+ for(const file of chosen){
+  const key=[file.name,file.size,file.lastModified].join('|');
+  if(localTracks.some(item=>item.localKey===key))continue;
+  localTracks.push({name:file.name,path:null,localFile:true,localKey:key,localUrl:URL.createObjectURL(file),size:file.size});
+ }
+ document.getElementById('localAudioInfo').textContent=localTracks.length?localTracks.length+' آهنگ انتخاب‌شده از گوشی':'فایلی انتخاب نشده است.';
+ tracks=[...localTracks,...tracks.filter(item=>!item.localFile)];
+ document.getElementById('count').textContent=tracks.length+' اثر';renderTracks();event.target.value='';
+});
 document.getElementById('previous').addEventListener('click',()=>{if(currentIndex>0)playTrack(currentIndex-1);});
 document.getElementById('next').addEventListener('click',nextTrack);
 document.getElementById('playPause').addEventListener('click',()=>{
