@@ -307,6 +307,7 @@ async function restoreLocalAudio(){
   const saved=await readLocalAudio();
   localTracks=saved.map(item=>({name:item.name,path:null,localFile:true,localKey:item.id,localUrl:URL.createObjectURL(item.blob),size:item.size,blob:item.blob}));
   document.getElementById('localAudioInfo').textContent=localTracks.length?localTracks.length+' آهنگ ذخیره‌شده در این گوشی':'هنوز آهنگی از گوشی اضافه نشده است.';
+  document.getElementById('count').textContent=localTracks.length+' آهنگ';
  }catch(error){
   document.getElementById('localAudioInfo').textContent='حافظه محلی در دسترس نیست: '+error.message;
  }
@@ -317,7 +318,7 @@ const publicList=document.getElementById('publicTrackList');
 let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',shuffleMode=false,repeatMode=false;
 let favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem('faman-favorites')||'[]'));}catch(_){}
-const cleanName=name=>String(name).split('/').pop().replace(/^\\d+-/,'').replace(/%20/g,' ');
+const cleanName=name=>String(name).split('/').pop().replace(/^\d+-/,'').replace(/%20/g,' ');
 const displayName=file=>file.title||cleanName(file.name);
 const favoriteKey=file=>file.localFile?'local:'+file.localKey:'public:'+(file.path||file.name);
 function saveFavorites(){try{localStorage.setItem('faman-favorites',JSON.stringify([...favorites]));}catch(_){}}
@@ -379,8 +380,9 @@ function renderTrackRows(queue,target,query,mode,isLocal){
      localTracks=localTracks.filter(saved=>saved.localKey!==item.file.localKey);
      if(currentQueue===queue){
       if(active){player.pause();player.removeAttribute('src');currentQueue=[];currentIndex=-1;document.getElementById('nowPlaying').textContent='هنوز اثری انتخاب نشده است';}
-      else if(removedIndex>=0&&removedIndex<currentIndex)currentIndex--;
+      else{if(removedIndex>=0&&removedIndex<currentIndex)currentIndex--;currentQueue=localTracks;}
      }
+     document.getElementById('count').textContent=localTracks.length+' آهنگ';
      document.getElementById('localAudioInfo').textContent=localTracks.length?localTracks.length+' آهنگ ذخیره‌شده در این گوشی':'هنوز آهنگی از گوشی اضافه نشده است.';
      renderLocalTracks();renderTracks();
     }catch(error){document.getElementById('localAudioInfo').textContent='حذف ناموفق بود: '+error.message;}
@@ -433,6 +435,7 @@ document.getElementById('localAudioPicker').addEventListener('change',async even
   }catch(error){failed++;console.warn('Local audio save failed',error);}
  }
  document.getElementById('localAudioInfo').textContent=localTracks.length+' آهنگ ذخیره‌شده در این گوشی'+(failed?'؛ ذخیره '+failed+' فایل ناموفق بود.':'');
+ document.getElementById('count').textContent=localTracks.length+' آهنگ';
  renderLocalTracks();event.target.value='';button.disabled=false;
  if(added&&failed===0)document.getElementById('playerHint').textContent=added+' آهنگ به پلی‌لیست این گوشی اضافه و ذخیره شد.';
 });
