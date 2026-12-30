@@ -299,25 +299,29 @@ async function loadPendingTracks(){
 async function moderateTrack(track,decision,approveButton,rejectButton){
  approveButton.disabled=true;rejectButton.disabled=true;
  const box=document.getElementById('pendingTracks');
+ let stage='آماده‌سازی';
  try{
   let publicPath=track.storage_path;
   if(decision==='approved'){
+   stage='دانلود فایل ارسالی';
    const downloadResult=await db.storage.from(BUCKET).download(track.storage_path);
    if(downloadResult.error)throw downloadResult.error;
    const downloadedFile=downloadResult.data;
    const safeTitle=String(track.title||'audio').replace(/[^\w\u0600-\u06FF.-]+/g,'_').slice(0,80)||'audio';
    const ext=(track.storage_path.match(/\.[a-z0-9]{2,5}$/i)||['.mp3'])[0];
    publicPath='approved/'+track.id+'-'+safeTitle+ext;
+   stage='آپلود فایل در آرشیو عمومی';
    const {error:uploadError}=await db.storage.from(PUBLIC_BUCKET).upload(publicPath,downloadedFile,{contentType:downloadedFile.type||'audio/mpeg',upsert:true});
    if(uploadError)throw uploadError;
   }
+  stage='به‌روزرسانی وضعیت اثر در جدول';
   const {error:updateError}=await db.from('tracks').update({status:decision,storage_path:publicPath}).eq('id',track.id).eq('status','pending');
   if(updateError)throw updateError;
   if(decision==='approved')authMessage('اثر تأیید و به آرشیو عمومی منتقل شد.');
   else authMessage('اثر رد شد و در آرشیو عمومی نمایش داده نمی‌شود.');
   await loadPendingTracks();await loadTracks();
  }catch(error){
-  authMessage('عملیات انجام نشد: '+error.message);
+  authMessage('خطا در مرحله «'+stage+'»: '+error.message);
   approveButton.disabled=false;rejectButton.disabled=false;
  }
 }
