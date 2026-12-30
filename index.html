@@ -217,6 +217,7 @@ footer{color:#777}
 .pro-player-bottom>span:first-child{color:#ff8050;font-size:15px}
 @media(max-width:720px){.pro-player{padding:16px!important}.pro-cover{height:clamp(205px,58vw,270px)}.pro-controls{gap:12px}}
 
+.pro-tools{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:2px 0 12px}.tool-btn{border:1px solid #3c3c3c;background:#242424;color:#ddd;border-radius:20px;padding:8px 12px;font-size:10px}.tool-btn:active,.tool-btn:focus-visible{border-color:#ff7546;color:#ff9a76;outline:none}.player-extra{background:#101010;border:1px solid #343434;border-radius:13px;padding:13px;margin:10px 0}.extra-title{font-size:12px;color:#f5f5f5;margin-bottom:10px;display:flex;justify-content:space-between}.extra-row{display:flex;gap:8px;align-items:center}.extra-select,.speed-select{background:#252525;border:1px solid #444;color:#eee;border-radius:8px;padding:9px;font:inherit;font-size:11px;min-width:0}.extra-select{flex:1}.extra-action{background:#ff7546;color:#18110e;border:0;border-radius:8px;padding:9px 12px;font:inherit;font-size:11px;font-weight:700;white-space:nowrap}.extra-action.secondary{background:#303030;color:#eee;border:1px solid #444}.extra-note{font-size:10px;color:#aaa;line-height:1.9;margin:8px 0 0}.queue-list{max-height:210px;overflow:auto;display:grid;gap:5px}.queue-item{width:100%;display:flex;align-items:center;gap:9px;text-align:right;background:#1d1d1d;border:1px solid transparent;color:#eee;border-radius:8px;padding:9px;font:inherit;font-size:11px}.queue-item.active{border-color:#ff7546;background:#30221d}.queue-item span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.volume-row{display:flex;align-items:center;gap:10px;color:#999;font-size:10px;margin:12px 0}.volume-row input{flex:1;min-width:50px;accent-color:#ff7546}.speed-select{padding:7px}[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -247,7 +248,12 @@ footer{color:#777}
     <audio id="player" preload="metadata"></audio>
     <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="currentTime">۰:۰۰</span><span id="duration">۰:۰۰</span></div></div>
     <div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="پخش تصادفی" title="پخش تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار اثر">↻</button></div>
-    <div class="pro-player-bottom"><span>♫</span><span id="playerHint">کیفیت صدا وابسته به فایل اصلی است</span><span>⋯</span></div>
+    <div class="pro-tools"><button class="tool-btn" id="sleepToggle" type="button">☾ حالت خواب</button><button class="tool-btn" id="queueToggle" type="button">☷ صف پخش</button><button class="tool-btn" id="setAsToggle" type="button">⋯ تنظیم به‌عنوان</button></div>
+    <div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پس از پایان این آهنگ</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
+    <div class="player-extra" id="queuePanel" hidden><div class="extra-title">صف پخش <span id="queueCount"></span></div><div id="queueList" class="queue-list"></div></div>
+    <div class="player-extra" id="setAsPanel" hidden><div class="extra-title">استفاده از این آهنگ</div><p class="extra-note">وب‌اپ نمی‌تواند مستقیماً زنگ گوشی را تغییر دهد؛ فایل را دریافت کن و از تنظیمات صدای گوشی انتخابش کن.</p><div class="extra-row"><button class="extra-action" id="downloadCurrent" type="button">⬇ دریافت فایل صوتی</button><button class="extra-action secondary" id="shareCurrent" type="button">اشتراک‌گذاری</button></div></div>
+    <div class="volume-row"><span>صدا</span><input id="volumeBar" type="range" min="0" max="1" step="0.01" value="1" aria-label="تنظیم بلندی صدا"><select id="speedSelect" class="speed-select" aria-label="سرعت پخش"><option value="0.75">۰٫۷۵×</option><option value="1" selected>۱×</option><option value="1.25">۱٫۲۵×</option><option value="1.5">۱٫۵×</option><option value="2">۲×</option></select></div>
+    <div class="pro-player-bottom"><span>♫</span><span id="playerHint">کیفیت صدا وابسته به فایل اصلی است</span><span>♪</span></div>
    </div>
    <section class="card library" id="publicLibrary" style="margin-top:16px">
     <div class="section-head"><h2 class="section-title">آرشیو عمومی</h2><span class="count" id="publicCount">در حال دریافت…</span></div>
@@ -356,7 +362,8 @@ async function restoreLocalAudio(){
 const player=document.getElementById('player');
 const list=document.getElementById('trackList');
 const publicList=document.getElementById('publicTrackList');
-let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',shuffleMode=false,repeatMode=false;
+let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',shuffleMode=false,repeatMode='off';
+let sleepTimerId=null,sleepEndsAt=0;
 let favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem('faman-favorites')||'[]'));}catch(_){}
 const cleanName=name=>String(name).split('/').pop().replace(/^\d+-/,'').replace(/%20/g,' ');
@@ -438,22 +445,27 @@ function renderLocalTracks(){renderTrackRows(localTracks,list,document.getElemen
 function playTrack(index,queue=tracks){
  if(index<0||index>=queue.length){document.getElementById('playerHint').textContent='به انتهای این فهرست رسیدی.';return;}
  currentQueue=queue;currentIndex=index;const file=queue[index];
+ player.pause();player.src='';player.load();
  if(file.localFile)player.src=file.localUrl;
  else player.src=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
  document.getElementById('nowPlaying').textContent=displayName(file);
  document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
+ document.getElementById('playerSubtitle').textContent=file.localFile?'ذخیره‌شده روی این دستگاه':'آرشیو عمومی فمن یمت';
+ document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
  document.getElementById('playerSubtitle').textContent=file.localFile?'ذخیره‌شده روی این دستگاه':'آرشیو رسمی فمن یمت';
  updatePlayerProgress();
  document.getElementById('playerHint').textContent=(file.localFile?'پلی‌لیست شخصی':'آرشیو عمومی')+' · اثر '+(index+1)+' از '+queue.length;
+ renderQueue();
  document.getElementById('playPause').textContent='Ⅱ';renderTracks();renderLocalTracks();
  player.play().catch(()=>{document.getElementById('playPause').textContent='▶';document.getElementById('playerHint').textContent='برای پخش، دکمه پخش را لمس کن.';});
 }
 function nextTrack(){
- if(!currentQueue.length)return;
+ if(!currentQueue.length||currentIndex<0)return;
+ if(repeatMode==='one'){player.currentTime=0;player.play().catch(()=>{});return;}
  if(shuffleMode&&currentQueue.length>1){let next=currentIndex;while(next===currentIndex)next=Math.floor(Math.random()*currentQueue.length);playTrack(next,currentQueue);}
  else if(currentIndex<currentQueue.length-1)playTrack(currentIndex+1,currentQueue);
- else if(repeatMode)playTrack(0,currentQueue);
- else document.getElementById('playerHint').textContent='پخش این فهرست به پایان رسید.';
+ else if(repeatMode==='all')playTrack(0,currentQueue);
+ else{player.pause();document.getElementById('playerHint').textContent='پخش این فهرست به پایان رسید.';}
 }
 document.getElementById('search').addEventListener('input',renderLocalTracks);
 document.getElementById('publicSearch').addEventListener('input',renderTracks);
@@ -508,6 +520,17 @@ player.addEventListener('timeupdate',updatePlayerProgress);
 player.addEventListener('loadedmetadata',updatePlayerProgress);
 player.addEventListener('durationchange',updatePlayerProgress);
 
+function stopSleepTimer(messageText='تایمر خواب خاموش شد.'){if(sleepTimerId!==null)clearTimeout(sleepTimerId);sleepTimerId=null;sleepEndsAt=0;document.getElementById('sleepStatus').textContent=messageText;document.getElementById('sleepSelect').value='0';}
+document.getElementById('sleepToggle').addEventListener('click',()=>{const p=document.getElementById('sleepPanel');p.hidden=!p.hidden;document.getElementById('queuePanel').hidden=true;document.getElementById('setAsPanel').hidden=true;});
+document.getElementById('startSleep').addEventListener('click',()=>{stopSleepTimer();const v=document.getElementById('sleepSelect').value;if(v==='0'){document.getElementById('sleepStatus').textContent='تایمر خواب خاموش است.';return;}if(v==='end'){if(!player.src){document.getElementById('sleepStatus').textContent='ابتدا یک آهنگ پخش کن.';return;}sleepEndsAt=-1;document.getElementById('sleepStatus').textContent='پس از پایان آهنگ فعلی، پخش متوقف می‌شود.';return;}const m=Number(v);if(!Number.isFinite(m)||m<=0)return;sleepEndsAt=Date.now()+m*60000;sleepTimerId=setTimeout(()=>{player.pause();stopSleepTimer('زمان خواب تمام شد؛ پخش متوقف شد.');},m*60000);document.getElementById('sleepStatus').textContent='پخش تا '+m+' دقیقه دیگر ادامه دارد.';});
+document.getElementById('queueToggle').addEventListener('click',()=>{const p=document.getElementById('queuePanel');p.hidden=!p.hidden;document.getElementById('sleepPanel').hidden=true;document.getElementById('setAsPanel').hidden=true;renderQueue();});
+document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel');p.hidden=!p.hidden;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;});
+function renderQueue(){const box=document.getElementById('queueList');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' آهنگ':'';box.innerHTML='';if(!currentQueue.length){box.textContent='هنوز صف پخشی انتخاب نشده است.';return;}currentQueue.forEach((file,index)=>{const b=document.createElement('button');b.type='button';b.className='queue-item'+(index===currentIndex?' active':'');const n=document.createElement('span');n.textContent=index===currentIndex?'♫':String(index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});}
+document.getElementById('volumeBar').addEventListener('input',e=>{player.volume=Number(e.target.value);});
+document.getElementById('speedSelect').addEventListener('change',e=>{player.playbackRate=Number(e.target.value)||1;});
+document.getElementById('downloadCurrent').addEventListener('click',()=>{if(!player.src||currentIndex<0){document.getElementById('playerHint').textContent='ابتدا یک آهنگ انتخاب کن.';return;}const f=currentQueue[currentIndex],url=f.localFile?f.localUrl:db.storage.from(PUBLIC_BUCKET).getPublicUrl(f.path||f.name).data.publicUrl;const a=document.createElement('a');a.href=url;a.download=f.name||'audio.mp3';a.target='_blank';document.body.appendChild(a);a.click();a.remove();document.getElementById('playerHint').textContent='اگر دانلود خودکار انجام نشد، فایل در پنجره جدید باز می‌شود.';});
+document.getElementById('shareCurrent').addEventListener('click',async()=>{if(!player.src||currentIndex<0){document.getElementById('playerHint').textContent='ابتدا یک آهنگ انتخاب کن.';return;}const f=currentQueue[currentIndex],url=f.localFile?f.localUrl:db.storage.from(PUBLIC_BUCKET).getPublicUrl(f.path||f.name).data.publicUrl;try{if(navigator.share&&navigator.canShare){const response=await fetch(url);if(!response.ok)throw new Error('fetch failed');const blob=await response.blob();const file=new File([blob],f.name||'audio.mp3',{type:blob.type||'audio/mpeg'});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:displayName(f)});return;}}if(navigator.share){await navigator.share({title:displayName(f),url});return;}await navigator.clipboard.writeText(url);document.getElementById('playerHint').textContent='لینک آهنگ کپی شد.';}catch(error){if(error.name!=='AbortError')document.getElementById('playerHint').textContent='اشتراک‌گذاری در این دستگاه در دسترس نیست.';}});
+
 document.getElementById('previous').addEventListener('click',()=>{if(currentIndex>0)playTrack(currentIndex-1,currentQueue);});
 document.getElementById('next').addEventListener('click',nextTrack);
 document.getElementById('playPause').addEventListener('click',()=>{
@@ -516,9 +539,12 @@ document.getElementById('playPause').addEventListener('click',()=>{
 });
 player.addEventListener('play',()=>document.getElementById('playPause').textContent='Ⅱ');
 player.addEventListener('pause',()=>document.getElementById('playPause').textContent='▶');
-player.addEventListener('ended',()=>{if(repeatMode)player.currentTime=0,player.play().catch(()=>{});else nextTrack();});
+player.addEventListener('ended',()=>{if(sleepEndsAt===-1){stopSleepTimer('تایمر خواب فعال شد؛ پخش متوقف شد.');return;}nextTrack();});
+player.addEventListener('error',()=>{if(player.currentSrc)document.getElementById('playerHint').textContent='پخش این فایل با خطا روبه‌رو شد؛ اتصال یا دسترسی فایل را بررسی کن.';});
+player.addEventListener('waiting',()=>{if(player.currentSrc)document.getElementById('playerHint').textContent='در حال بارگذاری صدا…';});
+player.addEventListener('playing',()=>{document.getElementById('playerHint').textContent='در حال پخش';});
 document.getElementById('shuffle').addEventListener('click',event=>{shuffleMode=!shuffleMode;event.currentTarget.classList.toggle('on',shuffleMode);document.getElementById('playerHint').textContent=shuffleMode?'پخش تصادفی فعال شد.':'پخش تصادفی خاموش شد.';});
-document.getElementById('repeat').addEventListener('click',event=>{repeatMode=!repeatMode;event.currentTarget.classList.toggle('on',repeatMode);document.getElementById('playerHint').textContent=repeatMode?'تکرار اثر فعال شد.':'تکرار اثر خاموش شد.';});
+document.getElementById('repeat').addEventListener('click',event=>{repeatMode=repeatMode==='off'?'all':repeatMode==='all'?'one':'off';event.currentTarget.classList.toggle('on',repeatMode!=='off');event.currentTarget.textContent=repeatMode==='one'?'↻¹':'↻';event.currentTarget.title=repeatMode==='one'?'تکرار همین آهنگ':repeatMode==='all'?'تکرار فهرست':'بدون تکرار';document.getElementById('playerHint').textContent=repeatMode==='one'?'تکرار همین آهنگ فعال شد.':repeatMode==='all'?'تکرار فهرست فعال شد.':'تکرار خاموش شد.';});
 
 document.getElementById('uploadButton').addEventListener('click',async()=>{
  const password=document.getElementById('adminPassword').value,file=document.getElementById('audioFile').files[0],button=document.getElementById('uploadButton');
