@@ -160,6 +160,25 @@ footer{color:#777}
  .layout{gap:12px}
  .card{padding:14px}
 }
+
+ 
+/* Stable responsive layout repair */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,350px);gap:18px;align-items:start}
+.layout>section:first-child{order:1;width:auto;max-width:none;min-width:0;margin:0}
+.layout>section:last-child{order:2;width:auto;max-width:none;min-width:0;margin:0}
+.layout>section:last-child .player-card{position:sticky;top:14px}
+.track-list{max-height:min(62vh,620px);overflow:auto}
+.track{min-width:0}
+.track-info{min-width:0}
+@media(max-width:720px){
+ .layout{display:flex;flex-direction:column;gap:12px}
+ .layout>section:first-child{order:2;width:100%;max-width:none}
+ .layout>section:last-child{order:1;width:100%;max-width:none}
+ .layout>section:last-child .player-card{position:static}
+ .track-list{max-height:52vh}
+ .topbar{flex-wrap:wrap}
+ .top-actions{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
