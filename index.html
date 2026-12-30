@@ -108,6 +108,69 @@ footer{text-align:center;color:#766a5a;font-size:10px;padding:24px 12px 5px}
  .player-card{max-width:none}
 }
 
+
+/* SoundCloud-inspired visual refresh */
+:root{color-scheme:dark;--bg:#101010;--panel:#181818;--panel2:#222;--line:#303030;--gold:#ff6b35;--gold2:#fff;--muted:#a3a3a3;--text:#f5f5f5}
+body{background:radial-gradient(ellipse at 50% -20%,#29211d 0%,#151515 38%,#101010 78%);font-family:Tahoma,"Segoe UI",sans-serif}
+.topbar{max-width:1120px;padding-top:18px;padding-bottom:16px;border-bottom:1px solid #292929}
+.brand{gap:11px}.brand img{width:48px;height:48px;filter:none;background:#242424;border-radius:13px;padding:4px}
+.brand-title{color:#fff;font-size:23px}.brand-sub{color:#aaa}
+.side-action,.icon-btn,.admin-btn{background:#242424;border:1px solid #383838;color:#f4f4f4;border-radius:8px;transition:.18s}
+.side-action:hover,.icon-btn:hover,.admin-btn:hover{border-color:var(--gold);color:var(--gold)}
+main{max-width:1120px;padding:16px 18px 110px}
+.layout{gap:18px}
+.layout>section:first-child{max-width:100%;border-radius:14px;background:#181818;border-color:#303030}
+.layout>section:last-child{max-width:100%;width:100%}
+.card{background:#181818;border:1px solid #303030;border-radius:14px;box-shadow:0 8px 26px #0004}
+.section-title{color:#fff;font-size:17px}
+.count,.note,.track-meta{color:#a5a5a5}
+.search-wrap input{background:#101010;border:1px solid #363636;border-radius:8px}
+.search-wrap input:focus{border-color:#ff6b35}
+.search-mark{color:#ff6b35}
+.filter{background:#252525;border:1px solid #3a3a3a;color:#ddd;border-radius:7px}
+.filter.active{background:#ff6b35;border-color:#ff6b35;color:#17110e;font-weight:700}
+.track{border-bottom:1px solid #2b2b2b;padding:13px 8px;border-radius:8px}
+.track:hover,.track.active{background:#29211e}
+.track-no{background:#292929;color:#ff8a5c;border-radius:8px}
+.track.active .track-no{background:#ff6b35;color:#151515}
+.track-name{font-size:13px;font-weight:600}
+.fav{color:#888}.fav.on{color:#ff6b35}
+.player-card{padding:18px}
+.cover{height:210px;border-radius:12px;background:radial-gradient(circle at 50% 45%,#61311f 0,#2b1d18 35%,#171717 72%);border:1px solid #493026}
+.cover:before,.cover:after{border-color:#ff8b5b55}
+.cover img{width:112px;height:112px}
+.now-label{color:#ff8050}.now-title{font-size:17px;min-height:44px}
+audio{accent-color:#ff6b35}
+.control{background:#292929;border:1px solid #444;color:#fff;border-radius:50%;width:42px;height:42px}
+.control.main{background:#ff6b35;color:#17110e;width:58px;height:58px;border-radius:50%;box-shadow:0 5px 18px #ff6b3533}
+.control.on{border-color:#ff6b35;color:#ff8a5c}
+.primary{background:#ff6b35;border:1px solid #ff6b35;color:#17110e;border-radius:8px}
+.field{background:#111;border:1px solid #3a3a3a;border-radius:8px}
+#pluginDrawer{background:#181818;border-left:1px solid #383838}
+.drawer-head strong{color:#fff}.drawer-close{background:#292929;border:1px solid #444;color:#fff;border-radius:8px}
+footer{color:#777}
+@media(min-width:721px){.layout>section:first-child{order:2}.layout>section:last-child{order:1;max-width:760px}}
+@media(max-width:720px){
+ .topbar{padding:12px 14px;align-items:center}
+ .brand img{width:44px;height:44px}
+ .brand-title{font-size:20px}
+ .side-action,.admin-btn{font-size:11px;padding:9px}
+ main{padding:12px 12px 100px}
+ .cover{height:185px}
+ .layout{gap:12px}
+ .card{padding:14px}
+}
+
+
+.sound-welcome{max-width:100%;min-height:178px;margin:6px auto 18px;padding:24px 28px;border:1px solid #38302b;border-radius:14px;background:linear-gradient(105deg,#2b1b16 0%,#1d1917 55%,#191919 100%);display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;position:relative}
+.sound-welcome:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ff6b3528;border-radius:50%;left:10%;top:-120px;box-shadow:0 0 0 28px #ff6b3509,0 0 0 58px #ff6b3506}
+.welcome-kicker{font-size:11px;color:#ff936d;letter-spacing:.5px}
+.sound-welcome h1{font-size:clamp(22px,4vw,32px);line-height:1.55;margin:9px 0;color:#fff}
+.sound-welcome p{font-size:12px;color:#bbb;margin:0;line-height:2}
+.welcome-art{width:118px;height:118px;flex:0 0 118px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ff8a52,#c34a27 60%,#51291e);box-shadow:0 0 0 12px #ff6b3510,0 12px 35px #0008;transform:rotate(-12deg)}
+.welcome-art span{font-size:62px;color:#1b1411}
+@media(max-width:600px){.sound-welcome{padding:19px;min-height:150px}.welcome-art{width:76px;height:76px;flex-basis:76px}.welcome-art span{font-size:42px}.sound-welcome p{max-width:260px}}
+
 </style>
 </head>
 <body>
@@ -121,6 +184,10 @@ footer{text-align:center;color:#766a5a;font-size:10px;padding:24px 12px 5px}
  <div id="pluginContent"></div>
 </aside>
 <main>
+  <section class="sound-welcome" aria-label="معرفی محفل صوتی">
+   <div><span class="welcome-kicker">محفل صوتی فمن یمت</span><h1>صداهایی برای شنیدن،<br>آثاری برای ماندن.</h1><p>آرشیو مداحی‌ها و نواهای موردعلاقه‌ات را پیدا کن و گوش بسپار.</p></div>
+   <div class="welcome-art" aria-hidden="true"><span>♫</span></div>
+  </section>
   <div class="layout">
   <section class="card library">
    <div class="section-head"><h2 class="section-title">پلی‌لیست شخصی</h2><span class="count" id="count">…</span></div>
