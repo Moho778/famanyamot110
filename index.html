@@ -137,9 +137,9 @@ footer{text-align:center;color:#766a5a;font-size:10px;padding:24px 12px 5px}
 </main>
 
 <script>
-const PROJECT_URL='https://aynttkwsjcsqekozpqhu.supabase.co';
-const PUBLIC_KEY='sb_publishable_qztglrbcRsrzczgTZA9F_Q_jxeUszFe';
-const BUCKET='famanyamot';
+const PROJECT_URL='https://eohtqhzgdryzjrqcbjly.supabase.co';
+const PUBLIC_KEY='sb_publishable_DqiZn1hvKNJPIjw46NEekA_hMqJ4lvF';
+const BUCKET='newbucket';
 const FUNCTION_URL=PROJECT_URL+'/functions/v1/admin-upload';
 const db=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY);
 const player=document.getElementById('player');
@@ -260,10 +260,10 @@ async function submitAudio(){
  const button=document.getElementById('submitAudioButton');button.disabled=true;authMessage('در حال ارسال فایل برای بررسی…');
  const safeName=file.name.replace(/[^\w.\-]/g,'_'),path=user.id+'/'+Date.now()+'-'+safeName;
  try{
-  const {error:uploadError}=await db.storage.from('submissions').upload(path,file,{contentType:file.type||'audio/mpeg',upsert:false});
+  const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type||'audio/mpeg',upsert:false});
   if(uploadError)throw uploadError;
   const {error:rowError}=await db.from('tracks').insert({title,storage_path:path,submitted_by:user.id,status:'pending'});
-  if(rowError){await db.storage.from('submissions').remove([path]);throw rowError;}
+  if(rowError){await db.storage.from(BUCKET).remove([path]);throw rowError;}
   authMessage('فایل با موفقیت برای بررسی مدیر ارسال شد.');
   document.getElementById('submissionTitle').value='';document.getElementById('submissionFile').value='';
  }catch(error){authMessage('ارسال ناموفق بود: '+error.message);}
