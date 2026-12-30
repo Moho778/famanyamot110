@@ -114,6 +114,24 @@ footer{text-align:center;color:#766a5a;font-size:10px;padding:24px 12px 5px}
      </div>
     </details>
    </section>
+
+   <section class="card" id="accountCard" style="margin-top:16px">
+    <div class="section-head"><h2 class="section-title">حساب کاربری</h2><span class="count" id="accountState">وارد نشده</span></div>
+    <div id="authForm">
+     <input class="field" id="authUsername" type="text" maxlength="32" autocomplete="username" placeholder="نام کاربری (برای ثبت‌نام)">
+     <input class="field" id="authEmail" type="email" autocomplete="email" placeholder="ایمیل">
+     <input class="field" id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="رمز عبور">
+     <div style="display:flex;gap:8px"><button class="primary" id="signInButton" type="button">ورود</button><button class="primary" id="signUpButton" type="button">ثبت‌نام</button></div>
+    </div>
+    <div id="signedInPanel" hidden>
+     <p class="note" id="welcomeUser"></p>
+     <input class="field" id="submissionTitle" type="text" maxlength="120" placeholder="عنوان مداحی">
+     <input class="field" id="submissionFile" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*">
+     <button class="primary" id="submitAudioButton" type="button">ارسال برای بررسی مدیر</button>
+     <button class="icon-btn" id="signOutButton" type="button" style="width:100%;margin-top:8px">خروج از حساب</button>
+    </div>
+    <p class="status" id="authStatus" role="status" aria-live="polite"></p>
+   </section>
   </section>
  </div>
 </main>
@@ -210,6 +228,54 @@ document.getElementById('uploadButton').addEventListener('click',async()=>{
  }catch(error){message(error.name==='AbortError'?'زمان بارگذاری بیش از حد طول کشید. اتصال اینترنت و گزارش تابع را بررسی کن.':'خطا: '+error.message);}
  finally{clearTimeout(timeout);button.disabled=false;}
 });
+
+const authStatus=document.getElementById('authStatus');
+function authMessage(text){authStatus.textContent=text;}
+function setAccount(session){
+ const form=document.getElementById('authForm'),panel=document.getElementById('signedInPanel');
+ form.hidden=!!session;panel.hidden=!session;
+ document.getElementById('accountState').textContent=session?'وارد شده':'وارد نشده';
+ if(session){document.getElementById('welcomeUser').textContent='خوش آمدی؛ '+(session.user.user_metadata?.username||session.user.email||'کاربر');}
+}
+async function signIn(){
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ if(!email||!password){authMessage('ایمیل و رمز عبور را وارد کن.');return;}
+ const {error}=await db.auth.signInWithPassword({email,password});
+ authMessage(error?'ورود انجام نشد: '+error.message:'با موفقیت وارد شدی.');
+}
+async function signUp(){
+ const username=document.getElementById('authUsername').value.trim(),email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ if(!username||username.length<3||!email||password.length<8){authMessage('نام کاربری حداقل ۳ حرف، ایمیل معتبر و رمز حداقل ۸ نویسه لازم است.');return;}
+ const {data,error}=await db.auth.signUp({email,password,options:{data:{username}}});
+ if(error){authMessage('ثبت‌نام انجام نشد: '+error.message);return;}
+ authMessage(data.session?'حساب ساخته شد و وارد شدی.':'حساب ساخته شد؛ اگر تأیید ایمیل فعال باشد، لینک تأیید را از ایمیلت باز کن.');
+}
+async function submitAudio(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){authMessage('ابتدا وارد حساب شو.');return;}
+ const file=document.getElementById('submissionFile').files[0],title=document.getElementById('submissionTitle').value.trim();
+ if(!file||!title){authMessage('عنوان و فایل صوتی را وارد کن.');return;}
+ if(file.size>50*1024*1024){authMessage('حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.');return;}
+ if(!/\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name)){authMessage('فرمت فایل صوتی پشتیبانی نمی‌شود.');return;}
+ const button=document.getElementById('submitAudioButton');button.disabled=true;authMessage('در حال ارسال فایل برای بررسی…');
+ const safeName=file.name.replace(/[^\w.\-]/g,'_'),path=user.id+'/'+Date.now()+'-'+safeName;
+ try{
+  const {error:uploadError}=await db.storage.from('submissions').upload(path,file,{contentType:file.type||'audio/mpeg',upsert:false});
+  if(uploadError)throw uploadError;
+  const {error:rowError}=await db.from('tracks').insert({title,storage_path:path,submitted_by:user.id,status:'pending'});
+  if(rowError){await db.storage.from('submissions').remove([path]);throw rowError;}
+  authMessage('فایل با موفقیت برای بررسی مدیر ارسال شد.');
+  document.getElementById('submissionTitle').value='';document.getElementById('submissionFile').value='';
+ }catch(error){authMessage('ارسال ناموفق بود: '+error.message);}
+ finally{button.disabled=false;}
+}
+document.getElementById('signInButton').addEventListener('click',signIn);
+document.getElementById('signUpButton').addEventListener('click',signUp);
+document.getElementById('submitAudioButton').addEventListener('click',submitAudio);
+document.getElementById('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();authMessage(error?'خروج انجام نشد: '+error.message:'از حساب خارج شدی.');});
+db.auth.getSession().then(({data})=>setAccount(data.session));
+db.auth.onAuthStateChange((_event,session)=>setAccount(session));
+
 let installPrompt=null;const installButton=document.getElementById('installButton');
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installButton.style.display='block';});
 installButton.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.style.display='none';});
