@@ -186,6 +186,37 @@ footer{color:#777}
 .layout{grid-template-columns:minmax(0,1fr);justify-items:center}
 .layout>section{width:100%;max-width:760px;margin:0 auto}
 .plugin-panel{width:min(440px,92vw)}
+
+/* Premium Listenit-inspired player skin */
+.pro-player{overflow:hidden;position:relative;background:linear-gradient(155deg,#202020 0%,#151515 60%,#211710 100%);border:1px solid #3b302b!important;border-radius:22px!important;padding:20px!important}
+.pro-player:before{content:"";position:absolute;inset:-80px -60px auto auto;width:230px;height:230px;border-radius:50%;background:#ff6b3520;filter:blur(55px);pointer-events:none}
+.pro-player-top{position:relative;display:flex;align-items:center;gap:8px;color:#c7c7c7;font-size:11px;margin-bottom:17px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#ff7546;box-shadow:0 0 12px #ff7546}
+.player-source{margin-right:auto;color:#888;font-size:10px}
+.pro-cover{height:clamp(210px,42vw,310px);max-width:390px;margin:0 auto 20px;position:relative;overflow:hidden;border-radius:18px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#a65a32 0,#573020 28%,#271b17 58%,#171717 100%);box-shadow:0 18px 40px #0008,inset 0 0 0 1px #ffffff12}
+.pro-cover:before,.pro-cover:after{content:"";position:absolute;width:72%;aspect-ratio:1;border:1px solid #f4c18b35;border-radius:50%;box-shadow:0 0 0 18px #f4c18b08,0 0 0 38px #f4c18b06}
+.pro-cover:after{width:54%;border-style:dashed;animation:coverSpin 36s linear infinite}
+.pro-cover img{position:relative;z-index:2;width:clamp(100px,28vw,150px);height:auto;max-height:150px;filter:drop-shadow(0 10px 24px #0009)}
+.cover-glow{position:absolute;width:50%;aspect-ratio:1;border-radius:50%;background:#ff9a5c35;filter:blur(35px)}
+.cover-caption{position:absolute;z-index:3;bottom:15px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:4px;color:#f5d6b8a8}
+@keyframes coverSpin{to{transform:rotate(360deg)}}
+.pro-track-info{text-align:center;margin:0 auto 16px;max-width:100%}
+.pro-track-info .now-title{font-size:clamp(16px,4vw,20px);font-weight:800;line-height:1.8;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pro-subtitle{font-size:11px;color:#a6a6a6;margin-top:4px}
+.pro-player audio{display:none}
+.seek-area{margin:0 2px 14px}
+.seek-bar{appearance:none;-webkit-appearance:none;display:block;width:100%;height:5px;border-radius:10px;outline:none;cursor:pointer;background:linear-gradient(to right,#ff7546 0%,#ff7546 var(--progress,0%),#484848 var(--progress,0%),#484848 100%)}
+.seek-bar::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #ff7546;box-shadow:0 0 0 3px #ff754622}
+.seek-bar::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid #ff7546}
+.time-row{display:flex;justify-content:space-between;color:#999;font-size:10px;margin-top:8px;font-variant-numeric:tabular-nums}
+.pro-controls{gap:clamp(10px,4vw,20px);margin:7px 0 17px}
+.pro-controls .control{background:transparent;border:0;color:#ddd;font-size:18px;width:38px;height:38px}
+.pro-controls .control.on{color:#ff8050;background:#ffffff0b}
+.pro-controls .control.main{width:62px;height:62px;background:linear-gradient(145deg,#ff9568,#f15b2e);color:#17110e;font-size:22px;box-shadow:0 7px 22px #ff6b3540}
+.pro-player-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff12;padding-top:13px;color:#858585;font-size:10px}
+.pro-player-bottom>span:first-child{color:#ff8050;font-size:15px}
+@media(max-width:720px){.pro-player{padding:16px!important}.pro-cover{height:clamp(205px,58vw,270px)}.pro-controls{gap:12px}}
+
 </style>
 </head>
 <body>
@@ -209,13 +240,14 @@ footer{color:#777}
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="chooseLocalAudio" type="button">＋ افزودن آهنگ‌های گوشی</button><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo">آهنگ‌های انتخاب‌شده در همین گوشی ذخیره می‌شوند؛ برای دسترسی به همه فایل‌ها، آن‌ها را انتخاب کن.</span></div><div class="track-list" id="trackList"><div class="empty">هنوز آهنگی از گوشی به پلی‌لیست شخصی اضافه نشده است.</div></div>
   </section>
   <section>
-   <div class="card player-card">
-    <div class="section-head"><h2 class="section-title">پخش‌کننده</h2></div>
-    <div class="cover"><img src="./icon.svg" alt="نشان فمن یمت"></div>
-    <div class="now-title" id="nowPlaying">هنوز اثری انتخاب نشده است</div>
-    <audio id="player" controls preload="metadata"></audio>
-    <div class="play-controls"><button class="control" id="shuffle" type="button" aria-label="پخش تصادفی" title="پخش تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار اثر">↻</button></div>
-    <p class="player-hint" id="playerHint"></p>
+   <div class="card player-card pro-player">
+    <div class="pro-player-top"><span class="live-dot"></span><span>اکنون در حال پخش</span><span class="player-source" id="playerSource">فمن یمت</span></div>
+    <div class="pro-cover"><div class="cover-glow"></div><img src="./icon.svg" alt="نشان فمن یمت"><span class="cover-caption">F A M A N  Y A M A T</span></div>
+    <div class="pro-track-info"><div class="now-title" id="nowPlaying">هنوز اثری انتخاب نشده است</div><div class="pro-subtitle" id="playerSubtitle">یک اثر از فهرست انتخاب کن</div></div>
+    <audio id="player" preload="metadata"></audio>
+    <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="currentTime">۰:۰۰</span><span id="duration">۰:۰۰</span></div></div>
+    <div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="پخش تصادفی" title="پخش تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار اثر">↻</button></div>
+    <div class="pro-player-bottom"><span>♫</span><span id="playerHint">کیفیت صدا وابسته به فایل اصلی است</span><span>⋯</span></div>
    </div>
    <section class="card library" id="publicLibrary" style="margin-top:16px">
     <div class="section-head"><h2 class="section-title">آرشیو عمومی</h2><span class="count" id="publicCount">در حال دریافت…</span></div>
@@ -409,6 +441,9 @@ function playTrack(index,queue=tracks){
  if(file.localFile)player.src=file.localUrl;
  else player.src=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
  document.getElementById('nowPlaying').textContent=displayName(file);
+ document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
+ document.getElementById('playerSubtitle').textContent=file.localFile?'ذخیره‌شده روی این دستگاه':'آرشیو رسمی فمن یمت';
+ updatePlayerProgress();
  document.getElementById('playerHint').textContent=(file.localFile?'پلی‌لیست شخصی':'آرشیو عمومی')+' · اثر '+(index+1)+' از '+queue.length;
  document.getElementById('playPause').textContent='Ⅱ';renderTracks();renderLocalTracks();
  player.play().catch(()=>{document.getElementById('playPause').textContent='▶';document.getElementById('playerHint').textContent='برای پخش، دکمه پخش را لمس کن.';});
@@ -448,6 +483,31 @@ document.getElementById('localAudioPicker').addEventListener('change',async even
  renderLocalTracks();event.target.value='';button.disabled=false;
  if(added&&failed===0)document.getElementById('playerHint').textContent=added+' آهنگ به پلی‌لیست این گوشی اضافه و ذخیره شد.';
 });
+
+const seekBar=document.getElementById('seekBar');
+const currentTimeLabel=document.getElementById('currentTime');
+const durationLabel=document.getElementById('duration');
+const playerSubtitle=document.getElementById('playerSubtitle');
+const playerSource=document.getElementById('playerSource');
+function formatPlayerTime(seconds){
+ if(!Number.isFinite(seconds)||seconds<0)return '۰:۰۰';
+ const mins=Math.floor(seconds/60),secs=Math.floor(seconds%60);
+ return mins.toLocaleString('fa-IR')+':'+String(secs).padStart(2,'0').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+}
+function updatePlayerProgress(){
+ const duration=player.duration||0,current=player.currentTime||0;
+ seekBar.value=duration?Math.round(current/duration*1000):0;
+ seekBar.style.setProperty('--progress',(duration?current/duration*100:0)+'%');
+ currentTimeLabel.textContent=formatPlayerTime(current);
+ durationLabel.textContent=formatPlayerTime(duration);
+}
+seekBar.addEventListener('input',()=>{
+ if(player.duration){player.currentTime=(Number(seekBar.value)/1000)*player.duration;updatePlayerProgress();}
+});
+player.addEventListener('timeupdate',updatePlayerProgress);
+player.addEventListener('loadedmetadata',updatePlayerProgress);
+player.addEventListener('durationchange',updatePlayerProgress);
+
 document.getElementById('previous').addEventListener('click',()=>{if(currentIndex>0)playTrack(currentIndex-1,currentQueue);});
 document.getElementById('next').addEventListener('click',nextTrack);
 document.getElementById('playPause').addEventListener('click',()=>{
