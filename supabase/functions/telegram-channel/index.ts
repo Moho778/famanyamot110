@@ -68,11 +68,11 @@ Deno.serve(async (req) => {
     if (!downloadResponse.ok) throw new Error("Telegram audio download failed");
     const audioBlob = await downloadResponse.blob();
 
-    const rawName = media.file_name || media.title || `telegram-${messageId}.mp3`;
+    const rawName = media.file_name || media.title || `telegram-${messageId}.${message.voice ? "ogg" : "mp3"}`;
     const safeName = rawName.normalize("NFKC").replace(/[^\p{L}\p{N}._-]+/gu, "_").slice(0, 100);
     const extension = safeName.includes(".") ? safeName.split(".").pop() : (media.mime_type === "audio/ogg" ? "ogg" : "mp3");
     const storagePath = `telegram/${chatId.replace(/-/g, "m")}-${messageId}.${extension}`;
-    const contentType = media.mime_type || (media.mime_type === "audio/ogg" ? "audio/ogg" : "audio/mpeg");
+    const contentType = media.mime_type || (message.voice ? "audio/ogg" : "audio/mpeg");
 
     const { error: uploadError } = await db.storage.from("tracks").upload(storagePath, audioBlob, {
       contentType, upsert: true,
