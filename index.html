@@ -307,7 +307,7 @@ async function moderateTrack(track,decision,approveButton,rejectButton){
    const safeTitle=String(track.title||'audio').replace(/[^\w\u0600-\u06FF.-]+/g,'_').slice(0,80)||'audio';
    const ext=(track.storage_path.match(/\.[a-z0-9]{2,5}$/i)||['.mp3'])[0];
    publicPath='approved/'+track.id+'-'+safeTitle+ext;
-   const {error:uploadError}=await db.storage.from(PUBLIC_BUCKET).upload(publicPath,file,{contentType:file.type||'audio/mpeg',upsert:true});
+   const {error:uploadError}=await db.storage.from(PUBLIC_BUCKET).upload(publicPath,data,{contentType:data.type||'audio/mpeg',upsert:true});
    if(uploadError)throw uploadError;
   }
   const {error:updateError}=await db.from('tracks').update({status:decision,storage_path:publicPath}).eq('id',track.id).eq('status','pending');
