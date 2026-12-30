@@ -4,6 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#120707">
+<meta name="description" content="فمن یمت؛ آرشیو و پخش آثار و مداحی‌های مذهبی">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>فمن یمت پلیر</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -12,6 +17,8 @@ body{margin:0;background:#090909;color:#fff;font-family:Tahoma,Arial,sans-serif}
 header{text-align:center;padding:25px 12px;background:#160707;border-bottom:2px solid #c00}
 h1{color:#f22;margin:0 0 8px;font-size:26px}
 header p{color:#bbb;margin:0}
+.install-btn{display:none;width:auto;margin:14px auto 0;padding:10px 18px;background:linear-gradient(135deg,#d2a64a,#8f5c1c);color:#160d05;font-weight:bold;border:1px solid #f1d58a;border-radius:22px}
+.install-help{font-size:12px;color:#bda77c;margin:8px 0 0}
 main{max-width:650px;margin:20px auto;padding:15px}
 .panel{background:#171717;border:1px solid #333;border-radius:15px;padding:18px;margin-bottom:18px}
 h2{font-size:18px;color:#f44;margin-top:0}
@@ -35,6 +42,8 @@ audio{width:100%;margin-top:12px}
 <header>
 <h1>فمن یمت پلیر</h1>
 <p>پخش صوت و آثار مذهبی</p>
+<button id="installButton" class="install-btn" type="button">نصب فمن یمت روی گوشی</button>
+<p id="installHelp" class="install-help">برای نصب، از منوی مرورگر گزینه «افزودن به صفحه اصلی» را انتخاب کن.</p>
 </header>
 <main>
 <section class="panel">
@@ -69,6 +78,42 @@ const PUBLIC_KEY='sb_publishable_qztglrbcRsrzczgTZA9F_Q_jxeUszFe';
 const BUCKET='famanyamot';
 const FUNCTION_URL=PROJECT_URL+'/functions/v1/admin-upload';
 const db=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY);
+
+// PWA: ثبت سرویس‌ورکر برای نصب و باز شدن سریع‌تر پوسته برنامه
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", () => {
+  navigator.serviceWorker.register("./service-worker.js").catch(error => {
+   console.warn("Service worker registration failed:", error);
+  });
+ });
+}
+
+let installPrompt = null;
+const installButton = document.getElementById("installButton");
+const installHelp = document.getElementById("installHelp");
+
+window.addEventListener("beforeinstallprompt", event => {
+ event.preventDefault();
+ installPrompt = event;
+ installButton.style.display = "block";
+ installHelp.textContent = "با زدن دکمه زیر، برنامه را روی گوشی نصب کن.";
+});
+
+installButton.addEventListener("click", async () => {
+ if (!installPrompt) {
+  installHelp.textContent = "از منوی مرورگر، گزینه «افزودن به صفحه اصلی» را انتخاب کن.";
+  return;
+ }
+ installPrompt.prompt();
+ await installPrompt.userChoice;
+ installPrompt = null;
+ installButton.style.display = "none";
+});
+
+window.addEventListener("appinstalled", () => {
+ installButton.style.display = "none";
+ installHelp.textContent = "فمن یمت با موفقیت نصب شد.";
+});
 const player=document.getElementById('player');
 const list=document.getElementById('trackList');
 let tracks=[];
