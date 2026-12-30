@@ -84,26 +84,25 @@ footer{text-align:center;color:#766a5a;font-size:10px;padding:24px 12px 5px}
 </head>
 <body>
 <header class="topbar">
- <div class="brand"><img src="./icon.svg" alt=""><div><div class="brand-title">فمن یمت</div><div class="brand-sub">محفل صوتی آثار و مداحی‌های مذهبی</div></div></div>
+ <div class="brand"><img src="./icon.svg" alt=""><div><div class="brand-title">فمن یمت</div></div></div>
  <div class="top-actions"><button class="icon-btn install" id="installButton" type="button" aria-label="نصب برنامه">نصب اپ</button><button class="admin-btn" id="adminToggle" type="button">مدیریت</button></div>
 </header>
 <main>
- <section class="hero"><div class="hero-kicker">FAMAN YAMAT • AUDIO LIBRARY</div><h1>به محفل صوتی فمن یمت خوش آمدی</h1><p>آرشیوی برای شنیدن و همراه داشتن آثار و مداحی‌های مذهبی؛ ساده، آرام و همیشه در دسترس.</p><div class="hero-rule"></div></section>
- <div class="layout">
+  <div class="layout">
   <section class="card library">
-   <div class="section-head"><h2 class="section-title">آرشیو صوتی</h2><span class="count" id="count">در حال بارگذاری…</span></div>
+   <div class="section-head"><h2 class="section-title">آرشیو</h2><span class="count" id="count">…</span></div>
    <div class="search-wrap"><span class="search-mark">⌕</span><input id="search" type="search" placeholder="جست‌وجو در نام مداحی…" autocomplete="off"></div>
    <div class="filters"><button class="filter active" data-filter="all">همه آثار</button><button class="filter" data-filter="favorites">علاقه‌مندی‌ها</button><button class="filter" id="refresh" type="button">↻ تازه‌سازی</button></div>
    <div class="track-list" id="trackList"><div class="empty">در حال دریافت آرشیو صوتی…</div></div>
   </section>
   <section>
    <div class="card player-card">
-    <div class="section-head"><h2 class="section-title">پخش‌کننده</h2><span class="count">FAMAN YAMAT PLAYER</span></div>
+    <div class="section-head"><h2 class="section-title">پخش‌کننده</h2></div>
     <div class="cover"><img src="./icon.svg" alt="نشان فمن یمت"></div>
-    <div class="now-label">در حال پخش</div><div class="now-title" id="nowPlaying">هنوز اثری انتخاب نشده است</div>
+    <div class="now-title" id="nowPlaying">هنوز اثری انتخاب نشده است</div>
     <audio id="player" controls preload="metadata"></audio>
     <div class="play-controls"><button class="control" id="shuffle" type="button" aria-label="پخش تصادفی" title="پخش تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار اثر">↻</button></div>
-    <p class="player-hint" id="playerHint">برای شروع، یکی از آثار آرشیو را انتخاب کن.</p>
+    <p class="player-hint" id="playerHint"></p>
    </div>
    <section class="card admin-card" id="adminCard">
     <details id="adminDetails"><summary><span>پنل مدیریت و بارگذاری اثر</span><span>＋</span></summary>
@@ -111,14 +110,14 @@ footer{text-align:center;color:#766a5a;font-size:10px;padding:24px 12px 5px}
       <input class="field" id="adminPassword" type="password" autocomplete="current-password" maxlength="64" placeholder="رمز مدیریت">
       <input class="field" id="audioFile" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*">
       <button class="primary" id="uploadButton" type="button">بارگذاری فایل صوتی</button><p class="status" id="status" role="status" aria-live="polite"></p>
-      <p class="note">حداکثر حجم فایل: ۵۰ مگابایت. رمز مدیریت در این دستگاه ذخیره نمی‌شود.</p>
+     
      </div>
     </details>
    </section>
   </section>
  </div>
 </main>
-<footer>فمن یمت · محفل صوتی آثار مذهبی</footer>
+
 <script>
 const PROJECT_URL='https://aynttkwsjcsqekozpqhu.supabase.co';
 const PUBLIC_KEY='sb_publishable_qztglrbcRsrzczgTZA9F_Q_jxeUszFe';
