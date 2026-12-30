@@ -489,14 +489,14 @@ async function setAccount(session){
  document.getElementById('adminModeration').hidden=true;
  if(session){
   document.getElementById('welcomeUser').textContent='خوش آمدی؛ '+(session.user.user_metadata?.username||session.user.email||'کاربر');
-  try{
-   const {data:profile,error}=await db.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
-   if(!error&&profile?.role==='admin'){
-    document.getElementById('adminModeration').hidden=false;
-    await loadPendingTracks();
-    await loadApprovedTracks();
-   }
-  }catch(error){authMessage('بررسی دسترسی مدیر انجام نشد: '+error.message);}
+  // مدیر اصلی برنامه؛ این شرط فقط نمایش پنل را کنترل می‌کند.
+  // مجوز واقعی حذف/ویرایش باید همچنان با RLS در Supabase محافظت شود.
+  const isAdmin = session.user.id === '9e3557d6-2fa7-49fd-ac2c-1cc8b5fe7b07';
+  if(isAdmin){
+   document.getElementById('adminModeration').hidden=false;
+   await loadPendingTracks();
+   await loadApprovedTracks();
+  }
  }
 }
 async function signIn(){
