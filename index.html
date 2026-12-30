@@ -277,12 +277,16 @@ async function loadPendingTracks(){
   const row=document.createElement('div');row.style.cssText='border-bottom:1px solid #38291c;padding:12px 0;text-align:right';
   const title=document.createElement('div');title.style.cssText='font-size:12px;color:#f0d99c;margin-bottom:8px';title.textContent=track.title;
   const path=document.createElement('div');path.className='note';path.textContent='شناسه: '+track.id;
+  const preview=document.createElement('audio');preview.controls=true;preview.preload='none';preview.style.cssText='display:block;width:100%;height:42px;margin:8px 0';
+  const {data:previewData,error:previewError}=await db.storage.from(BUCKET).createSignedUrl(track.storage_path,3600);
+  if(!previewError&&previewData?.signedUrl){preview.src=previewData.signedUrl;}
+  else{preview.style.display='none';const previewNote=document.createElement('div');previewNote.className='note';previewNote.textContent='پیش‌نمایش صوتی در دسترس نیست: '+(previewError?.message||'خطای دریافت لینک');row.append(title,path,previewNote);}
   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:8px;margin-top:9px';
   const approve=document.createElement('button');approve.className='primary';approve.type='button';approve.textContent='تأیید و انتشار';
   const reject=document.createElement('button');reject.className='icon-btn';reject.type='button';reject.textContent='رد اثر';
   approve.addEventListener('click',()=>moderateTrack(track,'approved',approve,reject));
   reject.addEventListener('click',()=>moderateTrack(track,'rejected',approve,reject));
-  actions.append(approve,reject);row.append(title,path,actions);box.append(row);
+  actions.append(approve,reject);row.append(title,path,preview,actions);box.append(row);
  }
 }
 async function moderateTrack(track,decision,approveButton,rejectButton){
