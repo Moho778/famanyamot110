@@ -293,8 +293,8 @@ async function moderateTrack(track,decision,approveButton,rejectButton){
   if(decision==='approved'){
    const {data:file,error:downloadError}=await db.storage.from(BUCKET).download(track.storage_path);
    if(downloadError)throw downloadError;
-   const safeTitle=String(track.title||'audio').replace(/[^\\w\\u0600-\\u06FF.-]+/g,'_').slice(0,80)||'audio';
-   const ext=(track.storage_path.match(/\\.[a-z0-9]{2,5}$/i)||['.mp3'])[0];
+   const safeTitle=String(track.title||'audio').replace(/[^\w\u0600-\u06FF.-]+/g,'_').slice(0,80)||'audio';
+   const ext=(track.storage_path.match(/\.[a-z0-9]{2,5}$/i)||['.mp3'])[0];
    publicPath='approved/'+track.id+'-'+safeTitle+ext;
    const {error:uploadError}=await db.storage.from(PUBLIC_BUCKET).upload(publicPath,file,{contentType:file.type||'audio/mpeg',upsert:true});
    if(uploadError)throw uploadError;
