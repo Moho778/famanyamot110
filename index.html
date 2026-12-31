@@ -1062,7 +1062,7 @@ function playTrack(index,queue=tracks){
  if(file.localFile)player.src=file.localUrl;
  else player.src=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
  if(resume>0){const restorePosition=()=>{if(player.duration&&resume<player.duration-3){player.currentTime=resume;document.getElementById('playerHint').textContent='پخش از آخرین موقعیت ذخیره‌شده ادامه پیدا می‌کند.';}};player.addEventListener('loadedmetadata',restorePosition,{once:true});}
- document.body.classList.remove('home-player');document.getElementById('playerCard').classList.add('player-ready','player-mini');document.body.append(document.getElementById('playerCard'));document.body.classList.add('has-player-dock');
+ const playerCardEl=document.getElementById('playerCard');const playingOnHome=document.getElementById('homePage').classList.contains('active-page')&&!document.querySelector('.plugin-panel.open');playerCardEl.classList.add('player-ready','player-mini');if(playingOnHome){document.getElementById('homePlayerSlot').append(playerCardEl);document.body.classList.add('home-player');document.body.classList.remove('has-player-dock');}else{document.body.classList.remove('home-player');document.body.append(playerCardEl);document.body.classList.add('has-player-dock');}
  document.getElementById('miniTrackTitle').textContent=displayName(file);
  document.getElementById('nowPlaying').textContent=displayName(file);
  document.getElementById('trackTags').textContent='در حال خواندن مشخصات و کاور فایل…';
