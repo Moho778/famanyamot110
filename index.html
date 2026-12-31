@@ -455,7 +455,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
    if(item.file.id){
     const summary=reactionSummary.get(item.file.id)||{like:0,dislike:0};
     for(const kind of ['like','dislike']){
-     const vote=document.createElement('button');vote.type='button';vote.className='fav reaction-btn'+(reactionMine.get(item.file.id)===kind?' on':'');vote.innerHTML='<span aria-hidden="true">'+(kind==='like'?'♥':'♡')+'</span><span>'+summary[kind]+'</span>';vote.title=kind==='like'?'پسندیدم':'نپسندیدم';vote.setAttribute('aria-label',vote.title+' '+summary[kind]);
+     const vote=document.createElement('button');vote.type='button';vote.className='fav reaction-btn'+(reactionMine.get(item.file.id)===kind?' on':'');vote.innerHTML='<span aria-hidden="true">'+(kind==='like'?'👍':'👎')+'</span><span>'+summary[kind]+'</span>';vote.title=kind==='like'?'پسندیدم':'نپسندیدم';vote.setAttribute('aria-label',vote.title+' '+summary[kind]);
      vote.addEventListener('click',async event=>{event.stopPropagation();vote.disabled=true;try{const previous=reactionMine.get(item.file.id);if(previous===kind){const result=await db.from('track_reactions').delete().eq('track_id',item.file.id).eq('visitor_id',reactionVisitorId);if(result.error)throw result.error;}else{const result=await db.from('track_reactions').upsert({track_id:item.file.id,visitor_id:reactionVisitorId,user_id:currentUserId,reaction:kind},{onConflict:'track_id,visitor_id'});if(result.error)throw result.error;}await loadTracks();}catch(error){document.getElementById('playerHint').textContent='ثبت رأی ناموفق بود: '+error.message;}finally{vote.disabled=false;}});
      row.append(vote);
     }
