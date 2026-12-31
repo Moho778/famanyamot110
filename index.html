@@ -604,9 +604,9 @@ function playTrack(index,queue=tracks){
  document.getElementById('miniCoverArt').src='./icon.svg';
  getTrackTags(file).then(tags=>{if(currentQueue===queue&&currentIndex===index)showTrackTags(tags,file);}).catch(error=>{if(currentQueue===queue&&currentIndex===index)document.getElementById('trackTags').textContent='تگ یا کاور قابل‌خواندن نبود؛ ممکن است فایل فاقد اطلاعات داخلی باشد.';console.warn('Audio tags:',error);});
  document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
- document.getElementById('playerSubtitle').textContent=file.localFile?'ذخیره‌شده روی این دستگاه':'آرشیو عمومی فمن یمت';
+ // توضیح منبع جداگانه در playerSource نمایش داده می‌شود.
  document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
- document.getElementById('playerSubtitle').textContent=file.localFile?'ذخیره‌شده روی این دستگاه':'آرشیو رسمی فمن یمت';
+ // عنوان و موضوع از تگ‌های فایل در showTrackTags تنظیم می‌شوند؛ اینجا بازنویسی نشوند.
  updatePlayerProgress();
  document.getElementById('playerHint').textContent=(file.localFile?'پلی‌لیست شخصی':'آرشیو عمومی')+' · اثر '+(index+1)+' از '+queue.length;
  renderQueue();
