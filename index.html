@@ -146,7 +146,7 @@ main,.topbar,.bottom-nav{max-width:100%;min-width:0}
  </div>
 </header>
 <div id="drawerBackdrop"></div>
-<aside id="personalDrawer" class="plugin-panel" aria-label="افزونه موسیقی شخصی" aria-hidden="true"><div class="drawer-head"><strong>افزونه موسیقی شخصی</strong><button class="drawer-close" data-close-drawer type="button">بستن ✕</button></div><div id="personalContent"></div></aside>
+<aside id="personalDrawer" class="plugin-panel" aria-label="پلیر شخصی" aria-hidden="true"><div class="drawer-head"><strong>پلیر شخصی</strong><button class="drawer-close" data-close-drawer type="button">بستن ✕</button></div><div id="personalContent"></div></aside>
 <aside id="publicDrawer" class="plugin-panel" aria-label="افزونه آرشیو عمومی" aria-hidden="true"><div class="drawer-head"><strong>افزونه آرشیو عمومی</strong><button class="drawer-close" data-close-drawer type="button">بستن ✕</button></div><div id="publicContent"></div></aside>
 <aside id="pluginDrawer" class="plugin-panel" aria-label="حساب کاربری و مدیریت" aria-hidden="true">
  <div class="drawer-head"><strong>حساب کاربری و مدیریت</strong><button class="drawer-close" id="closePlugins" type="button">بستن ✕</button></div>
@@ -157,10 +157,10 @@ main,.topbar,.bottom-nav{max-width:100%;min-width:0}
  <section class="home-hero" aria-label="دسترسی سریع"><div class="hero-actions"><button class="hero-action primary-action" id="homePersonalAction" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>موسیقی شخصی</button><button class="hero-action" id="homePublicAction" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>آرشیو عمومی</button></div></section>
   <div class="layout">
   <section class="card library">
-   <div class="section-head"><h2 class="section-title">پلی‌لیست شخصی</h2><span class="count" id="count">…</span></div>
+   <div class="section-head"><h2 class="section-title">کتابخانهٔ من</h2><span class="count" id="count">…</span></div>
    <div class="search-wrap"><span class="search-mark">⌕</span><input id="search" type="search" placeholder="جست‌وجو در نام مداحی…" autocomplete="off"></div>
    <div class="filters"><button class="filter active" data-filter="all">همه آثار</button><button class="filter" data-filter="favorites">علاقه‌مندی‌ها</button><button class="filter" id="refresh" type="button">↻ تازه‌سازی</button></div>
-   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="chooseLocalAudio" type="button">＋ افزودن آهنگ‌های گوشی</button><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="chooseLocalAudio" type="button">＋ افزودن آهنگ</button><select id="localSort" class="speed-select" aria-label="مرتب‌سازی آهنگ‌ها"><option value="manual">ترتیب دلخواه</option><option value="name-asc">نام: الف تا ی</option><option value="name-desc">نام: ی تا الف</option><option value="newest">جدیدترین</option></select><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
@@ -252,11 +252,11 @@ function openLocalAudioDB(){
   request.onerror=()=>reject(request.error||new Error('باز کردن حافظه محلی ناموفق بود.'));
  });
 }
-async function saveLocalAudio(file,stableId=null,sourceTrackId=null){
+async function saveLocalAudio(file,stableId=null,sourceTrackId=null,order=null){
  const database=await openLocalAudioDB();
  return new Promise((resolve,reject)=>{
   const transaction=database.transaction('audio','readwrite');
-  transaction.objectStore('audio').put({id:stableId||[file.name,file.size,file.lastModified].join('|'),sourceTrackId:sourceTrackId||null,name:file.name,size:file.size,lastModified:file.lastModified,type:file.type,blob:file});
+  transaction.objectStore('audio').put({id:stableId||[file.name,file.size,file.lastModified].join('|'),sourceTrackId:sourceTrackId||null,name:file.name,size:file.size,lastModified:file.lastModified,type:file.type,order,blob:file});
   transaction.oncomplete=()=>{database.close();resolve();};
   transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره آهنگ ناموفق بود.'));};
   transaction.onabort=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره آهنگ لغو شد.'));};
@@ -283,7 +283,7 @@ async function deleteLocalAudio(id){
 async function restoreLocalAudio(){
  try{
   const saved=await readLocalAudio();
-  localTracks=saved.map(item=>({name:item.name,path:null,localFile:true,localKey:item.id,sourceTrackId:item.sourceTrackId||null,localUrl:URL.createObjectURL(item.blob),size:item.size,blob:item.blob}));
+  localTracks=saved.map((item,index)=>({name:item.name,path:null,localFile:true,localKey:item.id,sourceTrackId:item.sourceTrackId||null,localUrl:URL.createObjectURL(item.blob),size:item.size,blob:item.blob,localOrder:Number.isFinite(item.order)?item.order:index})).sort((a,b)=>a.localOrder-b.localOrder);
   document.getElementById('localAudioInfo').textContent=localTracks.length?localTracks.length+' آهنگ ذخیره‌شده در این گوشی':'هنوز آهنگی از گوشی اضافه نشده است.';
   document.getElementById('count').textContent=localTracks.length+' آهنگ';
  }catch(error){
@@ -293,7 +293,7 @@ async function restoreLocalAudio(){
 const player=document.getElementById('player');
 const list=document.getElementById('trackList');
 const publicList=document.getElementById('publicTrackList');
-let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',shuffleMode=false,repeatMode='all';
+let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',shuffleMode=false,repeatMode='all',localSortMode='manual',localDragIndex=-1;
 let currentUserId=null;
 let reactionVisitorId=localStorage.getItem('faman-reaction-visitor');
 if(!reactionVisitorId){reactionVisitorId=crypto.randomUUID();localStorage.setItem('faman-reaction-visitor',reactionVisitorId);}
@@ -405,6 +405,22 @@ async function loadTracks(){
  renderTracks();
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+async function persistLocalOrder(){
+ const database=await openLocalAudioDB();
+ return new Promise((resolve,reject)=>{
+  const transaction=database.transaction('audio','readwrite'),store=transaction.objectStore('audio');
+  localTracks.forEach((track,index)=>{track.localOrder=index;const request=store.get(track.localKey);request.onsuccess=()=>{if(request.result){request.result.order=index;store.put(request.result);}};});
+  transaction.oncomplete=()=>{database.close();resolve();};
+  transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره ترتیب ناموفق بود.'));};
+ });
+}
+function applyLocalSort(){
+ if(localSortMode==='name-asc')localTracks.sort((a,b)=>displayName(a).localeCompare(displayName(b),'fa'));
+ else if(localSortMode==='name-desc')localTracks.sort((a,b)=>displayName(b).localeCompare(displayName(a),'fa'));
+ else if(localSortMode==='newest')localTracks.sort((a,b)=>(b.lastModified||b.blob?.lastModified||0)-(a.lastModified||a.blob?.lastModified||0));
+ else localTracks.sort((a,b)=>(a.localOrder??0)-(b.localOrder??0));
+}
+document.getElementById('localSort')?.addEventListener('change',event=>{localSortMode=event.target.value;applyLocalSort();renderLocalTracks();});
 function renderTrackRows(queue,target,query,mode,isLocal){
  const normalized=query.trim().toLocaleLowerCase('fa');
  const visible=queue.map((file,index)=>({file,index})).filter(item=>{
@@ -416,6 +432,13 @@ function renderTrackRows(queue,target,query,mode,isLocal){
  visible.forEach((item,position)=>{
   const key=favoriteKey(item.file),active=currentQueue===queue&&currentIndex===item.index;
   const row=document.createElement('div');row.className='track'+(active?' active':'');
+  if(isLocal){
+   row.draggable=true;row.title='برای تغییر ترتیب، آهنگ را بکش و جابه‌جا کن';
+   row.addEventListener('dragstart',event=>{localDragIndex=item.index;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(item.index));});
+   row.addEventListener('dragover',event=>{event.preventDefault();event.dataTransfer.dropEffect='move';});
+   row.addEventListener('drop',async event=>{event.preventDefault();const from=localDragIndex,to=item.index;if(from<0||from===to)return;const [moved]=localTracks.splice(from,1);localTracks.splice(to,0,moved);localSortMode='manual';document.getElementById('localSort').value='manual';try{await persistLocalOrder();}catch(error){document.getElementById('localAudioInfo').textContent='ذخیره ترتیب ناموفق بود: '+error.message;}renderLocalTracks();});
+   row.addEventListener('dragend',()=>{localDragIndex=-1;});
+  }
   const no=document.createElement('span');no.className='track-no';no.textContent=active?'♫':String(position+1).padStart(2,'0');
   const cover=document.createElement('img');cover.className='track-cover';cover.src='./icon.svg';cover.alt='';cover.loading='lazy';cover.decoding='async';
   const info=document.createElement('span');info.className='track-info';
@@ -428,7 +451,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   row.append(no,cover,info,play,fav);
   if(!isLocal){
    const addLocal=document.createElement('button');addLocal.type='button';addLocal.className='fav add-local-btn';addLocal.innerHTML='<svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg>';addLocal.title='افزودن به پلی‌لیست شخصی';addLocal.setAttribute('aria-label','افزودن به پلی‌لیست شخصی');
-   addLocal.addEventListener('click',async event=>{event.stopPropagation();if(addLocal.disabled)return;if(localTracks.some(track=>track.sourceTrackId===String(item.file.id)||track.name===item.file.name)){showAppToast('این آهنگ قبلاً به پلی‌لیست شخصی اضافه شده');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';return;}addLocal.disabled=true;addLocal.classList.add('loading');addLocal.innerHTML='<span class="download-icon">⏳</span>';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key='public-track:'+String(item.file.id||item.file.path||item.file.name);await saveLocalAudio(file,key,String(item.file.id||item.file.path||item.file.name));localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,sourceTrackId:String(item.file.id||item.file.path||item.file.name),localUrl:URL.createObjectURL(blob),size:file.size,blob});document.getElementById('count').textContent=localTracks.length+' آهنگ';document.getElementById('localAudioInfo').textContent=localTracks.length+' آهنگ ذخیره‌شده در این گوشی';renderLocalTracks();addLocal.classList.remove('loading');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';showAppToast('به پلی‌لیست شخصی افزوده شد');}catch(error){addLocal.classList.remove('loading');addLocal.innerHTML='<span class="download-icon">!</span>';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
+   addLocal.addEventListener('click',async event=>{event.stopPropagation();if(addLocal.disabled)return;if(localTracks.some(track=>track.sourceTrackId===String(item.file.id)||track.name===item.file.name)){showAppToast('این آهنگ قبلاً به پلی‌لیست شخصی اضافه شده');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';return;}addLocal.disabled=true;addLocal.classList.add('loading');addLocal.innerHTML='<span class="download-icon">⏳</span>';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key='public-track:'+String(item.file.id||item.file.path||item.file.name);await saveLocalAudio(file,key,String(item.file.id||item.file.path||item.file.name),localTracks.length);localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,sourceTrackId:String(item.file.id||item.file.path||item.file.name),localUrl:URL.createObjectURL(blob),size:file.size,blob,localOrder:localTracks.length});document.getElementById('count').textContent=localTracks.length+' آهنگ';document.getElementById('localAudioInfo').textContent=localTracks.length+' آهنگ ذخیره‌شده در این گوشی';renderLocalTracks();addLocal.classList.remove('loading');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';showAppToast('به پلی‌لیست شخصی افزوده شد');}catch(error){addLocal.classList.remove('loading');addLocal.innerHTML='<span class="download-icon">!</span>';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
    row.append(addLocal);
    if(item.file.id){
     const summary=reactionSummary.get(item.file.id)||{like:0,dislike:0};
@@ -446,7 +469,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
     try{
      await deleteLocalAudio(item.file.localKey);URL.revokeObjectURL(item.file.localUrl);
      const removedIndex=localTracks.findIndex(saved=>saved.localKey===item.file.localKey);
-     localTracks=localTracks.filter(saved=>saved.localKey!==item.file.localKey);
+     localTracks=localTracks.filter(saved=>saved.localKey!==item.file.localKey);await persistLocalOrder();
      if(currentQueue===queue){
       if(active){player.pause();player.removeAttribute('src');currentQueue=[];currentIndex=-1;document.getElementById('nowPlaying').textContent='هنوز اثری انتخاب نشده است';}
       else{if(removedIndex>=0&&removedIndex<currentIndex)currentIndex--;currentQueue=localTracks;}
@@ -462,7 +485,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
  });
 }
 function renderTracks(){renderTrackRows(tracks,publicList,document.getElementById('publicSearch').value,publicFilterMode,false);}
-function renderLocalTracks(){renderTrackRows(localTracks,list,document.getElementById('search').value,filterMode,true);}
+function renderLocalTracks(){renderTrackRows(localTracks,list,document.getElementById('search').value,filterMode,true);document.getElementById('count').textContent=localTracks.length+' آهنگ';}
 function playTrack(index,queue=tracks){
  returnPlayerHome();
  if(index<0||index>=queue.length){document.getElementById('playerHint').textContent='به انتهای این فهرست رسیدی.';return;}
@@ -519,13 +542,13 @@ document.getElementById('localAudioPicker').addEventListener('change',async even
   const key=[file.name,file.size,file.lastModified].join('|');
   if(localTracks.some(item=>item.localKey===key))continue;
   try{
-   await saveLocalAudio(file);
-   localTracks.push({name:file.name,path:null,localFile:true,localKey:key,localUrl:URL.createObjectURL(file),size:file.size,blob:file});added++;
+   await saveLocalAudio(file,null,null,localTracks.length);
+   localTracks.push({name:file.name,path:null,localFile:true,localKey:key,localUrl:URL.createObjectURL(file),size:file.size,blob:file,localOrder:localTracks.length});added++;
   }catch(error){failed++;console.warn('Local audio save failed',error);}
  }
  document.getElementById('localAudioInfo').textContent=localTracks.length+' آهنگ ذخیره‌شده در این گوشی'+(failed?'؛ ذخیره '+failed+' فایل ناموفق بود.':'');
  document.getElementById('count').textContent=localTracks.length+' آهنگ';
- renderLocalTracks();event.target.value='';button.disabled=false;
+ if(added)await persistLocalOrder();renderLocalTracks();event.target.value='';button.disabled=false;
  if(added&&failed===0)document.getElementById('playerHint').textContent=added+' آهنگ به پلی‌لیست این گوشی اضافه و ذخیره شد.';
 });
 
@@ -848,3 +871,12 @@ restoreLocalAudio().then(()=>{renderLocalTracks();return loadTracks();});
 <script>(function(){const themes=['night','light','muharram'],labels={night:'شب',light:'روشن',muharram:'محرم'},meta=document.querySelector('meta[name="theme-color"]'),button=document.getElementById('themeToggle');function applyTheme(theme){if(!themes.includes(theme))theme='night';document.documentElement.dataset.theme=theme;if(meta)meta.setAttribute('content',theme==='light'?'#f7f1e6':theme==='muharram'?'#0d0708':'#0b0908');if(button){button.title='پوسته: '+labels[theme];button.setAttribute('aria-label','پوسته فعلی '+labels[theme]+'؛ برای تغییر لمس کن');}try{localStorage.setItem('faman-theme',theme);}catch(_){}}let saved='night';try{saved=localStorage.getItem('faman-theme')||'night';}catch(_){}applyTheme(saved);button?.addEventListener('click',()=>{const current=document.documentElement.dataset.theme||'night';applyTheme(themes[(themes.indexOf(current)+1)%themes.length]);});const activate=id=>document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.id===id));const homeSearch=document.getElementById('homeSearch');homeSearch?.addEventListener('input',()=>{const value=homeSearch.value;const local=document.getElementById('search'),publicInput=document.getElementById('publicSearch');if(local){local.value=value;local.dispatchEvent(new Event('input',{bubbles:true}));}if(publicInput){publicInput.value=value;publicInput.dispatchEvent(new Event('input',{bubbles:true}));}});homeSearch?.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('publicToggle').click();});document.getElementById('homePersonalAction')?.addEventListener('click',()=>document.getElementById('personalToggle').click());document.getElementById('homePublicAction')?.addEventListener('click',()=>document.getElementById('publicToggle').click());document.getElementById('bottomHome')?.addEventListener('click',()=>{activate('bottomHome');if(typeof closePlugins==='function')closePlugins();});document.getElementById('bottomSaved')?.addEventListener('click',()=>{activate('bottomSaved');document.getElementById('personalToggle').click();document.querySelector('.filter[data-filter="favorites"]')?.click();});document.getElementById('bottomSend')?.addEventListener('click',()=>{activate('bottomSend');document.getElementById('adminToggle').click();const signedInPanel=document.getElementById('signedInPanel'),target=signedInPanel?.hidden?document.getElementById('authEmail'):document.getElementById('submissionTitle');target?.focus({preventScroll:true});target?.scrollIntoView({block:'center',behavior:'smooth'});});document.getElementById('personalToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('publicToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('adminToggle')?.addEventListener('click',()=>activate('bottomSend'));})();</script>
 </body>
 </html>
+<style>
+/* Personal player library controls */
+#personalContent .section-head{align-items:center}
+#personalContent #localSort{max-width:148px;min-height:40px;padding:6px 9px}
+#personalContent .track[draggable="true"]{cursor:grab;touch-action:pan-y}
+#personalContent .track[draggable="true"]:active{cursor:grabbing}
+#personalContent .track[draggable="true"] .track-no{display:inline-flex;align-items:center;justify-content:center;min-width:22px;color:var(--muted)}
+@media(max-width:420px){#personalContent #localSort{max-width:128px;font-size:11px}}
+</style>
