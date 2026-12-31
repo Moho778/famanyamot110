@@ -1052,12 +1052,11 @@ function renderTrackRows(queue,target,query,mode,isLocal){
 function renderTracks(){renderTrackRows(tracks,publicList,document.getElementById('publicSearch').value,publicFilterMode,false);}
 function renderLocalTracks(){renderTrackRows(localTracks,list,document.getElementById('search').value,filterMode,true);document.getElementById('count').textContent=localTracks.length+' مداحی';}
 function playTrack(index,queue=tracks){
- returnPlayerHome();
  if(index<0||index>=queue.length){document.getElementById('playerHint').textContent='به انتهای این فهرست رسیدی.';return;}
  currentQueue=queue;currentIndex=index;const file=queue[index];
  recordPlay(file);
  const resume=lastPlayback&&lastPlayback.key===favoriteKey(file)&&Number.isFinite(lastPlayback.position)&&lastPlayback.position>5?lastPlayback.position:0;
- // After choosing a track from any section, show its player on the home page.
+ // Keep the player in the section where playback was started.
  player.pause();player.src='';player.load();
  if(file.localFile)player.src=file.localUrl;
  else player.src=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
@@ -1352,7 +1351,7 @@ function setActiveNav(id){
  document.querySelectorAll('.side-nav-item').forEach(item=>item.classList.toggle('active',item.id===id));
 }
 function openDrawer(drawer){
- returnPlayerHome();
+ if(playerCard.classList.contains('player-ready')){document.body.append(playerCard);document.body.classList.remove('home-player');document.body.classList.add('has-player-dock');}
  document.getElementById('homePage').classList.remove('active-page');
  document.body.classList.remove('home-player');
  playerCard.classList.remove('player-expanded');playerCard.classList.add('player-mini');
@@ -1361,10 +1360,9 @@ function openDrawer(drawer){
  drawerBackdrop.classList.remove('open');document.getElementById('sideNav').classList.remove('mobile-open');
 }
 function closePlugins(){
- returnPlayerHome();
- if(playerCard.classList.contains('player-ready')){document.body.classList.remove('home-player');playerCard.classList.add('player-mini');playerCard.classList.remove('player-expanded');}
- else{document.body.classList.add('home-player');playerCard.classList.remove('player-mini','player-expanded');}
  drawers.forEach(item=>{item.classList.remove('open','active-page');item.setAttribute('aria-hidden','true');});
+ if(playerCard.classList.contains('player-ready')){homePlayerSlot.append(playerCard);document.body.classList.add('home-player');document.body.classList.remove('has-player-dock');playerCard.classList.add('player-mini');playerCard.classList.remove('player-expanded');}
+ else{homePlayerSlot.append(playerCard);document.body.classList.add('home-player');playerCard.classList.remove('player-mini','player-expanded');}
  document.getElementById('homePage').classList.add('active-page');
  setActiveNav('sideHome');
  drawerBackdrop.classList.remove('open');document.getElementById('sideNav').classList.remove('mobile-open');
