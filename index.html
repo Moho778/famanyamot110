@@ -292,6 +292,10 @@ footer{color:#777}
         <p class="note">آثار منتشرشده را ببین و در صورت نیاز از آرشیو عمومی حذف کن.</p>
         <div id="approvedTracks" class="empty">در حال دریافت آرشیو…</div>
        </div>
+       <div style="margin-top:20px;border-top:1px solid #38291c;padding-top:16px">
+        <div class="section-head"><h3 class="section-title" style="font-size:14px">کاربران برنامه</h3><button class="icon-btn" id="refreshUsers" type="button">↻ تازه‌سازی</button></div>
+        <div id="adminUsers" class="empty">فهرست کاربران پس از اجرای مهاجرت پایگاه داده نمایش داده می‌شود.</div>
+       </div>
      </div>
      <input class="field" id="submissionTitle" type="text" maxlength="120" placeholder="عنوان مداحی">
      <input class="field" id="submissionFile" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*">
@@ -310,7 +314,7 @@ const PUBLIC_KEY='sb_publishable_DqiZn1hvKNJPIjw46NEekA_hMqJ4lvF';
 const BUCKET='newbucket';
 const PUBLIC_BUCKET='tracks';
 const FUNCTION_URL=PROJECT_URL+'/functions/v1/admin-upload';
-const db=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY);
+const db=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
 const LOCAL_DB_NAME='faman-yamat-local-audio';
 const LOCAL_DB_VERSION=1;
 function openLocalAudioDB(){
@@ -363,6 +367,9 @@ const player=document.getElementById('player');
 const list=document.getElementById('trackList');
 const publicList=document.getElementById('publicTrackList');
 let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',shuffleMode=false,repeatMode='off';
+let currentUserId=null;
+let reactionSummary=new Map();
+let reactionMine=new Map();
 let sleepTimerId=null,sleepEndsAt=0;
 let favorites=new Set();
 try{favorites=new Set(JSON.parse(localStorage.getItem('faman-favorites')||'[]'));}catch(_){}
@@ -375,10 +382,11 @@ async function loadTracks(){
  document.getElementById('publicCount').textContent='در حال دریافت…';
  publicList.innerHTML='<div class="empty">در حال دریافت آرشیو عمومی…</div>';
  const storage=db.storage.from(PUBLIC_BUCKET);
- const [rootResult,approvedResult,tableResult]=await Promise.all([
+ const [rootResult,approvedResult,tableResult,reactionResult]=await Promise.all([
   storage.list('',{limit:500,sortBy:{column:'name',order:'asc'}}),
   storage.list('approved',{limit:500,sortBy:{column:'name',order:'asc'}}),
-  db.from('tracks').select('id,title,storage_path').eq('status','approved').order('created_at',{ascending:false})
+  db.from('tracks').select('id,title,storage_path').eq('status','approved').order('created_at',{ascending:false}),
+  db.from('track_reactions').select('track_id,user_id,reaction')
  ]);
  if(rootResult.error){publicList.innerHTML='<div class="empty">دریافت آرشیو ناموفق بود.<br>'+escapeHtml(rootResult.error.message)+'</div>';document.getElementById('publicCount').textContent='خطا در دریافت';return;}
  if(tableResult.error){publicList.innerHTML='<div class="empty">دریافت آثار ثبت‌شده ناموفق بود.<br>'+escapeHtml(tableResult.error.message)+'</div>';document.getElementById('publicCount').textContent='خطا در دریافت';return;}
@@ -395,6 +403,8 @@ async function loadTracks(){
   if(!byPath.has(path))byPath.set(path,{...file,path});
  }
  tracks=[...byPath.values()];
+ reactionSummary=new Map();reactionMine=new Map();
+ if(!reactionResult.error){for(const vote of (reactionResult.data||[])){const entry=reactionSummary.get(vote.track_id)||{like:0,dislike:0};entry[vote.reaction]++;reactionSummary.set(vote.track_id,entry);if(vote.user_id===currentUserId)reactionMine.set(vote.track_id,vote.reaction);}}
  document.getElementById('publicCount').textContent=tracks.length+' اثر';
  renderTracks();
 }
@@ -418,6 +428,19 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   const fav=document.createElement('button');fav.className='fav'+(favorites.has(key)?' on':'');fav.type='button';fav.textContent=favorites.has(key)?'♥':'♡';fav.setAttribute('aria-label','افزودن به علاقه‌مندی‌ها');
   fav.addEventListener('click',event=>{event.stopPropagation();if(favorites.has(key))favorites.delete(key);else favorites.add(key);saveFavorites();renderTracks();renderLocalTracks();});
   row.append(no,info,fav);
+  if(!isLocal){
+   const addLocal=document.createElement('button');addLocal.type='button';addLocal.className='fav';addLocal.textContent='⬇';addLocal.title='افزودن فایل به موسیقی شخصی این گوشی';addLocal.setAttribute('aria-label','افزودن به موسیقی شخصی');
+   addLocal.addEventListener('click',async event=>{event.stopPropagation();addLocal.disabled=true;addLocal.textContent='…';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key=[file.name,file.size,file.lastModified].join('|');await saveLocalAudio(file);localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,localUrl:URL.createObjectURL(blob),size:file.size,blob});document.getElementById('count').textContent=localTracks.length+' آهنگ';document.getElementById('localAudioInfo').textContent=localTracks.length+' آهنگ ذخیره‌شده در این گوشی';renderLocalTracks();addLocal.textContent='✓';}catch(error){addLocal.textContent='!';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
+   row.append(addLocal);
+   if(item.file.id){
+    const summary=reactionSummary.get(item.file.id)||{like:0,dislike:0};
+    for(const kind of ['like','dislike']){
+     const vote=document.createElement('button');vote.type='button';vote.className='fav'+(reactionMine.get(item.file.id)===kind?' on':'');vote.textContent=(kind==='like'?'👍 ':'👎 ')+summary[kind];vote.title=kind==='like'?'پسندیدم':'نپسندیدم';
+     vote.addEventListener('click',async event=>{event.stopPropagation();if(!currentUserId){document.getElementById('playerHint').textContent='برای ثبت رأی ابتدا وارد حساب شو.';return;}vote.disabled=true;try{const previous=reactionMine.get(item.file.id);if(previous===kind){const result=await db.from('track_reactions').delete().eq('track_id',item.file.id).eq('user_id',currentUserId);if(result.error)throw result.error;}else{const result=await db.from('track_reactions').upsert({track_id:item.file.id,user_id:currentUserId,reaction:kind},{onConflict:'track_id,user_id'});if(result.error)throw result.error;}await loadTracks();}catch(error){document.getElementById('playerHint').textContent='ثبت رأی ناموفق بود: '+error.message;}finally{vote.disabled=false;}});
+     row.append(vote);
+    }
+   }
+  }
   if(isLocal){
    const remove=document.createElement('button');remove.type='button';remove.className='fav';remove.textContent='×';remove.title='حذف از این گوشی';remove.setAttribute('aria-label','حذف آهنگ از این گوشی');
    remove.addEventListener('click',async event=>{
@@ -611,6 +634,7 @@ async function setAccount(session){
  form.hidden=!!session;panel.hidden=!session;
  document.getElementById('accountState').textContent=session?'وارد شده':'وارد نشده';
  document.getElementById('adminModeration').hidden=true;
+ currentUserId=session?.user?.id||null;
  if(session){
   document.getElementById('welcomeUser').textContent='خوش آمدی؛ '+(session.user.user_metadata?.username||session.user.email||'کاربر');
   // مدیر اصلی برنامه؛ این شرط فقط نمایش پنل را کنترل می‌کند.
@@ -620,6 +644,7 @@ async function setAccount(session){
    document.getElementById('adminModeration').hidden=false;
    await loadPendingTracks();
    await loadApprovedTracks();
+   await loadAdminUsers();
   }
  }
 }
@@ -636,6 +661,17 @@ async function signUp(){
  if(error){authMessage('ثبت‌نام انجام نشد: '+error.message);return;}
  authMessage(data.session?'حساب ساخته شد و وارد شدی.':'حساب ساخته شد؛ اگر تأیید ایمیل فعال باشد، لینک تأیید را از ایمیلت باز کن.');
 }
+async function loadAdminUsers(){
+ const box=document.getElementById('adminUsers');if(!box)return;
+ box.textContent='در حال دریافت کاربران…';
+ const {data,error}=await db.rpc('admin_list_users');
+ if(error){box.textContent='فهرست کاربران در دسترس نیست. ابتدا فایل supabase/social-library-admin.sql را در SQL Editor اجرا کن. ('+error.message+')';return;}
+ box.innerHTML='';
+ if(!data?.length){box.textContent='هنوز کاربری ثبت‌نام نکرده است.';return;}
+ const count=document.createElement('p');count.className='note';count.textContent='تعداد کاربران: '+data.length;box.append(count);
+ for(const user of data){const row=document.createElement('div');row.style.cssText='padding:10px 0;border-bottom:1px solid #30251d;text-align:right';const name=document.createElement('strong');name.textContent=user.username||'بدون نام';const detail=document.createElement('div');detail.className='note';detail.textContent=(user.email||'بدون ایمیل')+' · '+(user.role==='admin'?'مدیر':'کاربر')+' · '+new Date(user.created_at).toLocaleDateString('fa-IR');row.append(name,detail);box.append(row);}
+}
+document.getElementById('refreshUsers')?.addEventListener('click',loadAdminUsers);
 async function loadPendingTracks(){
  const box=document.getElementById('pendingTracks');
  box.textContent='در حال دریافت آثار ارسالی…';
@@ -768,7 +804,7 @@ document.getElementById('signInButton').addEventListener('click',signIn);
 document.getElementById('signUpButton').addEventListener('click',signUp);
 document.getElementById('submitAudioButton').addEventListener('click',submitAudio);
 document.getElementById('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();authMessage(error?'خروج انجام نشد: '+error.message:'از حساب خارج شدی.');});
-db.auth.getSession().then(({data})=>setAccount(data.session));
+db.auth.getSession().then(({data})=>setAccount(data.session)).catch(error=>authMessage('بازیابی نشست ورود ناموفق بود: '+error.message));
 db.auth.onAuthStateChange((_event,session)=>setAccount(session));
 
 let installPrompt=null;const installButton=document.getElementById('installButton');
