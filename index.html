@@ -577,6 +577,31 @@ body.has-player-dock{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)
 }
 @media(prefers-reduced-motion:reduce){#playerCard.player-ready.player-mini{animation:none!important;transition:none!important}}
 </style>
+
+<style id="spotify-style-fixed-player-v1">
+/* Stable Spotify-inspired dock: player remains a direct child of body and never shifts page content. */
+body.has-player-dock{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+#playerCard.player-ready.player-mini{position:fixed!important;z-index:2500!important;left:50%!important;right:auto!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;width:min(760px,calc(100vw - 32px))!important;height:84px!important;min-height:84px!important;max-height:84px!important;margin:0!important;padding:10px 16px 13px!important;border:1px solid color-mix(in srgb,var(--line) 75%,transparent)!important;border-radius:17px!important;background:color-mix(in srgb,var(--player) 94%,#111)!important;box-shadow:0 16px 48px #0005,0 1px 0 #ffffff0c inset!important;backdrop-filter:blur(24px) saturate(1.25)!important;-webkit-backdrop-filter:blur(24px) saturate(1.25)!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;animation:spotifyDockIn .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spotifyDockIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+#playerCard.player-mini .pro-player-top{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-width:0!important;min-height:58px!important;margin:0!important;order:0!important}
+#playerCard.player-mini .mini-cover{width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;max-width:54px!important;max-height:54px!important;flex:0 0 54px!important;object-fit:contain!important;border-radius:9px!important;background:#171717!important;box-shadow:0 2px 9px #0005!important}
+#playerCard.player-mini #miniTrackTitle{display:block!important;order:1!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:13px!important;font-weight:750!important;line-height:1.5!important;text-align:right!important}
+#playerCard.player-mini .play-controls{display:flex!important;order:2!important;align-items:center!important;gap:5px!important;margin:0!important;flex:0 0 auto!important}
+#playerCard.player-mini .play-controls .control{display:none!important}
+#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{display:grid!important;place-items:center!important;width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important;margin:0!important;border-radius:50%!important;font-size:16px!important;background:transparent!important;color:var(--text)!important}
+#playerCard.player-mini .play-controls #playPause{width:43px!important;height:43px!important;min-width:43px!important;background:#fff!important;color:#111!important;font-size:18px!important}
+#playerCard.player-mini .play-controls #previous:hover,#playerCard.player-mini .play-controls #next:hover{background:#ffffff12!important}
+#playerCard.player-mini .mini-queue-toggle,#playerCard.player-mini .player-view-toggle{display:grid!important;place-items:center!important;order:3!important;flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:var(--muted)!important;font-size:19px!important}
+#playerCard.player-mini .mini-queue-toggle{display:none!important}
+#playerCard.player-mini .player-view-toggle{order:4!important}
+#playerCard.player-mini .seek-area{display:block!important;position:absolute!important;left:15px!important;right:15px!important;bottom:3px!important;width:auto!important;height:3px!important;margin:0!important;padding:0!important;z-index:2!important}
+#playerCard.player-mini .seek-bar{display:block!important;width:100%!important;height:3px!important;margin:0!important;border-radius:9px!important;accent-color:var(--accent)!important;cursor:pointer!important}
+#playerCard.player-mini .seek-bar::-webkit-slider-thumb{width:0!important;height:0!important;opacity:0!important}
+#playerCard.player-mini .time-row,#playerCard.player-mini .player-source,#playerCard.player-mini .audio-visualizer,#playerCard.player-mini .pro-cover,#playerCard.player-mini .pro-track-info,#playerCard.player-mini .pro-tools,#playerCard.player-mini .player-extra,#playerCard.player-mini .volume-row,#playerCard.player-mini .pro-player-bottom,#playerCard.player-mini #playerHint{display:none!important}
+#playerCard.player-expanded{z-index:4000!important}
+@media(max-width:600px){body.has-player-dock{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}#playerCard.player-ready.player-mini{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;transform:none!important;width:auto!important;height:76px!important;min-height:76px!important;max-height:76px!important;padding:8px 10px 11px!important;border-radius:14px!important}#playerCard.player-mini .pro-player-top{gap:9px!important}#playerCard.player-mini .mini-cover{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;max-width:46px!important;max-height:46px!important;flex-basis:46px!important}#playerCard.player-mini #miniTrackTitle{font-size:12px!important}#playerCard.player-mini .play-controls{gap:0!important}#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #next{width:30px!important;height:34px!important;min-width:30px!important}#playerCard.player-mini .play-controls #playPause{width:38px!important;height:38px!important;min-width:38px!important}#playerCard.player-mini .player-view-toggle{display:none!important}}
+@media(prefers-reduced-motion:reduce){#playerCard.player-ready.player-mini{animation:none!important}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -621,7 +646,7 @@ body.has-player-dock{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt=""></div>
+<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt=""><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button><button class="player-view-toggle" id="playerViewToggle" type="button" aria-label="باز کردن پلیر" title="باز کردن پلیر">⤢</button></div>
 <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./brand-art.webp?v=2" alt="کاور مداحی"></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
@@ -1061,7 +1086,7 @@ function playTrack(index,queue=tracks){
  if(file.localFile)player.src=file.localUrl;
  else player.src=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
  if(resume>0){const restorePosition=()=>{if(player.duration&&resume<player.duration-3){player.currentTime=resume;document.getElementById('playerHint').textContent='پخش از آخرین موقعیت ذخیره‌شده ادامه پیدا می‌کند.';}};player.addEventListener('loadedmetadata',restorePosition,{once:true});}
- const playerCardEl=document.getElementById('playerCard');const homePageIsActive=document.getElementById('homePage').classList.contains('active-page');playerCardEl.classList.add('player-ready','player-mini');if(homePageIsActive){if(playerCardEl.parentElement!==homePlayerSlot)homePlayerSlot.append(playerCardEl);document.body.classList.add('home-player');document.body.classList.remove('has-player-dock');}else{if(playerCardEl.parentElement!==document.body)document.body.append(playerCardEl);document.body.classList.remove('home-player');document.body.classList.add('has-player-dock');}
+ const playerCardEl=document.getElementById('playerCard');if(playerCardEl.parentElement!==document.body)document.body.append(playerCardEl);playerCardEl.classList.add('player-ready','player-mini');playerCardEl.classList.remove('player-expanded');document.body.classList.remove('home-player');document.body.classList.add('has-player-dock');
  document.getElementById('miniTrackTitle').textContent=displayName(file);
  document.getElementById('nowPlaying').textContent=displayName(file);
  document.getElementById('trackTags').textContent='در حال خواندن مشخصات و کاور فایل…';
@@ -1219,6 +1244,8 @@ if(savedSleepDeadline>0){
 }
 function openPlayerQueue(){document.getElementById('sleepPanel').hidden=true;document.getElementById('setAsPanel').hidden=true;document.getElementById('queuePanel').hidden=false;renderQueue();}
 document.getElementById('queueToggle').addEventListener('click',()=>{if(!document.getElementById('queuePanel').hidden){document.getElementById('queuePanel').hidden=true;return;}openPlayerQueue();});
+document.getElementById('miniQueueToggle').addEventListener('click',event=>{event.stopPropagation();openPlayerQueue();});
+document.getElementById('playerViewToggle').addEventListener('click',event=>{event.stopPropagation();const expanded=playerCard.classList.toggle('player-expanded');playerCard.classList.toggle('player-mini',!expanded);document.getElementById('playerViewToggle').textContent=expanded?'⤡':'⤢';document.getElementById('playerViewToggle').setAttribute('aria-label',expanded?'کوچک کردن پلیر':'باز کردن پلیر');});
 document.getElementById('queueClose').addEventListener('click',()=>{document.getElementById('queuePanel').hidden=true;});
 document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel'),open=p.hidden;p.hidden=!open;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;document.getElementById('setAsToggle').setAttribute('aria-expanded',String(open));});
 function renderQueue(){const box=document.getElementById('queueList'),now=document.getElementById('queueNow');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' مداحی':'';box.innerHTML='';now.textContent=currentIndex>=0&&currentQueue[currentIndex]?'♫  '+displayName(currentQueue[currentIndex]):'هنوز مداحی پخش نمی‌شود';if(!currentQueue.length){box.textContent='صف پخش خالی است.';return;}currentQueue.forEach((file,index)=>{if(index===currentIndex)return;const b=document.createElement('button');b.type='button';b.className='queue-item';const n=document.createElement('span');n.textContent=String(index>currentIndex?index-currentIndex:index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});if(!box.children.length){box.textContent='مداحی دیگری در این فهرست نیست.';}}
@@ -1331,9 +1358,10 @@ const publicDrawer=document.getElementById('publicDrawer');
 const pluginContent=document.getElementById('pluginContent');
 const pageStage=document.getElementById('pageStage');
 const homePlayerSlot=document.getElementById('homePlayerSlot');
-homePlayerSlot.append(playerCard);
+// Keep the player mounted once under body; never move it into a page section.
+document.body.append(playerCard);
 pageStage.append(personalDrawer,publicDrawer,pluginDrawer);
-document.body.classList.add('home-player');
+document.body.classList.remove('home-player');
 const personalContent=document.getElementById('personalContent');
 const publicContent=document.getElementById('publicContent');
 const personalPlayerSlot=document.createElement('div');
@@ -1346,7 +1374,7 @@ publicContent.append(document.getElementById('publicLibrary'),publicPlayerSlot);
 const drawers=[personalDrawer,publicDrawer,pluginDrawer];
 // پلیر به‌صورت فرزند مستقیم body می‌ماند تا position:fixed همیشه نسبت به صفحه باشد؛
  // باز و بسته شدن پنل‌ها جای پلیر شناور را تغییر نمی‌دهد.
-function returnPlayerHome(){if(playerCard.classList.contains('player-ready')){document.body.append(playerCard);document.body.classList.remove('home-player');}else{homePlayerSlot.append(playerCard);}}
+function returnPlayerHome(){if(playerCard.parentElement!==document.body)document.body.append(playerCard);document.body.classList.remove('home-player');if(playerCard.classList.contains('player-ready'))document.body.classList.add('has-player-dock');}
 function setActiveNav(id){
  document.querySelectorAll('.side-nav-item').forEach(item=>item.classList.toggle('active',item.id===id));
 }
@@ -1361,8 +1389,10 @@ function openDrawer(drawer){
 }
 function closePlugins(){
  drawers.forEach(item=>{item.classList.remove('open','active-page');item.setAttribute('aria-hidden','true');});
- if(playerCard.classList.contains('player-ready')){homePlayerSlot.append(playerCard);document.body.classList.add('home-player');document.body.classList.remove('has-player-dock');playerCard.classList.add('player-mini');playerCard.classList.remove('player-expanded');}
- else{homePlayerSlot.append(playerCard);document.body.classList.add('home-player');playerCard.classList.remove('player-mini','player-expanded');}
+ if(playerCard.parentElement!==document.body)document.body.append(playerCard);
+ document.body.classList.remove('home-player');
+ if(playerCard.classList.contains('player-ready')){document.body.classList.add('has-player-dock');playerCard.classList.add('player-mini');playerCard.classList.remove('player-expanded');}
+ else{document.body.classList.remove('has-player-dock');playerCard.classList.remove('player-mini','player-expanded');}
  document.getElementById('homePage').classList.add('active-page');
  setActiveNav('sideHome');
  drawerBackdrop.classList.remove('open');document.getElementById('sideNav').classList.remove('mobile-open');
