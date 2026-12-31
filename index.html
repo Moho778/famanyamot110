@@ -549,18 +549,32 @@ main{width:100%;max-width:none;margin:0;min-height:calc(100vh - 120px);padding:2
 </style>
 
 <style id="persistent-bottom-player-bar">
-/* Keep the compact player dock visible across all sections. */
-#playerCard.player-ready.player-mini{position:fixed!important;z-index:2500!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;height:76px!important;min-height:76px!important;max-height:76px!important;margin:0!important;padding:7px 14px calc(7px + env(safe-area-inset-bottom,0px))!important;border-radius:16px 16px 0 0!important;overflow:hidden!important;box-shadow:0 -5px 24px #0002!important}
-#playerCard.player-mini .play-controls #stopPlayback{display:grid;width:34px;height:36px;min-width:34px;order:4;color:var(--muted);font-size:13px}
-#playerCard.player-mini .play-controls #next{order:3}
-#playerCard.player-mini .play-controls #playPause{order:2}
-#playerCard.player-mini .play-controls #previous{order:1}
-#playerCard.player-mini .play-controls{gap:4px!important}
-body.has-player-dock{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
-@media(max-width:760px){
- #playerCard.player-ready.player-mini{bottom:0!important;left:0!important;right:0!important;width:100%!important}
+/* Compact, balanced mini-player with smooth entrance motion */
+#playerCard.player-ready.player-mini{position:fixed!important;z-index:2500!important;left:50%!important;right:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;width:min(620px,calc(100vw - 24px))!important;height:76px!important;min-height:76px!important;max-height:76px!important;margin:0!important;padding:8px 12px!important;border-radius:18px!important;overflow:hidden!important;box-shadow:0 12px 34px #0003!important;display:flex!important;align-items:center!important;justify-content:center!important;transition:transform .36s cubic-bezier(.22,1,.36,1),opacity .28s ease,box-shadow .28s ease!important;animation:miniPlayerIn .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes miniPlayerIn{from{opacity:0;transform:translate(-50%,18px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+#playerCard.player-mini .pro-player-top{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:52px!important;margin:0!important;order:0!important}
+#playerCard.player-mini .player-source,#playerCard.player-mini .audio-visualizer{display:none!important}
+#playerCard.player-mini #miniTrackTitle{display:block!important;order:1!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:13px!important;font-weight:700!important;line-height:1.5!important;text-align:right!important}
+#playerCard.player-mini .mini-cover{display:block!important;order:0!important;width:48px!important;height:48px!important;flex:0 0 48px!important;object-fit:cover!important;border-radius:12px!important}
+#playerCard.player-mini .play-controls{display:flex!important;order:2!important;align-items:center!important;gap:4px!important;margin:0!important;flex:0 0 auto!important}
+#playerCard.player-mini .play-controls .control{display:none!important}
+#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next,#playerCard.player-mini .play-controls #stopPlayback{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;margin:0!important;border-radius:50%!important;font-size:15px!important}
+#playerCard.player-mini .play-controls #playPause{background:var(--accent)!important;color:var(--on-accent)!important;width:40px!important;height:40px!important;min-width:40px!important}
+#playerCard.player-mini .play-controls #stopPlayback{color:var(--muted)!important;font-size:12px!important}
+#playerCard.player-mini .pro-cover,#playerCard.player-mini .pro-track-info,#playerCard.player-mini .seek-area,#playerCard.player-mini .pro-tools,#playerCard.player-mini .player-extra,#playerCard.player-mini .volume-row,#playerCard.player-mini .pro-player-bottom,#playerCard.player-mini #playerHint{display:none!important}
+body.has-player-dock{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:600px){
+ #playerCard.player-ready.player-mini{left:0!important;right:0!important;bottom:0!important;transform:none!important;width:100%!important;height:78px!important;min-height:78px!important;max-height:78px!important;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))!important;border-radius:18px 18px 0 0!important;animation:miniPlayerMobileIn .38s cubic-bezier(.22,1,.36,1) both}
+ @keyframes miniPlayerMobileIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+ #playerCard.player-mini .pro-player-top{gap:8px!important}
+ #playerCard.player-mini .mini-cover{width:44px!important;height:44px!important;flex-basis:44px!important}
+ #playerCard.player-mini #miniTrackTitle{font-size:12px!important}
+ #playerCard.player-mini .play-controls{gap:2px!important}
+ #playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #next,#playerCard.player-mini .play-controls #stopPlayback{width:32px!important;height:34px!important;min-width:32px!important}
+ #playerCard.player-mini .play-controls #playPause{width:38px!important;height:38px!important;min-width:38px!important}
  body.has-player-dock{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 }
+@media(prefers-reduced-motion:reduce){#playerCard.player-ready.player-mini{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1066,7 +1080,7 @@ function playTrack(index,queue=tracks){
  const publicScroll=publicList.scrollTop,localScroll=list.scrollTop;
  renderTracks();renderLocalTracks();
  publicList.scrollTop=publicScroll;list.scrollTop=localScroll;
- closePlugins();
+
  player.play().catch(()=>{document.getElementById('playPause').textContent='▶';document.getElementById('playerHint').textContent='برای پخش، دکمه پخش را لمس کن.';});
 }
 function nextTrack(){
