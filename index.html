@@ -464,6 +464,96 @@ input[type="file"]::file-selector-button{
  .filter:not(.active):hover{background:transparent;border-color:var(--edge);color:var(--muted)}
 }
 </style>
+<style id="reference-player-layout">
+/* Reference-matched immersive player: real full-screen layout, not just an enlarged card. */
+#playerCard.player-expanded{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:100dvh!important;
+ margin:0!important;padding:calc(12px + env(safe-area-inset-top,0px)) clamp(18px,5vw,42px) calc(12px + env(safe-area-inset-bottom,0px))!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
+ overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
+ z-index:3000!important;border:0!important;border-radius:0!important;
+ background:radial-gradient(ellipse at 50% 36%,#35101b 0%,#1d0a10 48%,#090507 100%)!important;
+ color:#fff5ee!important;box-shadow:none!important;
+}
+#playerCard.player-expanded .pro-player-top{
+ order:0!important;flex:0 0 48px!important;min-height:48px!important;margin:0 0 6px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;
+}
+#playerCard.player-expanded .pro-player-top:before{
+ content:"در حال پخش";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ color:#f4e5df;font-size:16px;font-weight:600;white-space:nowrap;pointer-events:none;
+}
+#playerCard.player-expanded .player-source,
+#playerCard.player-expanded .live-dot,
+#playerCard.player-expanded .audio-visualizer,
+#playerCard.player-expanded #miniTrackTitle,
+#playerCard.player-expanded .mini-cover,
+#playerCard.player-expanded .mini-queue-toggle{display:none!important}
+#playerCard.player-expanded .player-view-toggle{
+ order:-1!important;margin-inline-end:auto!important;width:42px!important;height:42px!important;min-width:42px!important;
+ border:0!important;background:transparent!important;color:#f6e8df!important;font-size:25px!important;
+}
+#playerCard.player-expanded .pro-cover{
+ order:1!important;flex:0 0 auto!important;width:min(82vw, min(48vh,460px))!important;height:auto!important;aspect-ratio:1!important;
+ margin:clamp(8px,2vh,20px) auto clamp(12px,2.4vh,24px)!important;border-radius:28px!important;
+ overflow:hidden!important;border:1px solid #865331!important;background:#100709!important;
+ box-shadow:0 16px 50px #0009,0 0 0 5px #b58a4a12!important;
+}
+#playerCard.player-expanded .pro-cover:before{width:90%!important;border-color:#d2a35c77!important;box-shadow:0 0 0 8px #c18b3b12!important}
+#playerCard.player-expanded .pro-cover:after{width:78%!important;border-color:#d5a45b99!important}
+#playerCard.player-expanded .pro-cover img{width:100%!important;height:100%!important;object-fit:cover!important}
+#playerCard.player-expanded .pro-track-info{
+ order:2!important;flex:0 0 auto!important;width:100%!important;max-width:680px!important;margin:0 auto 8px!important;text-align:center!important;
+}
+#playerCard.player-expanded .pro-track-info .now-title{
+ font-size:clamp(21px,5vw,30px)!important;line-height:1.55!important;font-weight:700!important;
+ white-space:normal!important;overflow:visible!important;text-overflow:clip!important;color:#fff!important;
+}
+#playerCard.player-expanded .pro-subtitle{font-size:clamp(14px,3.8vw,18px)!important;color:#e5b968!important;margin-top:2px!important}
+#playerCard.player-expanded .track-tags{font-size:11px!important;color:#c9aaa5!important}
+#playerCard.player-expanded .seek-area{order:3!important;flex:0 0 auto!important;width:100%!important;max-width:680px!important;margin:clamp(8px,2vh,18px) auto 4px!important}
+#playerCard.player-expanded .seek-bar{height:8px!important;border-radius:99px!important;background:linear-gradient(to right,#c62e4a 0%,#c62e4a var(--progress,0%),#57202d var(--progress,0%),#57202d 100%)!important}
+#playerCard.player-expanded .seek-bar::-webkit-slider-thumb{width:16px!important;height:16px!important;background:#f8e9df!important;border:3px solid #d5a45b!important}
+#playerCard.player-expanded .seek-bar::-moz-range-thumb{width:13px!important;height:13px!important;background:#f8e9df!important;border:3px solid #d5a45b!important}
+#playerCard.player-expanded .time-row{font-size:12px!important;color:#e5ceca!important}
+#playerCard.player-expanded .play-controls{
+ order:4!important;flex:0 0 auto!important;width:100%!important;max-width:560px!important;margin:clamp(12px,2.5vh,24px) auto clamp(14px,3vh,28px)!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+}
+#playerCard.player-expanded .play-controls .control{display:grid!important;width:48px!important;height:48px!important;min-width:48px!important;
+ color:#f7ece8!important;background:transparent!important;border:0!important;font-size:23px!important}
+#playerCard.player-expanded .play-controls .control.main{
+ width:82px!important;height:82px!important;min-width:82px!important;border-radius:50%!important;
+ background:#c92e49!important;color:#fff!important;border:1px solid #e45b6d!important;
+ box-shadow:0 0 0 5px #c92e4930!important;font-size:30px!important;
+}
+#playerCard.player-expanded .play-controls .control.on{color:#e6b75f!important}
+#playerCard.player-expanded .pro-tools{
+ order:5!important;position:static!important;flex:0 0 auto!important;width:100%!important;max-width:560px!important;
+ margin:0 auto 4px!important;padding:10px 0 0!important;border-top:0!important;background:transparent!important;
+ display:flex!important;justify-content:space-around!important;gap:8px!important;
+}
+#playerCard.player-expanded .tool-btn{color:#e6d3cf!important;font-size:13px!important;min-height:42px!important}
+#playerCard.player-expanded .volume-row{
+ order:6!important;flex:0 0 auto!important;width:100%!important;max-width:560px!important;margin:0 auto 8px!important;
+ padding:0 8px!important;color:#d9c2bd!important;
+}
+#playerCard.player-expanded .volume-row input{accent-color:#d4a85a!important}
+#playerCard.player-expanded .speed-select{background:#260e16!important;border:1px solid #64303d!important;color:#fff!important}
+#playerCard.player-expanded .player-extra{order:7!important;flex:0 0 auto!important;width:100%!important;max-width:680px!important;margin:8px auto!important;background:#210d14!important;border-color:#67303d!important}
+#playerCard.player-expanded #queuePanel{position:fixed!important;inset:0!important;z-index:3200!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important}
+@media(max-height:740px){
+ #playerCard.player-expanded{padding-top:calc(6px + env(safe-area-inset-top,0px))!important}
+ #playerCard.player-expanded .pro-player-top{flex-basis:40px!important;min-height:40px!important}
+ #playerCard.player-expanded .pro-cover{width:min(68vw,36vh,340px)!important;margin:4px auto 8px!important}
+ #playerCard.player-expanded .pro-track-info{margin-bottom:4px!important}
+ #playerCard.player-expanded .seek-area{margin:5px auto 2px!important}
+ #playerCard.player-expanded .play-controls{margin:7px auto 9px!important}
+ #playerCard.player-expanded .play-controls .control.main{width:66px!important;height:66px!important;min-width:66px!important}
+ #playerCard.player-expanded .play-controls .control{width:42px!important;height:42px!important;min-width:42px!important}
+ #playerCard.player-expanded .pro-tools{padding-top:2px!important}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
