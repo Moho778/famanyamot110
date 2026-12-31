@@ -274,6 +274,20 @@ html>#playerCard.player-ready.player-mini{left:12px!important;right:12px!importa
 html>#playerCard.player-ready.player-expanded{inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important}
 #drawerBackdrop{z-index:1001!important}
 .plugin-panel{z-index:1002!important}
+
+/* Spotify-style player refinements: persistent dock, direct previous/next, accessible queue. */
+#playerCard .mini-queue-toggle{display:none;border:1px solid #ffffff25;background:#ffffff0d;color:var(--text);border-radius:11px;width:36px;height:36px;font-size:17px;flex:0 0 36px}
+#playerCard.player-mini .mini-queue-toggle{display:grid;place-items:center}
+#playerCard.player-mini .play-controls #previous{display:grid;width:38px;height:38px}
+#playerCard.player-mini .play-controls{gap:5px}
+#playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{display:grid;width:36px;height:36px}
+#playerCard.player-ready.player-expanded{z-index:2147483647!important;display:flex!important;justify-content:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain}
+#playerCard.player-expanded .pro-tools{position:sticky;top:0;z-index:2;background:inherit;padding:5px 0}
+#playerCard.player-expanded #queuePanel{display:block;max-height:34dvh;min-height:90px;overflow:auto;overscroll-behavior:contain}
+#playerCard.player-expanded #queuePanel[hidden]{display:none!important}
+#playerCard.player-expanded .queue-list{max-height:27dvh;min-height:55px;overflow-y:auto}
+#playerCard.player-expanded .queue-item{min-height:44px;font-size:13px;padding:10px 12px}
+#playerCard.player-expanded .pro-player-bottom{padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
 </head>
 <body>
@@ -298,7 +312,7 @@ html>#playerCard.player-ready.player-expanded{inset:0!important;left:0!important
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-    <div class="pro-player-top"><span class="live-dot"></span><span>اکنون در حال پخش</span><span class="player-source" id="playerSource">فمن یمت</span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><span id="miniTrackTitle"></span><button class="player-view-toggle" id="playerViewToggle" type="button" aria-label="بزرگ کردن پلیر" title="بزرگ کردن پلیر">⤢</button></div>
+    <div class="pro-player-top"><span class="live-dot"></span><span>اکنون در حال پخش</span><span class="player-source" id="playerSource">فمن یمت</span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><span id="miniTrackTitle"></span><button class="player-view-toggle" id="playerViewToggle" type="button" aria-label="بزرگ کردن پلیر" title="بزرگ کردن پلیر">⤢</button><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button></div>
     <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور اثر"><span class="cover-caption">F A M A N  Y A M A T</span></div>
     <div class="pro-track-info"><div class="now-title" id="nowPlaying">آهنگی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
     <audio id="player" preload="metadata"></audio>
@@ -591,6 +605,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
 function renderTracks(){renderTrackRows(tracks,publicList,document.getElementById('publicSearch').value,publicFilterMode,false);}
 function renderLocalTracks(){renderTrackRows(localTracks,list,document.getElementById('search').value,filterMode,true);}
 function playTrack(index,queue=tracks){
+ returnPlayerHome();
  if(index<0||index>=queue.length){document.getElementById('playerHint').textContent='به انتهای این فهرست رسیدی.';return;}
  currentQueue=queue;currentIndex=index;const file=queue[index];
  player.pause();player.src='';player.load();
@@ -691,6 +706,14 @@ document.addEventListener('keydown',event=>{
   const card=document.getElementById('playerCard');
   if(card.classList.contains('player-expanded'))document.getElementById('playerViewToggle').click();
  }
+});
+document.getElementById('queueMiniToggle').addEventListener('click',()=>{
+ const card=document.getElementById('playerCard');
+ if(card.classList.contains('player-mini'))document.getElementById('playerViewToggle').click();
+ document.getElementById('sleepPanel').hidden=true;
+ document.getElementById('setAsPanel').hidden=true;
+ document.getElementById('queuePanel').hidden=false;
+ renderQueue();
 });
 document.getElementById('playerViewToggle').addEventListener('click',()=>{
  const card=document.getElementById('playerCard');
