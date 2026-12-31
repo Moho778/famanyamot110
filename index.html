@@ -42,6 +42,30 @@ body.has-player-dock{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)
 @media(max-width:600px){.topbar{padding:8px 12px;gap:8px}.brand img{width:38px;height:38px}.brand-title{font-size:18px}.brand-sub{display:none}.top-actions{gap:5px}.side-action{width:42px;min-width:42px;padding:8px;font-size:0;gap:0}.side-action svg{width:19px;height:19px}.theme-toggle{width:42px;padding:8px}main{padding:14px 12px 24px}.home-hero{padding:0;min-height:0}.hero-actions{margin-top:0}.hero-action{flex:1;justify-content:center;padding:9px 10px;font-size:12px}.card,.library{padding:13px}.track{gap:8px;min-height:68px}.track-cover{width:52px;height:52px;flex-basis:52px}.track-name{font-size:13px}.track-meta{font-size:10px}.track-play{width:38px;height:38px;flex-basis:38px}.fav{min-width:40px;min-height:40px}.plugin-panel{width:min(440px,96vw);padding:14px}#playerCard.player-ready{bottom:calc(74px + env(safe-area-inset-bottom,0px))}#playerCard.player-mini{height:64px;min-height:64px;max-height:64px}#playerCard.player-mini .mini-cover{width:42px;height:42px;flex-basis:42px}#playerCard.player-mini .player-view-toggle,#playerCard.player-mini .mini-queue-toggle{width:34px;height:34px;min-width:34px}#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{width:34px;height:34px;min-width:34px}body.has-player-dock{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:380px){.topbar{padding-inline:9px}.brand{gap:7px}.brand img{width:34px;height:34px}.brand-title{font-size:16px}.top-actions{gap:3px}.side-action,.theme-toggle{width:38px;min-width:38px;height:40px;min-height:40px}#playerCard.player-mini .mini-cover{width:36px;height:36px;flex-basis:36px}#playerCard.player-mini .player-view-toggle{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Compact viewport layout: keep navigation and playlist actions visible. */
+@media(max-height:760px){
+  main{padding-top:10px;padding-bottom:12px}
+  .home-search{margin-bottom:10px}
+  .home-hero{min-height:0;padding:12px 14px;margin-bottom:10px}
+  .home-hero .hero-actions{margin:0}
+  .hero-action{min-height:42px}
+}
+@media(max-width:600px){
+  .home-hero{min-height:0;padding:10px 12px;margin:0 0 10px}
+  .home-search{margin:0 0 10px}
+  main{padding-top:10px;padding-bottom:12px}
+}
+/* Playlist drawers use the screen height; only the song list scrolls. */
+.plugin-panel{display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.plugin-panel>.drawer-head{position:relative;top:auto;flex:0 0 auto;margin-bottom:10px}
+#personalContent,#publicContent{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
+#personalContent>.library,#publicContent>#publicLibrary{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
+#personalContent .track-list,#publicContent .track-list{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+#personalContent .section-head,#publicContent .section-head,
+#personalContent .search-wrap,#publicContent .search-wrap,
+#personalContent .filters,#publicContent .filters{flex:0 0 auto}
+#playerCard.player-ready{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
