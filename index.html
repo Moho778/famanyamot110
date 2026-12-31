@@ -467,6 +467,10 @@ input[type="file"]::file-selector-button{
   <section id="homePage" class="page-panel active-page" aria-label="صفحه اصلی">
    <div class="home-page-heading"><h1>به موسیقی خودت گوش بده</h1></div>
    <div id="homePlayerSlot"></div>
+   <section class="card library" id="historyCard" style="margin-top:16px">
+    <div class="section-head"><h2 class="section-title">آخرین پخش‌ها</h2><button class="icon-btn" id="clearHistory" type="button">پاک‌کردن</button></div>
+    <div class="track-list" id="historyList"><div class="empty">هنوز آهنگی پخش نشده است.</div></div>
+   </section>
   </section>
  </div>
  <div class="search-wrap home-search"><span class="search-mark" aria-hidden="true"></span><input id="homeSearch" type="search" placeholder="جست‌وجو در آثار…" autocomplete="off" aria-label="جست‌وجو در آثار"></div>
@@ -493,10 +497,6 @@ input[type="file"]::file-selector-button{
 <div class="volume-row"><span>صدا</span><input id="volumeBar" type="range" min="0" max="1" step="0.01" value="1" aria-label="بلندی صدا"><select id="speedSelect" class="speed-select" aria-label="سرعت پخش"><option value="0.75">۰٫۷۵×</option><option value="1" selected>۱×</option><option value="1.25">۱٫۲۵×</option><option value="1.5">۱٫۵×</option><option value="2">۲×</option></select></div>
 <div class="pro-player-bottom"><span>♫</span><span id="playerHint"></span><span>♪</span></div>
 </div>
-   <section class="card library" id="historyCard" style="margin-top:16px">
-    <div class="section-head"><h2 class="section-title">آخرین پخش‌ها</h2><button class="icon-btn" id="clearHistory" type="button">پاک‌کردن</button></div>
-    <div class="track-list" id="historyList"><div class="empty">هنوز آهنگی پخش نشده است.</div></div>
-   </section>
    <section class="card library" id="publicLibrary" style="margin-top:16px">
     <div class="section-head"><h2 class="section-title">آرشیو عمومی</h2><span class="count" id="publicCount">در حال دریافت…</span></div>
     <div class="search-wrap"><span class="search-mark">⌕</span><input id="publicSearch" type="search" placeholder="جست‌وجو در آرشیو عمومی…" autocomplete="off"></div>
@@ -999,7 +999,7 @@ player.addEventListener('timeupdate',()=>{
  const now=Date.now();if(now-lastPositionWrite<5000)return;lastPositionWrite=now;
  try{lastPlayback={key:favoriteKey(currentQueue[currentIndex]),position:player.currentTime,title:displayName(currentQueue[currentIndex])};localStorage.setItem('faman-last-playback',JSON.stringify(lastPlayback));}catch(_){}
 });
-player.addEventListener('ended',()=>{try{if(lastPlayback&&currentQueue[currentIndex]&&lastPlayback.key===favoriteKey(currentQueue[currentIndex]))localStorage.removeItem('faman-last-playback');}catch(_){}});
+player.addEventListener('ended',()=>{try{if(lastPlayback&&currentQueue[currentIndex]&&lastPlayback.key===favoriteKey(currentQueue[currentIndex])){localStorage.removeItem('faman-last-playback');lastPlayback=null;}}catch(_){}});
 player.addEventListener('loadedmetadata',updatePlayerProgress);
 player.addEventListener('durationchange',updatePlayerProgress);
 player.addEventListener('timeupdate',syncSystemPlaybackState);
