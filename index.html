@@ -1604,5 +1604,109 @@ restoreLocalAudio().then(()=>{renderLocalTracks();renderPlayHistory();return loa
 })().catch(reportAppIssue);
 </script>
 <script>(function(){const themes=['night','light','muharram'],labels={night:'شب',light:'روشن',muharram:'محرم'},meta=document.querySelector('meta[name="theme-color"]'),button=document.getElementById('themeToggle');function applyTheme(theme){if(!themes.includes(theme))theme='night';document.documentElement.dataset.theme=theme;if(meta)meta.setAttribute('content',theme==='light'?'#f7f1e6':theme==='muharram'?'#0d0708':'#0b0908');if(button){button.title='پوسته: '+labels[theme];button.setAttribute('aria-label','پوسته فعلی '+labels[theme]+'؛ برای تغییر لمس کن');}try{localStorage.setItem('faman-theme',theme);}catch(_){}}let saved='night';try{saved=localStorage.getItem('faman-theme')||'night';}catch(_){}applyTheme(saved);button?.addEventListener('click',()=>{const current=document.documentElement.dataset.theme||'night';applyTheme(themes[(themes.indexOf(current)+1)%themes.length]);});const activate=id=>document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.id===id));const homeSearch=document.getElementById('homeSearch');homeSearch?.addEventListener('input',()=>{const value=homeSearch.value;const local=document.getElementById('search'),publicInput=document.getElementById('publicSearch');if(local){local.value=value;local.dispatchEvent(new Event('input',{bubbles:true}));}if(publicInput){publicInput.value=value;publicInput.dispatchEvent(new Event('input',{bubbles:true}));}});homeSearch?.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('publicToggle').click();});document.getElementById('homePersonalAction')?.addEventListener('click',()=>document.getElementById('personalToggle').click());document.getElementById('homePublicAction')?.addEventListener('click',()=>document.getElementById('publicToggle').click());document.getElementById('bottomHome')?.addEventListener('click',()=>{activate('bottomHome');if(typeof closePlugins==='function')closePlugins();});document.getElementById('bottomSaved')?.addEventListener('click',()=>{activate('bottomSaved');document.getElementById('personalToggle').click();document.querySelector('.filter[data-filter="favorites"]')?.click();});document.getElementById('bottomSend')?.addEventListener('click',()=>{activate('bottomSend');document.getElementById('adminToggle').click();const signedInPanel=document.getElementById('signedInPanel'),target=signedInPanel?.hidden?document.getElementById('authEmail'):document.getElementById('submissionTitle');target?.focus({preventScroll:true});target?.scrollIntoView({block:'center',behavior:'smooth'});});document.getElementById('personalToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('publicToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('adminToggle')?.addEventListener('click',()=>activate('bottomSend'));})();</script>
+
+<style id="mini-player-dock-v2">
+/* Compact dock: artwork, title, transport controls and a real seek row. */
+#playerCard.player-mini{
+ display:grid!important;
+ grid-template-columns:52px minmax(0,1fr) auto auto auto;
+ grid-template-rows:48px 20px;
+ align-items:center;
+ column-gap:9px;
+ row-gap:5px;
+ height:88px!important;
+ min-height:88px!important;
+ max-height:88px!important;
+ padding:8px 11px!important;
+ border-radius:18px!important;
+ overflow:hidden!important;
+}
+#playerCard.player-mini .pro-player-top{display:contents!important}
+#playerCard.player-mini .pro-player-top>*{min-width:0}
+#playerCard.player-mini .player-source,
+#playerCard.player-mini #audioVisualizer{display:none!important}
+#playerCard.player-mini .mini-cover{
+ display:block!important;
+ grid-column:1;grid-row:1;
+ width:50px;height:50px;flex:none;
+ object-fit:cover;border-radius:12px;
+ border:1px solid var(--edge);
+}
+#playerCard.player-mini #miniTrackTitle{
+ display:block!important;
+ grid-column:2;grid-row:1;
+ align-self:center;
+ min-width:0;max-width:100%;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ text-align:right;
+ font-size:13px;line-height:1.6;font-weight:800;
+ color:var(--text);
+}
+#playerCard.player-mini .play-controls{
+ display:flex!important;
+ grid-column:3;grid-row:1;
+ align-items:center;justify-content:center;
+ gap:3px;margin:0!important;
+}
+#playerCard.player-mini .play-controls .control{display:none!important}
+#playerCard.player-mini .play-controls #previous,
+#playerCard.player-mini .play-controls #playPause,
+#playerCard.player-mini .play-controls #next{
+ display:grid!important;place-items:center;
+ width:37px;height:40px;min-width:37px;
+ padding:0;border-radius:12px;font-size:17px;
+}
+#playerCard.player-mini .play-controls #playPause{
+ width:43px;min-width:43px;height:43px;
+ border-radius:14px;background:var(--accent);color:var(--on-accent);
+ font-size:20px;
+}
+#playerCard.player-mini .mini-queue-toggle{
+ display:grid!important;grid-column:4;grid-row:1;
+ order:initial;width:36px;height:38px;min-width:36px;
+ font-size:19px;border-radius:12px;
+}
+#playerCard.player-mini .player-view-toggle{
+ display:grid!important;grid-column:5;grid-row:1;
+ order:initial;width:36px;height:38px;min-width:36px;
+ font-size:19px;border-radius:12px;
+}
+#playerCard.player-mini .seek-area{
+ display:block!important;
+ grid-column:1/-1;grid-row:2;
+ width:100%;margin:0!important;
+ align-self:end;
+}
+#playerCard.player-mini .seek-bar{
+ display:block;width:100%;height:14px;
+ margin:0;padding:0;
+ background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--progress,0%),var(--line) var(--progress,0%),var(--line) 100%);
+ touch-action:pan-y;
+}
+#playerCard.player-mini .seek-bar::-webkit-slider-thumb{
+ -webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+ background:var(--text);border:3px solid var(--accent);
+}
+#playerCard.player-mini .seek-bar::-moz-range-thumb{
+ width:9px;height:9px;border-radius:50%;
+ background:var(--text);border:3px solid var(--accent);
+}
+#playerCard.player-mini .time-row{
+ display:none!important;
+}
+@media(max-width:390px){
+ #playerCard.player-mini{
+  grid-template-columns:44px minmax(0,1fr) auto auto;
+  column-gap:6px;padding:7px 8px!important;
+ }
+ #playerCard.player-mini .mini-cover{width:43px;height:43px}
+ #playerCard.player-mini .play-controls #previous,
+ #playerCard.player-mini .play-controls #next{width:32px;min-width:32px;height:36px}
+ #playerCard.player-mini .play-controls #playPause{width:38px;min-width:38px;height:40px}
+ #playerCard.player-mini .mini-queue-toggle{grid-column:4;grid-row:1}
+ #playerCard.player-mini .player-view-toggle{display:none!important}
+}
+</style>
+
 </body>
 </html>
