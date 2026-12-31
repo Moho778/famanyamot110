@@ -1233,7 +1233,7 @@ document.getElementById('miniQueueToggle').addEventListener('click',event=>{even
 // استاندارد مینی‌پلیر: لمس بدنه/کاور/نام قطعه، نمای کامل را باز می‌کند؛ کنترل‌ها مستقل می‌مانند.
 playerCard.addEventListener('click',event=>{
  if(!playerCard.classList.contains('player-mini'))return;
- if(event.target.closest('button,input,.play-controls,.seek-area,a,select,textarea'))return;
+ if(event.target.closest('button,input,.play-controls,.seek-area,a,select,textarea,#queuePanel,#sleepPanel,#setAsPanel'))return;
  closePlugins();
 });
 const miniTrackInfo=document.getElementById('miniTrackInfo');
