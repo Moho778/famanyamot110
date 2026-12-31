@@ -268,6 +268,7 @@ html body #playerCard.player-ready.player-expanded .pro-player-top{flex:0 0 auto
 .pro-subtitle:empty{display:none}
 #playerHint:empty{display:none}
 /* Keep the player above every page section, drawer and backdrop using a top-level portal. */
+html body #playerCard.player-ready{position:fixed!important;z-index:2147483647!important;pointer-events:auto!important;isolation:isolate!important;transform:none!important}
 html>#playerCard.player-ready{position:fixed!important;z-index:2147483647!important;pointer-events:auto!important;isolation:isolate!important}
 html>#playerCard.player-ready.player-mini{left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;top:auto!important;width:calc(100vw - 24px)!important;max-width:680px!important;margin-left:auto!important;margin-right:auto!important}
 html>#playerCard.player-ready.player-expanded{inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important}
@@ -456,24 +457,42 @@ async function getTrackTags(file){
  file.tags=tags;
  return tags;
 }
+function tagText(value){
+ if(value===undefined||value===null)return '';
+ if(typeof value==='string'||typeof value==='number')return String(value).trim();
+ if(Array.isArray(value))return value.map(tagText).filter(Boolean).join('، ');
+ if(typeof value==='object'){
+  if(value.text!==undefined)return tagText(value.text);
+  if(value.description!==undefined)return tagText(value.description);
+  if(value.value!==undefined)return tagText(value.value);
+ }
+ return '';
+}
 function showTrackTags(tags,file){
- const first=(...values)=>values.find(value=>value!==undefined&&value!==null&&String(value).trim())||'';
- const title=first(tags.title,tags.TIT2,file.title,cleanName(file.name));
- const topic=first(tags.comment&& (tags.comment.text||tags.comment),tags.description,tags.genre,tags.TXXX&&tags.TXXX.description);
+ const first=(...values)=>values.map(tagText).find(value=>value.length>0)||'';
+ const title=first(tags.title,tags.TIT2,tags['©nam'],file.title,cleanName(file.name));
+ const topic=first(
+  tags.subject,tags.description,tags.TIT1,tags.TIT3,tags.subtitle,
+  tags.grouping,tags.contentGroup,tags.comment,tags.COMM,
+  tags.TXXX,tags.lyrics,tags.genre,tags['desc']
+ );
  document.getElementById('nowPlaying').textContent=title;
  document.getElementById('miniTrackTitle').textContent=title;
- document.getElementById('playerSubtitle').textContent=topic||'';
+ document.getElementById('playerSubtitle').textContent=topic;
  document.getElementById('trackTags').textContent=topic?'موضوع: '+topic:'';
- const picture=tags.picture,cover=document.getElementById('coverArt');
+ const picture=tags.picture||tags.APIC||tags.covr;
+ const cover=document.getElementById('coverArt');
  const miniCover=document.getElementById('miniCoverArt');
  if(activeCoverUrl){URL.revokeObjectURL(activeCoverUrl);activeCoverUrl=null;}
- if(picture&&picture.data&&picture.data.length){
-  activeCoverUrl=URL.createObjectURL(new Blob([new Uint8Array(picture.data)],{type:picture.format||'image/jpeg'}));
+ const imageData=picture&&(picture.data||picture);
+ if(imageData&&imageData.length){
+  const bytes=imageData instanceof Uint8Array?imageData:new Uint8Array(imageData);
+  const mime=(picture.format&&String(picture.format).startsWith('image/'))?picture.format:'image/jpeg';
+  activeCoverUrl=URL.createObjectURL(new Blob([bytes],{type:mime}));
   cover.src=activeCoverUrl;cover.alt='کاور '+title;
  }else{cover.src='./icon.svg';cover.alt='بدون تصویر کاور';}
  miniCover.src=cover.src;
 }
-
 function saveFavorites(){try{localStorage.setItem('faman-favorites',JSON.stringify([...favorites]));}catch(_){}}
 function showAppToast(text){
  let toast=document.getElementById('appToast');
@@ -738,7 +757,7 @@ publicContent.append(document.getElementById('publicLibrary'),publicPlayerSlot);
 const drawers=[personalDrawer,publicDrawer,pluginDrawer];
 // پلیر به‌صورت فرزند مستقیم body می‌ماند تا position:fixed همیشه نسبت به صفحه باشد؛
  // باز و بسته شدن پنل‌ها جای پلیر شناور را تغییر نمی‌دهد.
-function returnPlayerHome(){document.documentElement.append(playerCard);}
+function returnPlayerHome(){document.body.append(playerCard);}
 function openDrawer(drawer){
  returnPlayerHome();
  drawers.forEach(item=>{item.classList.toggle('open',item===drawer);item.setAttribute('aria-hidden',item===drawer?'false':'true');});
