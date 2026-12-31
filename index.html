@@ -135,8 +135,9 @@ main,.topbar,.bottom-nav{max-width:100%;min-width:0}
 #playerCard.player-ready{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
  
 /* New page-based shell: persistent desktop sidebar, collapsible mobile navigation. */
+.home-search,.home-hero{display:none!important}
 body{padding-bottom:0}
-.topbar{max-width:none;padding-inline:24px}
+.topbar{max-width:none;margin-right:246px;padding-inline:24px}
 #sideNav{position:fixed;z-index:1100;top:0;right:0;bottom:0;width:246px;padding:24px 16px;background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
 .side-nav-brand{font-size:20px;font-weight:800;padding:5px 12px 24px;color:var(--text)}
 .side-nav-brand span{display:block;font-size:11px;font-weight:500;color:var(--muted)}
@@ -178,6 +179,7 @@ body.home-player{padding-bottom:0}
  #sideNav.mobile-open{transform:translateX(0)}
  #drawerBackdrop{display:block;z-index:1090}
  main{margin:0;padding:20px 14px 32px}
+ .topbar{margin:0}
  .home-page-heading{margin-bottom:14px}
  body.home-player #playerCard.player-ready{width:100%}
 }
@@ -818,8 +820,9 @@ function setActiveNav(id){
 }
 function openDrawer(drawer){
  returnPlayerHome();
+ document.getElementById('homePage').classList.remove('active-page');
  document.body.classList.remove('home-player');
- playerCard.classList.add('player-mini');
+ playerCard.classList.remove('player-expanded');playerCard.classList.add('player-mini');
  drawers.forEach(item=>{item.classList.toggle('open',item===drawer);item.classList.toggle('active-page',item===drawer);item.setAttribute('aria-hidden',item===drawer?'false':'true');});
  setActiveNav(drawer===personalDrawer?'personalToggle':drawer===publicDrawer?'publicToggle':'adminToggle');
  drawerBackdrop.classList.remove('open');document.getElementById('sideNav').classList.remove('mobile-open');
