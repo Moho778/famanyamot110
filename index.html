@@ -501,6 +501,18 @@ input[type="file"]::file-selector-button{
  #playerCard.player-expanded .play-controls{margin:7px auto!important}
  #playerCard.player-expanded .play-controls .control.main{width:64px!important;height:64px!important;min-width:64px!important}
 }
+
+/* Public archive actions: keep every action visible on narrow screens. */
+@media(max-width:600px){
+ #publicContent .track{display:flex;flex-wrap:wrap;align-items:center;column-gap:7px;row-gap:7px;padding:9px 6px;overflow:visible}
+ #publicContent .track-cover{order:0}
+ #publicContent .track-info{order:1;flex:1 1 calc(100% - 116px);min-width:0}
+ #publicContent .track-play{order:2}
+ #publicContent .track>.fav{order:3;flex:0 0 38px;min-width:38px;min-height:38px;width:38px;height:38px}
+ #publicContent .track>.add-local-btn{order:4}
+ #publicContent .track>.reaction-btn{order:5}
+ #publicContent .track>.reaction-btn span:last-child{font-size:11px}
+}
 </style>
 </head>
 <body>
