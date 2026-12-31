@@ -299,6 +299,41 @@ html body #playerCard #queuePanel[hidden]{display:none!important}
 #playerCard .queue-upnext{font-size:13px;font-weight:800;color:#aaa;margin:0 0 10px}
 #playerCard #queueList{flex:1;min-height:0;max-height:none!important;overflow-y:auto;overscroll-behavior:contain;align-content:start;gap:8px;padding-bottom:20px}
 #playerCard .queue-item{min-height:58px;border-radius:12px;padding:12px 14px;font-size:13px}
+
+/* Clean Spotify-inspired player layout overrides */
+#playerCard.pro-player{background:#121212!important;border:1px solid #303030!important;border-radius:22px!important;padding:18px!important;color:#fff;box-shadow:0 18px 55px #0009}
+#playerCard .pro-player-top{min-height:42px;margin-bottom:14px;gap:10px}
+#playerCard .player-view-toggle{order:0;background:#252525;border:0;border-radius:50%;width:38px;height:38px;color:#fff}
+#playerCard .player-source{margin:0 auto 0 0;color:#b3b3b3;font-size:12px}
+#playerCard .pro-cover{width:min(72vw,330px);height:auto;aspect-ratio:1;margin:8px auto 22px;border-radius:8px;background:#242424;box-shadow:0 12px 34px #0008}
+#playerCard .pro-cover:before,#playerCard .pro-cover:after{display:none}
+#playerCard .pro-cover img{width:100%;height:100%;max-width:none;object-fit:cover;border-radius:8px;filter:none}
+#playerCard .cover-caption,#playerCard .cover-glow{display:none}
+#playerCard .pro-track-info{text-align:right;max-width:100%;margin:0 0 12px}
+#playerCard .pro-track-info .now-title{text-align:right;font-size:20px;font-weight:800}
+#playerCard .pro-subtitle,#playerCard .track-tags{text-align:right;color:#b3b3b3}
+#playerCard .seek-area{margin:10px 0 16px}
+#playerCard .seek-bar{background:linear-gradient(to right,#1ed760 0%,#1ed760 var(--progress,0%),#535353 var(--progress,0%),#535353 100%)}
+#playerCard .seek-bar::-webkit-slider-thumb{border-color:#1ed760}
+#playerCard .seek-bar::-moz-range-thumb{border-color:#1ed760}
+#playerCard .pro-controls{justify-content:space-between;gap:8px;margin:12px 0 18px}
+#playerCard .pro-controls .control{color:#b3b3b3}
+#playerCard .pro-controls .control.on{color:#1ed760}
+#playerCard .pro-controls .control.main{background:#fff;color:#111;width:58px;height:58px;border-radius:50%;box-shadow:none}
+#playerCard .pro-tools{justify-content:flex-start;border-top:1px solid #ffffff12;padding-top:12px}
+#playerCard .tool-btn{background:transparent;border:0;color:#b3b3b3;padding:8px 10px}
+#playerCard .pro-player-bottom{display:none}
+#playerCard.player-mini{background:#242424!important;border-radius:12px!important;padding:8px 12px!important}
+#playerCard.player-mini .pro-player-top{gap:8px}
+#playerCard.player-mini .player-source,#playerCard.player-mini .live-dot{display:none}
+#playerCard.player-mini #miniTrackTitle{display:block;flex:1;min-width:0;font-size:12px;color:#fff}
+#playerCard.player-mini .mini-cover{display:block;width:42px;height:42px;object-fit:cover;border-radius:5px}
+#playerCard.player-mini .player-view-toggle{order:5}
+#playerCard.player-mini .mini-queue-toggle{order:6}
+#playerCard.player-mini .play-controls{order:4;margin-left:auto}
+#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{display:grid;width:34px;height:34px}
+#playerCard.player-mini .play-controls #shuffle,#playerCard.player-mini .play-controls #repeat{display:none}
+@media(max-width:420px){#playerCard.player-mini .player-source{display:none}#playerCard.player-mini .pro-player-top{gap:5px}#playerCard.player-mini .mini-cover{width:36px;height:36px}}
 </style>
 </head>
 <body>
@@ -323,19 +358,19 @@ html body #playerCard #queuePanel[hidden]{display:none!important}
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-    <div class="pro-player-top"><span class="live-dot"></span><span>اکنون در حال پخش</span><span class="player-source" id="playerSource">فمن یمت</span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><span id="miniTrackTitle"></span><button class="player-view-toggle" id="playerViewToggle" type="button" aria-label="بزرگ کردن پلیر" title="بزرگ کردن پلیر">⤢</button><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button></div>
-    <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور اثر"><span class="cover-caption">F A M A N  Y A M A T</span></div>
-    <div class="pro-track-info"><div class="now-title" id="nowPlaying">آهنگی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
-    <audio id="player" preload="metadata"></audio>
-    <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div></div>
-    <div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="پخش تصادفی" title="پخش تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار اثر">↻</button></div>
-    <div class="pro-tools"><button class="tool-btn" id="sleepToggle" type="button">☾ حالت خواب</button><button class="tool-btn" id="queueToggle" type="button">☷ صف پخش</button><button class="tool-btn" id="setAsToggle" type="button">⋯ تنظیم به‌عنوان</button></div>
-    <div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پس از پایان این آهنگ</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
-    <div class="player-extra" id="queuePanel" hidden><div class="queue-screen-head"><div><div class="queue-screen-kicker">اکنون در حال پخش</div><div class="extra-title">صف پخش <span id="queueCount"></span></div></div><button class="queue-close" id="queueClose" type="button" aria-label="بستن صف">✕</button></div><div class="queue-now" id="queueNow">هنوز آهنگی پخش نمی‌شود</div><div class="queue-upnext">آهنگ‌های بعدی</div><div id="queueList" class="queue-list"></div></div>
-    <div class="player-extra" id="setAsPanel" hidden><div class="extra-title">استفاده از این آهنگ</div><p class="extra-note">وب‌اپ نمی‌تواند مستقیماً زنگ گوشی را تغییر دهد؛ فایل را دریافت کن و از تنظیمات صدای گوشی انتخابش کن.</p><div class="extra-row"><button class="extra-action" id="downloadCurrent" type="button">⬇ دریافت فایل صوتی</button><button class="extra-action secondary" id="shareCurrent" type="button">اشتراک‌گذاری</button></div></div>
-    <div class="volume-row"><span>صدا</span><input id="volumeBar" type="range" min="0" max="1" step="0.01" value="1" aria-label="تنظیم بلندی صدا"><select id="speedSelect" class="speed-select" aria-label="سرعت پخش"><option value="0.75">۰٫۷۵×</option><option value="1" selected>۱×</option><option value="1.25">۱٫۲۵×</option><option value="1.5">۱٫۵×</option><option value="2">۲×</option></select></div>
-    <div class="pro-player-bottom"><span>♫</span><span id="playerHint"></span><span>♪</span></div>
-   </div>
+<div class="pro-player-top"><button class="player-view-toggle" id="playerViewToggle" type="button" aria-label="باز کردن پلیر" title="باز کردن پلیر">⌃</button><span class="player-source" id="playerSource">فمن یمت</span><span class="live-dot"></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="صف پخش" title="صف پخش">☷</button></div>
+<div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور آهنگ"><span class="cover-caption">F A M A N  Y A M A T</span></div>
+<div class="pro-track-info"><div class="now-title" id="nowPlaying">آهنگی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
+<audio id="player" preload="metadata"></audio>
+<div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div></div>
+<div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="تصادفی" title="تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="آهنگ قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="آهنگ بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار">↻</button></div>
+<div class="pro-tools"><button class="tool-btn" id="queueToggle" type="button">☷ صف پخش</button><button class="tool-btn" id="sleepToggle" type="button">☾ تایمر خواب</button><button class="tool-btn" id="setAsToggle" type="button">⋯ بیشتر</button></div>
+<div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پایان آهنگ</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
+<div class="player-extra" id="queuePanel" hidden><div class="queue-screen-head"><div><div class="queue-screen-kicker">اکنون در حال پخش</div><div class="extra-title">صف پخش <span id="queueCount"></span></div></div><button class="queue-close" id="queueClose" type="button" aria-label="بستن صف">✕</button></div><div class="queue-now" id="queueNow">هنوز آهنگی پخش نمی‌شود</div><div class="queue-upnext">آهنگ‌های بعدی</div><div id="queueList" class="queue-list"></div></div>
+<div class="player-extra" id="setAsPanel" hidden><div class="extra-title">استفاده از آهنگ</div><p class="extra-note">فایل را دریافت کن و از تنظیمات گوشی انتخابش کن.</p><div class="extra-row"><button class="extra-action" id="downloadCurrent" type="button">⬇ دریافت فایل</button><button class="extra-action secondary" id="shareCurrent" type="button">اشتراک‌گذاری</button></div></div>
+<div class="volume-row"><span>صدا</span><input id="volumeBar" type="range" min="0" max="1" step="0.01" value="1" aria-label="بلندی صدا"><select id="speedSelect" class="speed-select" aria-label="سرعت پخش"><option value="0.75">۰٫۷۵×</option><option value="1" selected>۱×</option><option value="1.25">۱٫۲۵×</option><option value="1.5">۱٫۵×</option><option value="2">۲×</option></select></div>
+<div class="pro-player-bottom"><span>♫</span><span id="playerHint"></span><span>♪</span></div>
+</div>
    <section class="card library" id="publicLibrary" style="margin-top:16px">
     <div class="section-head"><h2 class="section-title">آرشیو عمومی</h2><span class="count" id="publicCount">در حال دریافت…</span></div>
     <div class="search-wrap"><span class="search-mark">⌕</span><input id="publicSearch" type="search" placeholder="جست‌وجو در آرشیو عمومی…" autocomplete="off"></div>
