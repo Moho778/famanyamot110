@@ -654,6 +654,8 @@ function playTrack(index,queue=tracks){
  returnPlayerHome();
  if(index<0||index>=queue.length){document.getElementById('playerHint').textContent='به انتهای این فهرست رسیدی.';return;}
  currentQueue=queue;currentIndex=index;const file=queue[index];
+ // Keep the public archive open while selecting tracks.
+ if(!file.localFile)openDrawer(publicDrawer);
  player.pause();player.src='';player.load();
  if(file.localFile)player.src=file.localUrl;
  else player.src=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
@@ -671,7 +673,10 @@ function playTrack(index,queue=tracks){
  updatePlayerProgress();
  document.getElementById('playerHint').textContent=(file.localFile?'پلی‌لیست شخصی':'آرشیو عمومی')+' · اثر '+(index+1)+' از '+queue.length;
  renderQueue();
- document.getElementById('playPause').textContent='Ⅱ';renderTracks();renderLocalTracks();
+ document.getElementById('playPause').textContent='Ⅱ';
+ const publicScroll=publicList.scrollTop,localScroll=list.scrollTop;
+ renderTracks();renderLocalTracks();
+ publicList.scrollTop=publicScroll;list.scrollTop=localScroll;
  player.play().catch(()=>{document.getElementById('playPause').textContent='▶';document.getElementById('playerHint').textContent='برای پخش، دکمه پخش را لمس کن.';});
 }
 function nextTrack(){
