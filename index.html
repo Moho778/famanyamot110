@@ -836,17 +836,13 @@ function showTrackTags(tags,file){
  const first=(...values)=>values.map(tagText).find(value=>value.length>0)||'';
  const title=first(tags.title,tags.TIT2,tags['©nam'],file.title,cleanName(file.name));
  const artist=first(tags.artist,tags.performer,tags.TPE1,tags['©ART'],tags.albumArtist,tags.TPE2);
- const album=first(tags.album,tags.TALB,tags['©alb']);
- const year=first(tags.year,tags.date,tags.TDRC,tags.TYER,tags['©day']);
- const genre=first(tags.genre,tags.TCON);
- const comment=first(tags.comment?.text,tags.comment,tags.COMM,tags.description,tags.TXXX);
- const subtitle=[artist,album].filter(Boolean).join(' · ');
- const detail=[genre?'سبک: '+genre:'',year?'سال: '+year:'',comment&&comment!==artist?'توضیح: '+comment:''].filter(Boolean).join('  |  ');
- file.displayTitle=title;file.displayArtist=artist;file.displayAlbum=album;file.displayYear=year;file.displayGenre=genre;
+ // فقط عنوان و نام مداح/خواننده نمایش داده می‌شود؛ آلبوم، سال، سبک و توضیحات نادیده گرفته می‌شوند.
+ const subtitle=artist;
+ file.displayTitle=title;file.displayArtist=artist;
  document.getElementById('nowPlaying').textContent=title;
  document.getElementById('miniTrackTitle').textContent=title;
  document.getElementById('playerSubtitle').textContent=subtitle;
- document.getElementById('trackTags').textContent=detail;
+ document.getElementById('trackTags').textContent='';
  const picture=tags.picture||tags.APIC||tags.covr;
  const cover=document.getElementById('coverArt');
  const miniCover=document.getElementById('miniCoverArt');
