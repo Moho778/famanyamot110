@@ -34,13 +34,13 @@ main{max-width:1120px;margin:auto;padding:18px 18px 28px}.layout{display:none!im
 .play-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}.pro-controls{margin:12px 0 16px}.control{width:44px;height:44px;min-width:44px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:50%;font-size:19px;display:grid;place-items:center}.control:hover,.control.on{color:var(--accent);background:var(--soft)}.control.main{width:58px;height:58px;min-width:58px;background:var(--accent);color:var(--on-accent);border:0;border-radius:50%;font-size:21px}
 .pro-tools{display:flex;justify-content:flex-start;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin:2px 0 10px}.tool-btn{min-height:40px;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:12px;padding:7px 11px;font-size:12px}.tool-btn:hover,.tool-btn:focus-visible{border-color:var(--line);color:var(--accent)}.player-extra{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.extra-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;justify-content:space-between}.extra-row{display:flex;gap:8px;align-items:center}.extra-select,.speed-select{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;font:inherit;font-size:12px;min-width:0;min-height:42px}.extra-select{flex:1}.extra-action{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:9px 14px;min-height:42px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap}.extra-action.secondary{background:var(--soft);color:var(--text);border:1px solid var(--line)}.extra-note{font-size:12px;color:var(--muted);line-height:1.8;margin:8px 0 0}.queue-list{max-height:210px;overflow:auto;display:grid;gap:6px}.queue-item{width:100%;min-height:52px;display:flex;align-items:center;gap:10px;text-align:right;background:var(--card);border:1px solid transparent;color:var(--text);border-radius:12px;padding:10px 12px;font:inherit;font-size:13px}.queue-item.active{border-color:var(--accent);background:var(--soft)}.queue-item span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.volume-row{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:14px 0 4px}.volume-row input{flex:1;min-width:50px;accent-color:var(--accent)}.speed-select{padding:7px}.pro-player-bottom{display:none}
 #playerCard.player-ready{position:fixed;z-index:1200;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 92px);margin:0 auto;overflow:auto;overscroll-behavior:contain;background:var(--player);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}#playerCard.player-mini{height:68px;min-height:68px;max-height:68px;padding:7px 10px!important;border-radius:16px!important;overflow:hidden;display:flex;flex-direction:column;justify-content:center}#playerCard.player-mini .pro-player-top{margin:0;min-height:48px;gap:7px}#playerCard.player-mini .pro-player-top>span:not(.live-dot):not(#miniTrackTitle),#playerCard.player-mini .pro-cover,#playerCard.player-mini .pro-track-info,#playerCard.player-mini .seek-area,#playerCard.player-mini .pro-tools,#playerCard.player-mini .player-extra,#playerCard.player-mini .volume-row,#playerCard.player-mini #playerHint{display:none!important}#playerCard.player-mini #miniTrackTitle{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;color:var(--text)}#playerCard.player-mini .mini-cover{display:block;width:46px;height:46px;flex:0 0 46px;object-fit:cover;border-radius:10px;background:var(--card2)}#playerCard:not(.player-mini) .mini-cover{display:none}#playerCard.player-mini .pro-player-top{cursor:pointer}#playerCard.player-mini .player-view-toggle{order:6;width:36px;height:36px;min-width:36px}#playerCard.player-mini .mini-queue-toggle{display:grid;order:5;width:36px;height:36px;min-width:36px}#playerCard.player-mini .play-controls{display:flex;order:4;margin:0 0 0 auto;gap:2px}#playerCard.player-mini .play-controls .control{display:none}#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{display:grid;width:36px;height:36px;min-width:36px}#playerCard.player-mini .play-controls #playPause{background:var(--accent);color:var(--on-accent)}
-#playerCard.player-expanded{position:fixed;inset:0;width:100vw;height:100dvh;min-height:100dvh;max-height:100dvh;max-width:none;margin:0;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;z-index:3000}#playerCard.player-expanded .pro-cover{width:min(64vw,330px);height:auto;aspect-ratio:1;margin:clamp(10px,3vh,28px) auto}#playerCard.player-expanded .pro-cover img{width:100%;height:100%}#playerCard.player-expanded .pro-tools{position:sticky;top:0;z-index:2;background:var(--player)}#playerCard.player-expanded #queuePanel{display:block;max-height:38dvh;min-height:90px;overflow:auto}#playerCard.player-expanded #queuePanel[hidden]{display:none!important}#playerCard.player-expanded .queue-list{max-height:30dvh;min-height:55px;overflow-y:auto}
+
 #playerCard #queuePanel{position:fixed;inset:0;z-index:3200;width:100vw;height:100dvh;max-height:100dvh;min-height:100dvh;margin:0;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));border:0;border-radius:0;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}#playerCard #queuePanel[hidden]{display:none!important}#playerCard .queue-screen-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}#playerCard .queue-screen-kicker{font-size:11px;color:var(--muted);margin-bottom:5px}#playerCard .queue-screen-head .extra-title{font-size:22px;margin:0}#playerCard .queue-close{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:19px;flex:none}#playerCard .queue-now{margin:16px 0;padding:14px;border-radius:14px;background:var(--card);color:var(--text);font-size:14px;font-weight:700}#playerCard .queue-upnext{font-size:13px;font-weight:800;color:var(--muted);margin:0 0 10px}#playerCard #queueList{flex:1;min-height:0;max-height:none!important;overflow-y:auto;align-content:start;gap:8px;padding-bottom:20px}#playerCard .queue-item{min-height:54px;border-radius:12px;padding:12px 14px;font-size:13px}
 #drawerBackdrop{position:fixed;z-index:1001;inset:0;background:var(--scrim);opacity:0;pointer-events:none}#drawerBackdrop.open{opacity:1;pointer-events:auto}.plugin-panel{position:fixed;z-index:1002;top:0;right:0;height:100dvh;width:min(460px,94vw);overflow:auto;overscroll-behavior:contain;background:var(--card);border-left:1px solid var(--line);box-shadow:var(--shadow);padding:16px;transform:translateX(110%);transition:transform .22s ease}.plugin-panel.open{transform:translateX(0)}.drawer-head{position:sticky;top:-16px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;margin-bottom:14px;border-bottom:1px solid var(--line);background:var(--card)}.drawer-head strong{color:var(--text);font-size:16px}.drawer-close{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:12px;padding:8px 12px}#pluginContent{display:grid;gap:14px}#pluginContent>.card{margin:0!important;width:100%}#pluginContent #accountCard{width:100%}.plugin-player-slot{width:100%;max-width:760px;margin:0 auto}.library{width:100%;max-width:100%;margin:0!important}#publicLibrary{margin-top:0!important}.admin-card{margin-top:0}.admin-card details summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:var(--text);font-size:14px;min-height:44px}.admin-card details summary::-webkit-details-marker{display:none}.admin-inner{padding-top:14px}.field{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);background:var(--bg);border-radius:12px;color:var(--text);margin:6px 0 10px;font-size:14px}.primary{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:12px;padding:11px 16px;min-height:46px;font-weight:700;width:100%}.primary:disabled{opacity:.55;cursor:wait}.status{font-size:12px;line-height:1.8;color:var(--accent);min-height:18px}
 .bottom-nav{position:fixed;z-index:1000;left:0;right:0;bottom:0;min-height:calc(64px + env(safe-area-inset-bottom,0px));padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-around;gap:8px;background:var(--card);border-top:1px solid var(--line)}.nav-item{flex:1;min-width:0;min-height:48px;border:0;border-radius:13px;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:600}.nav-item svg{width:21px;height:21px}.nav-item.active,.nav-item:focus-visible{color:var(--accent);background:var(--soft)}
 #appToast{position:fixed;z-index:4000;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);opacity:0;pointer-events:none;background:var(--card);border:1px solid var(--line);color:var(--text);padding:11px 16px;border-radius:14px;box-shadow:var(--shadow);font-size:13px;font-weight:700;display:flex;align-items:center;gap:9px;transition:opacity .2s,transform .2s;max-width:calc(100vw - 28px);white-space:nowrap}#appToast.show{opacity:1;transform:translate(-50%,0)}#appToast .toast-check{width:22px;height:22px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--accent)}
 body.has-player-dock{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
-@media(min-width:760px){main{padding:24px}.home-hero{padding:40px;min-height:230px}.plugin-panel{width:min(520px,48vw)}.track-list{max-height:70vh}#playerCard.player-expanded .pro-cover{width:min(38vh,360px)}}
+@media(min-width:760px){main{padding:24px}.home-hero{padding:40px;min-height:230px}.plugin-panel{width:min(520px,48vw)}.track-list{max-height:70vh}}
 @media(max-width:600px){.topbar{padding:8px 12px;gap:8px}.brand img{width:38px;height:38px;object-fit:contain;border-radius:50%}.brand-title{font-size:18px}.brand-sub{display:none}.top-actions{gap:5px}.side-action{width:42px;min-width:42px;padding:8px;font-size:0;gap:0}.side-action svg{width:19px;height:19px}.theme-toggle{width:42px;padding:8px}main{padding:14px 12px 24px}.home-hero{padding:0;min-height:0}.hero-actions{margin-top:0}.hero-action{flex:1;justify-content:center;padding:9px 10px;font-size:12px}.card,.library{padding:13px}.track{gap:8px;min-height:68px}.track-cover{width:52px;height:52px;flex-basis:52px}.track-name{font-size:13px}.track-meta{font-size:10px}.track-play{width:38px;height:38px;flex-basis:38px}.fav{min-width:40px;min-height:40px}.plugin-panel{width:min(440px,96vw);padding:14px}#playerCard.player-ready{bottom:calc(74px + env(safe-area-inset-bottom,0px))}#playerCard.player-mini{height:64px;min-height:64px;max-height:64px}#playerCard.player-mini .mini-cover{width:42px;height:42px;flex-basis:42px}#playerCard.player-mini .player-view-toggle,#playerCard.player-mini .mini-queue-toggle{width:34px;height:34px;min-width:34px}#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{width:34px;height:34px;min-width:34px}body.has-player-dock{padding-bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:380px){.topbar{padding-inline:9px}.brand{gap:7px}.brand img{width:34px;height:34px;object-fit:contain;border-radius:50%}.brand-title{font-size:16px}.top-actions{gap:3px}.side-action,.theme-toggle{width:38px;min-width:38px;height:40px;min-height:40px}#playerCard.player-mini .mini-cover{width:36px;height:36px;flex-basis:36px}#playerCard.player-mini .player-view-toggle{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -59,45 +59,45 @@ body.has-player-dock{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)
   main{padding-top:10px;padding-bottom:12px}
 }
 /* Immersive maddahi player and reliable metadata presentation. */
-#playerCard.player-ready.player-expanded{background:linear-gradient(165deg,#310d17 0%,#18090d 52%,#090607 100%);color:#fff7ef;border-color:#572331;box-shadow:0 0 0 1px #5c2633 inset}
-#playerCard.player-expanded .pro-player-top{color:#d8b8b8;min-height:44px}
-#playerCard.player-expanded .player-source{color:#d6b1a9}
-#playerCard.player-expanded .player-view-toggle{background:#3a111d;border:1px solid #6b3040;color:#f6d8ad}
-#playerCard.player-expanded .pro-cover{width:min(72vw, min(46vh,420px));border-radius:24px;border:1px solid #71402e;background:#160b0d;box-shadow:0 16px 48px #0008}
-#playerCard.player-expanded .pro-cover:before{width:88%;border-color:#b78a4d66;box-shadow:0 0 0 9px #b78a4d12}
-#playerCard.player-expanded .pro-cover:after{width:72%;border-color:#d4a85a88}
-#playerCard.player-expanded .pro-track-info{text-align:center;margin:0 auto 12px;width:min(100%,560px)}
-#playerCard.player-expanded .now-title{font-size:clamp(21px,5vw,29px);white-space:normal;overflow:visible;text-overflow:clip;color:#fff}
-#playerCard.player-expanded .pro-subtitle{font-size:15px;color:#e4b75f}
-#playerCard.player-expanded .track-tags{font-size:12px;color:#d4b8aa}
-#playerCard.player-expanded .seek-bar{height:8px;background:linear-gradient(to right,#d4a85a 0%,#d4a85a var(--progress,0%),#70404a var(--progress,0%),#70404a 100%)}
-#playerCard.player-expanded .seek-bar::-webkit-slider-thumb{width:16px;height:16px;background:#fff;border-color:#d4a85a}
-#playerCard.player-expanded .time-row{color:#d9bfc0;font-size:12px}
-#playerCard.player-expanded .play-controls{justify-content:space-around;margin:clamp(12px,3vh,28px) 0}
-#playerCard.player-expanded .play-controls .control{color:#f3e7e1}
-#playerCard.player-expanded .play-controls .control.on{color:#e5b65b}
-#playerCard.player-expanded .play-controls .control.main{width:76px;height:76px;min-width:76px;background:#d92d45;color:#14080b;font-size:27px}
-#playerCard.player-expanded .pro-tools{border-color:#592632;background:transparent}
-#playerCard.player-expanded .tool-btn{color:#e4c9c8}
-#playerCard.player-expanded .player-extra{background:#210e14;border-color:#572331}
-#playerCard.player-expanded .extra-select,#playerCard.player-expanded .speed-select{background:#190a0e;border-color:#5b2a37;color:#fff}
-#playerCard.player-expanded .extra-action{background:#d4a85a;color:#1b0e08}
-#playerCard.player-expanded .volume-row{color:#d8b8b8}
-#playerCard.player-expanded .queue-item{background:#230e14;color:#fff;border-color:#51232f}
-#playerCard.player-expanded .queue-item.active{border-color:#d4a85a;background:#3a1520}
-@media(max-height:700px){#playerCard.player-expanded .pro-cover{width:min(54vw,34vh,300px);margin:8px auto 12px}#playerCard.player-expanded .play-controls{margin:8px 0}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@media(max-height:700px){}
 /* Final responsive fixes: prevent horizontal page drift and give player overlays room. */
 html,body{width:100%;max-width:100%;overflow-x:clip}
 body{position:relative}
 main,.topbar,.bottom-nav{max-width:100%;min-width:0}
-#playerCard.player-expanded{left:0;right:0;width:100%;max-width:100%;padding-left:clamp(18px,5vw,36px);padding-right:clamp(18px,5vw,36px);overscroll-behavior:contain}
-#playerCard.player-expanded .pro-cover{width:min(76vw,420px);margin:clamp(16px,4vh,36px) auto}
-#playerCard.player-expanded .pro-track-info{text-align:center}
-#playerCard.player-expanded .now-title{font-size:clamp(19px,4.8vw,25px);line-height:1.55}
-#playerCard.player-expanded .pro-subtitle{font-size:14px}
-#playerCard.player-expanded .play-controls{gap:clamp(10px,3vw,20px);margin:16px 0}
-#playerCard.player-expanded .play-controls .control{width:48px;height:48px;min-width:48px;font-size:19px}
-#playerCard.player-expanded .play-controls .control.main{width:68px;height:68px;min-width:68px;font-size:25px}
+
+
+
+
+
+
+
+
 #playerCard #queuePanel{left:0;right:0;width:100%;max-width:100%;padding-left:clamp(20px,5vw,36px);padding-right:clamp(20px,5vw,36px);overscroll-behavior:contain}
 #playerCard .queue-screen-head .extra-title{font-size:25px}
 #playerCard .queue-now{padding:18px 16px;font-size:16px;line-height:1.8}
@@ -105,52 +105,39 @@ main,.topbar,.bottom-nav{max-width:100%;min-width:0}
 #playerCard .queue-item{min-height:68px;padding:14px 16px;font-size:15px;border-radius:15px;gap:14px}
 #playerCard #queueList{gap:10px}
 @media(max-width:600px){
- #playerCard.player-expanded{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
- #playerCard.player-expanded .pro-cover{width:min(78vw,360px);margin:clamp(12px,3vh,24px) auto}
- #playerCard.player-expanded .play-controls .control{width:44px;height:44px;min-width:44px}
- #playerCard.player-expanded .play-controls .control.main{width:62px;height:62px;min-width:62px}
+ 
+ 
+ 
+ 
  #playerCard #queuePanel{padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 }
 /* Expanded player: rebuild the vertical rhythm instead of merely enlarging its frame. */
-#playerCard.player-expanded{
-  box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;
-  gap:clamp(8px,1.8vh,16px);overflow-y:auto;overflow-x:hidden;
-  padding:calc(14px + env(safe-area-inset-top,0px)) clamp(18px,5vw,34px) calc(18px + env(safe-area-inset-bottom,0px));
-  background:var(--player);
-}
-#playerCard.player-expanded .pro-player-top{flex:0 0 auto;min-height:44px;margin:0}
-#playerCard.player-expanded .pro-cover{
-  flex:0 0 auto;width:min(82vw,48vh,420px);height:auto;aspect-ratio:1;
-  margin:clamp(4px,1vh,12px) auto;border-radius:22px;
-}
-#playerCard.player-expanded .pro-track-info{flex:0 0 auto;width:100%;margin:0;text-align:center}
-#playerCard.player-expanded .pro-track-info .now-title{
-  font-size:clamp(21px,5.5vw,27px);line-height:1.5;white-space:normal;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-}
-#playerCard.player-expanded .pro-subtitle{font-size:15px;line-height:1.7}
-#playerCard.player-expanded .track-tags{font-size:13px}
-#playerCard.player-expanded .seek-area{flex:0 0 auto;width:100%;margin:0;padding:4px 0}
-#playerCard.player-expanded .seek-bar{height:6px}
-#playerCard.player-expanded .seek-bar::-webkit-slider-thumb{width:17px;height:17px}
-#playerCard.player-expanded .play-controls{
-  flex:0 0 auto;justify-content:center;gap:clamp(14px,5vw,30px);margin:0;padding:2px 0;
-}
-#playerCard.player-expanded .play-controls .control{width:52px;height:52px;min-width:52px;font-size:21px}
-#playerCard.player-expanded .play-controls .control.main{width:74px;height:74px;min-width:74px;font-size:27px}
-#playerCard.player-expanded .pro-tools{flex:0 0 auto;justify-content:center;gap:10px;margin:0;padding-top:10px}
-#playerCard.player-expanded .pro-tools .tool-btn{min-height:44px;padding:8px 14px;font-size:13px}
-#playerCard.player-expanded .volume-row{flex:0 0 auto;margin:0 0 2px;min-height:42px;font-size:13px}
-#playerCard.player-expanded .speed-select{min-height:42px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @media(max-height:700px){
- #playerCard.player-expanded{gap:6px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
- #playerCard.player-expanded .pro-cover{width:min(66vw,38vh,300px);margin:0 auto}
- #playerCard.player-expanded .play-controls .control{width:46px;height:46px;min-width:46px}
- #playerCard.player-expanded .play-controls .control.main{width:64px;height:64px;min-width:64px}
+ 
+ 
+ 
+ 
 }
 @media(min-width:760px){
- #playerCard.player-expanded{padding-left:max(7vw,32px);padding-right:max(7vw,32px)}
- #playerCard.player-expanded .pro-cover{width:min(46vh,420px)}
+ 
+ 
 }
 /* Playlist drawers use the screen height; only the song list scrolls. */
 .plugin-panel{display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
@@ -467,40 +454,33 @@ input[type="file"]::file-selector-button{
 </style>
 <style id="reference-player-layout">
 /* Player layout rebuilt as a true full-screen listening view */
-#playerCard.player-expanded{
- position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;
- max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;
- padding:calc(10px + env(safe-area-inset-top,0px)) clamp(18px,5vw,42px) calc(12px + env(safe-area-inset-bottom,0px))!important;
- display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
- overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important;
- z-index:3000!important;background:radial-gradient(ellipse at 50% 34%,#39121f 0%,#1d0a11 52%,#090507 100%)!important;color:#fff4ed!important;
-}
-#playerCard.player-expanded .pro-player-top{order:0!important;position:relative!important;min-height:48px!important;flex:0 0 48px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;margin:0 0 8px!important}
-#playerCard.player-expanded .pro-player-top:after{content:"در حال پخش";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:700;color:#f6e8df;pointer-events:none}
-#playerCard.player-expanded .player-source,#playerCard.player-expanded .live-dot,#playerCard.player-expanded .audio-visualizer,#playerCard.player-expanded #miniTrackTitle,#playerCard.player-expanded .mini-cover,#playerCard.player-expanded .mini-queue-toggle{display:none!important}
-#playerCard.player-expanded .player-view-toggle{display:grid!important;place-items:center!important;order:0!important;width:44px!important;height:44px!important;min-width:44px!important;border:0!important;background:transparent!important;color:#fff!important;font-size:26px!important;margin:0 auto 0 0!important;z-index:1}
-#playerCard.player-expanded .pro-cover{order:1!important;flex:0 0 auto!important;width:min(78vw,44vh,410px)!important;height:auto!important;aspect-ratio:1!important;margin:clamp(5px,1.8vh,18px) auto clamp(12px,2.4vh,24px)!important;border-radius:24px!important;overflow:hidden!important;background:#10070a!important;border:1px solid #9a7046!important;box-shadow:0 18px 48px #0009,0 0 0 5px #c79a5518!important}
-#playerCard.player-expanded .pro-cover img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
-#playerCard.player-expanded .pro-track-info{order:2!important;flex:0 0 auto!important;width:100%!important;max-width:680px!important;margin:0 auto 8px!important;text-align:center!important}
-#playerCard.player-expanded .now-title{font-size:clamp(21px,5vw,30px)!important;line-height:1.5!important;white-space:normal!important;color:#fff!important}
-#playerCard.player-expanded .pro-subtitle{color:#e4b765!important;font-size:15px!important}
-#playerCard.player-expanded .track-tags{color:#d7bcb8!important;font-size:12px!important;white-space:normal!important}
-#playerCard.player-expanded .seek-area{order:3!important;flex:0 0 auto!important;width:100%!important;max-width:680px!important;margin:clamp(8px,2vh,18px) auto 4px!important}
-#playerCard.player-expanded .seek-bar{width:100%!important;accent-color:#c92e49!important}
-#playerCard.player-expanded .time-row{color:#e6d3ce!important;font-size:12px!important}
-#playerCard.player-expanded .play-controls{order:4!important;flex:0 0 auto!important;width:100%!important;max-width:560px!important;margin:clamp(12px,2.4vh,22px) auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
-#playerCard.player-expanded .play-controls .control{display:grid!important;place-items:center!important;width:48px!important;height:48px!important;min-width:48px!important;border:0!important;background:transparent!important;color:#f8eae5!important;font-size:23px!important}
-#playerCard.player-expanded .play-controls .control.main{width:78px!important;height:78px!important;min-width:78px!important;border-radius:50%!important;background:#c82e49!important;color:white!important;border:1px solid #e35b70!important;box-shadow:0 0 0 5px #c82e4930!important;font-size:30px!important}
-#playerCard.player-expanded .pro-tools{order:5!important;position:static!important;flex:0 0 auto!important;width:100%!important;max-width:560px!important;margin:0 auto!important;padding:8px 0!important;display:flex!important;justify-content:space-around!important;background:transparent!important;border:0!important}
-#playerCard.player-expanded .player-extra,#playerCard.player-expanded .volume-row{order:6!important;position:static!important;flex:0 0 auto!important;width:100%!important;max-width:680px!important;margin:8px auto!important}
-#playerCard.player-expanded #queuePanel{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;z-index:3200!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 .track-list{max-height:none!important;overflow:visible!important;overscroll-behavior: auto!important}
 @media(max-height:720px){
- #playerCard.player-expanded{padding-top:calc(4px + env(safe-area-inset-top,0px))!important}
- #playerCard.player-expanded .pro-player-top{min-height:38px!important;flex-basis:38px!important}
- #playerCard.player-expanded .pro-cover{width:min(62vw,34vh,300px)!important;margin:3px auto 8px!important}
- #playerCard.player-expanded .play-controls{margin:7px auto!important}
- #playerCard.player-expanded .play-controls .control.main{width:64px!important;height:64px!important;min-width:64px!important}
+ 
+ 
+ 
+ 
+ 
 }
 
 /* Public archive actions: keep every action visible on narrow screens. */
@@ -601,7 +581,7 @@ body.has-player-dock{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px)
 #playerCard.player-mini .seek-bar::-moz-range-progress{height:5px!important;border-radius:9px!important;background:var(--accent)!important}
 #playerCard.player-mini .seek-bar::-moz-range-thumb{width:13px!important;height:13px!important;border:0!important;border-radius:50%!important;background:var(--accent)!important}
 #playerCard.player-mini .time-row,#playerCard.player-mini .player-source,#playerCard.player-mini .audio-visualizer,#playerCard.player-mini .pro-cover,#playerCard.player-mini .pro-track-info,#playerCard.player-mini .pro-tools,#playerCard.player-mini .player-extra,#playerCard.player-mini .volume-row,#playerCard.player-mini .pro-player-bottom,#playerCard.player-mini #playerHint{display:none!important}
-#playerCard.player-expanded{z-index:4000!important}
+
 @media(max-width:600px){body.has-player-dock{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))!important}#playerCard.player-ready.player-mini{left:8px!important;right:8px!important;bottom:calc(7px + env(safe-area-inset-bottom,0px))!important;transform:none!important;width:auto!important;height:90px!important;min-height:90px!important;max-height:90px!important;padding:9px 10px 17px!important;border-radius:16px!important}#playerCard.player-mini .pro-player-top{gap:7px!important}#playerCard.player-mini .mini-cover{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;flex-basis:48px!important}#playerCard.player-mini #miniTrackTitle{font-size:12px!important}#playerCard.player-mini .play-controls{gap:1px!important}#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #next{width:39px!important;height:42px!important;min-width:39px!important;font-size:17px!important}#playerCard.player-mini .play-controls #playPause{width:44px!important;height:44px!important;min-width:44px!important}#playerCard.player-mini .mini-queue-toggle,#playerCard.player-mini .player-view-toggle{width:30px!important;height:34px!important;min-width:30px!important;font-size:18px!important}}
 
 @media(prefers-reduced-motion:reduce){#playerCard.player-ready.player-mini{animation:none!important}}
@@ -650,7 +630,7 @@ body.has-player-dock{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px)
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt=""><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button><button class="player-view-toggle" id="playerViewToggle" type="button" aria-label="باز کردن پلیر" title="باز کردن پلیر">⤢</button><button class="mini-favorite-toggle" id="miniFavoriteToggle" type="button" aria-label="افزودن به علاقه‌مندی‌ها" title="افزودن به علاقه‌مندی‌ها">♡</button></div>
+<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt=""><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button></div>
 <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./brand-art.webp?v=2" alt="کاور مداحی"></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
@@ -946,7 +926,6 @@ function showTrackTags(tags,file){
  updateSystemMediaMetadata(file);
 }
 function saveFavorites(){try{localStorage.setItem('faman-favorites',JSON.stringify([...favorites]));}catch(_){}}
-function syncMiniFavoriteButton(){const button=document.getElementById('miniFavoriteToggle');const file=currentIndex>=0?currentQueue[currentIndex]:null;if(!button)return;const active=!!file&&favorites.has(favoriteKey(file));button.disabled=!file;button.classList.toggle('on',active);button.textContent=active?'♥':'♡';button.title=active?'حذف از علاقه‌مندی‌ها':'افزودن به علاقه‌مندی‌ها';button.setAttribute('aria-label',button.title);}
 function showAppToast(text){
  let toast=document.getElementById('appToast');
  if(!toast){toast=document.createElement('div');toast.id='appToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast);}
@@ -1083,7 +1062,7 @@ function renderTracks(){renderTrackRows(tracks,publicList,document.getElementByI
 function renderLocalTracks(){renderTrackRows(localTracks,list,document.getElementById('search').value,filterMode,true);document.getElementById('count').textContent=localTracks.length+' مداحی';}
 function playTrack(index,queue=tracks){
  if(index<0||index>=queue.length){document.getElementById('playerHint').textContent='به انتهای این فهرست رسیدی.';return;}
- currentQueue=queue;currentIndex=index;const file=queue[index];syncMiniFavoriteButton();
+ currentQueue=queue;currentIndex=index;const file=queue[index];
  recordPlay(file);
  const resume=lastPlayback&&lastPlayback.key===favoriteKey(file)&&Number.isFinite(lastPlayback.position)&&lastPlayback.position>5?lastPlayback.position:0;
  // Keep the player in the section where playback was started.
@@ -1250,7 +1229,6 @@ if(savedSleepDeadline>0){
 function openPlayerQueue(){document.getElementById('sleepPanel').hidden=true;document.getElementById('setAsPanel').hidden=true;document.getElementById('queuePanel').hidden=false;renderQueue();}
 document.getElementById('queueToggle').addEventListener('click',()=>{if(!document.getElementById('queuePanel').hidden){document.getElementById('queuePanel').hidden=true;return;}openPlayerQueue();});
 document.getElementById('miniQueueToggle').addEventListener('click',event=>{event.stopPropagation();openPlayerQueue();});
-document.getElementById('playerViewToggle').addEventListener('click',event=>{event.stopPropagation();const expanded=playerCard.classList.toggle('player-expanded');playerCard.classList.toggle('player-mini',!expanded);document.getElementById('playerViewToggle').textContent=expanded?'⤡':'⤢';document.getElementById('playerViewToggle').setAttribute('aria-label',expanded?'کوچک کردن پلیر':'باز کردن پلیر');});
 document.getElementById('queueClose').addEventListener('click',()=>{document.getElementById('queuePanel').hidden=true;});
 document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel'),open=p.hidden;p.hidden=!open;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;document.getElementById('setAsToggle').setAttribute('aria-expanded',String(open));});
 function renderQueue(){const box=document.getElementById('queueList'),now=document.getElementById('queueNow');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' مداحی':'';box.innerHTML='';now.textContent=currentIndex>=0&&currentQueue[currentIndex]?'♫  '+displayName(currentQueue[currentIndex]):'هنوز مداحی پخش نمی‌شود';if(!currentQueue.length){box.textContent='صف پخش خالی است.';return;}currentQueue.forEach((file,index)=>{if(index===currentIndex)return;const b=document.createElement('button');b.type='button';b.className='queue-item';const n=document.createElement('span');n.textContent=String(index>currentIndex?index-currentIndex:index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});if(!box.children.length){box.textContent='مداحی دیگری در این فهرست نیست.';}}
@@ -1332,8 +1310,6 @@ player.addEventListener('playing',()=>{document.getElementById('playerHint').tex
 document.getElementById('shuffle').addEventListener('click',event=>{shuffleMode=!shuffleMode;event.currentTarget.classList.toggle('on',shuffleMode);document.getElementById('playerHint').textContent=shuffleMode?'پخش تصادفی فعال شد.':'پخش تصادفی خاموش شد.';});
 document.getElementById('repeat').classList.add('on');
 document.getElementById('repeat').addEventListener('click',event=>{repeatMode=repeatMode==='off'?'all':repeatMode==='all'?'one':'off';event.currentTarget.classList.toggle('on',repeatMode!=='off');event.currentTarget.textContent=repeatMode==='one'?'↻¹':'↻';event.currentTarget.title=repeatMode==='one'?'تکرار همین مداحی':repeatMode==='all'?'تکرار فهرست':'بدون تکرار';document.getElementById('playerHint').textContent=repeatMode==='one'?'تکرار همین مداحی فعال شد.':repeatMode==='all'?'تکرار فهرست فعال شد.':'تکرار خاموش شد.';});
-document.getElementById('miniFavoriteToggle').addEventListener('click',()=>{if(currentIndex<0||!currentQueue[currentIndex])return;const key=favoriteKey(currentQueue[currentIndex]);if(favorites.has(key))favorites.delete(key);else favorites.add(key);saveFavorites();syncMiniFavoriteButton();renderTracks();renderLocalTracks();showAppToast(favorites.has(key)?'به علاقه‌مندی‌ها اضافه شد.':'از علاقه‌مندی‌ها حذف شد.');});
-
 document.getElementById('uploadButton').addEventListener('click',async()=>{
  const password=document.getElementById('adminPassword').value,file=document.getElementById('audioFile').files[0],button=document.getElementById('uploadButton');
  if(password.length<8||password.length>64){message('رمز باید بین ۸ تا ۶۴ نویسه باشد.');return;}
@@ -1607,85 +1583,25 @@ restoreLocalAudio().then(()=>{renderLocalTracks();renderPlayHistory();return loa
 </script>
 <script>(function(){const themes=['night','light','muharram'],labels={night:'شب',light:'روشن',muharram:'محرم'},meta=document.querySelector('meta[name="theme-color"]'),button=document.getElementById('themeToggle');function applyTheme(theme){if(!themes.includes(theme))theme='night';document.documentElement.dataset.theme=theme;if(meta)meta.setAttribute('content',theme==='light'?'#f7f1e6':theme==='muharram'?'#0d0708':'#0b0908');if(button){button.title='پوسته: '+labels[theme];button.setAttribute('aria-label','پوسته فعلی '+labels[theme]+'؛ برای تغییر لمس کن');}try{localStorage.setItem('faman-theme',theme);}catch(_){}}let saved='night';try{saved=localStorage.getItem('faman-theme')||'night';}catch(_){}applyTheme(saved);button?.addEventListener('click',()=>{const current=document.documentElement.dataset.theme||'night';applyTheme(themes[(themes.indexOf(current)+1)%themes.length]);});const activate=id=>document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.id===id));const homeSearch=document.getElementById('homeSearch');homeSearch?.addEventListener('input',()=>{const value=homeSearch.value;const local=document.getElementById('search'),publicInput=document.getElementById('publicSearch');if(local){local.value=value;local.dispatchEvent(new Event('input',{bubbles:true}));}if(publicInput){publicInput.value=value;publicInput.dispatchEvent(new Event('input',{bubbles:true}));}});homeSearch?.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('publicToggle').click();});document.getElementById('homePersonalAction')?.addEventListener('click',()=>document.getElementById('personalToggle').click());document.getElementById('homePublicAction')?.addEventListener('click',()=>document.getElementById('publicToggle').click());document.getElementById('bottomHome')?.addEventListener('click',()=>{activate('bottomHome');if(typeof closePlugins==='function')closePlugins();});document.getElementById('bottomSaved')?.addEventListener('click',()=>{activate('bottomSaved');document.getElementById('personalToggle').click();document.querySelector('.filter[data-filter="favorites"]')?.click();});document.getElementById('bottomSend')?.addEventListener('click',()=>{activate('bottomSend');document.getElementById('adminToggle').click();const signedInPanel=document.getElementById('signedInPanel'),target=signedInPanel?.hidden?document.getElementById('authEmail'):document.getElementById('submissionTitle');target?.focus({preventScroll:true});target?.scrollIntoView({block:'center',behavior:'smooth'});});document.getElementById('personalToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('publicToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('adminToggle')?.addEventListener('click',()=>activate('bottomSend'));})();</script>
 
-<style id="mini-player-dock-v3">
-/* RTL-safe dock: artwork anchored at the right, favorite action at the far left. */
-#playerCard.player-mini{
- display:grid!important;
- direction:rtl;
- grid-template-columns:52px minmax(0,1fr) auto auto auto auto;
- grid-template-rows:48px 20px;
- align-items:center;column-gap:8px;row-gap:5px;
- height:88px!important;min-height:88px!important;max-height:88px!important;
- padding:8px 12px!important;border-radius:18px!important;overflow:hidden!important;
-}
+<style id="mini-player-dock-v4">
+/* RTL dock: artwork stays at the right; no expand/collapse or favorite controls. */
+#playerCard.player-mini{display:grid!important;direction:rtl;grid-template-columns:48px minmax(0,1fr) auto auto;grid-template-rows:48px 20px;align-items:center;column-gap:8px;row-gap:5px;height:88px!important;min-height:88px!important;max-height:88px!important;padding:8px 12px!important;border-radius:18px!important;overflow:hidden!important}
 #playerCard.player-mini .pro-player-top{display:contents!important}
 #playerCard.player-mini .pro-player-top>*{min-width:0}
 #playerCard.player-mini .player-source,#playerCard.player-mini #audioVisualizer{display:none!important}
-#playerCard.player-mini .mini-cover{
- display:block!important;grid-column:1;grid-row:1;justify-self:start;
- width:48px;height:48px;max-width:100%;flex:none;object-fit:cover;
- border-radius:11px;border:1px solid var(--line);margin:0;
-}
-#playerCard.player-mini #miniTrackTitle{
- display:block!important;grid-column:2;grid-row:1;align-self:center;
- min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
- text-align:right;font-size:13px;line-height:1.6;font-weight:800;color:var(--text);
-}
-#playerCard.player-mini .play-controls{
- display:flex!important;grid-column:3;grid-row:1;align-items:center;justify-content:center;
- gap:2px;margin:0!important;min-width:0;
-}
+#playerCard.player-mini .mini-cover{display:block!important;grid-column:1;grid-row:1;justify-self:start;width:48px;height:48px;max-width:100%;flex:none;object-fit:cover;border-radius:11px;border:1px solid var(--line);margin:0}
+#playerCard.player-mini #miniTrackTitle{display:block!important;grid-column:2;grid-row:1;align-self:center;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:13px;line-height:1.6;font-weight:800;color:var(--text)}
+#playerCard.player-mini .play-controls{display:flex!important;grid-column:3;grid-row:1;align-items:center;justify-content:center;gap:2px;margin:0!important;min-width:0}
 #playerCard.player-mini .play-controls .control{display:none!important}
-#playerCard.player-mini .play-controls #previous,
-#playerCard.player-mini .play-controls #playPause,
-#playerCard.player-mini .play-controls #next{
- display:grid!important;place-items:center;width:34px;height:38px;min-width:34px;
- padding:0;border-radius:11px;font-size:16px;
-}
-#playerCard.player-mini .play-controls #playPause{
- width:41px;min-width:41px;height:42px;border-radius:13px;
- background:var(--accent);color:var(--on-accent);font-size:19px;
-}
-#playerCard.player-mini .mini-queue-toggle{
- display:grid!important;grid-column:4;grid-row:1;width:35px;height:38px;min-width:35px;
- font-size:18px;border-radius:11px;
-}
-#playerCard.player-mini .player-view-toggle{
- display:grid!important;grid-column:5;grid-row:1;width:35px;height:38px;min-width:35px;
- font-size:18px;border-radius:11px;
-}
-#playerCard.player-mini .mini-favorite-toggle{
- display:grid!important;grid-column:6;grid-row:1;place-items:center;
- width:35px;height:38px;min-width:35px;padding:0;
- border:1px solid var(--line);border-radius:11px;background:var(--soft);
- color:var(--muted);font-size:21px;line-height:1;
-}
-#playerCard.player-mini .mini-favorite-toggle.on{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
-#playerCard.player-mini .mini-favorite-toggle:disabled{opacity:.35}
-#playerCard.player-mini .seek-area{
- display:block!important;grid-column:1/-1;grid-row:2;width:100%;margin:0!important;align-self:end;
-}
-#playerCard.player-mini .seek-bar{
- display:block;width:100%;height:14px;margin:0;padding:0;
- background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--progress,0%),var(--line) var(--progress,0%),var(--line) 100%);
- touch-action:pan-y;
-}
+#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{display:grid!important;place-items:center;width:34px;height:38px;min-width:34px;padding:0;border-radius:11px;font-size:16px}
+#playerCard.player-mini .play-controls #playPause{width:41px;min-width:41px;height:42px;border-radius:13px;background:var(--accent);color:var(--on-accent);font-size:19px}
+#playerCard.player-mini .mini-queue-toggle{display:grid!important;grid-column:4;grid-row:1;width:35px;height:38px;min-width:35px;font-size:18px;border-radius:11px}
+#playerCard.player-mini .seek-area{display:block!important;grid-column:1/-1;grid-row:2;width:100%;margin:0!important;align-self:end}
+#playerCard.player-mini .seek-bar{display:block;width:100%;height:14px;margin:0;padding:0;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--progress,0%),var(--line) var(--progress,0%),var(--line) 100%);touch-action:pan-y}
 #playerCard.player-mini .seek-bar::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--text);border:3px solid var(--accent)}
 #playerCard.player-mini .seek-bar::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:var(--text);border:3px solid var(--accent)}
 #playerCard.player-mini .time-row{display:none!important}
-@media(max-width:430px){
- #playerCard.player-mini{grid-template-columns:44px minmax(0,1fr) auto auto auto auto;column-gap:5px;padding:7px 8px!important}
- #playerCard.player-mini .mini-cover{width:42px;height:42px}
- #playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #next{width:29px;min-width:29px;height:35px;font-size:14px}
- #playerCard.player-mini .play-controls #playPause{width:36px;min-width:36px;height:39px}
- #playerCard.player-mini .mini-queue-toggle,#playerCard.player-mini .player-view-toggle,#playerCard.player-mini .mini-favorite-toggle{width:31px;min-width:31px;height:35px;font-size:16px}
-}
-@media(max-width:350px){
- #playerCard.player-mini{grid-template-columns:38px minmax(0,1fr) auto auto auto;column-gap:4px;padding:6px!important}
- #playerCard.player-mini .mini-cover{width:36px;height:36px}
- #playerCard.player-mini .player-view-toggle{display:none!important}
- #playerCard.player-mini .mini-favorite-toggle{grid-column:5}
-}
+@media(max-width:430px){#playerCard.player-mini{grid-template-columns:42px minmax(0,1fr) auto auto;column-gap:5px;padding:7px 8px!important}#playerCard.player-mini .mini-cover{width:40px;height:40px}#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #next{width:29px;min-width:29px;height:35px;font-size:14px}#playerCard.player-mini .play-controls #playPause{width:36px;min-width:36px;height:39px}#playerCard.player-mini .mini-queue-toggle{width:31px;min-width:31px;height:35px;font-size:16px}}
 </style>
 
 </body>
