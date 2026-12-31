@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="./icon.svg">
 <title>فمن یمت | محفل صوتی</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsmediatags@3.9.7/dist/jsmediatags.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b0908;--panel:#171310;--panel2:#211914;--line:#38291c;--gold:#d8b46a;--gold2:#f0d99c;--red:#8e2922;--muted:#a99d8b;--text:#f7f0e4}
 *{box-sizing:border-box}
@@ -206,7 +207,8 @@ footer{color:#777}
 .pro-cover{height:clamp(210px,42vw,310px);max-width:390px;margin:0 auto 20px;position:relative;overflow:hidden;border-radius:18px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#a65a32 0,#573020 28%,#271b17 58%,#171717 100%);box-shadow:0 18px 40px #0008,inset 0 0 0 1px #ffffff12}
 .pro-cover:before,.pro-cover:after{content:"";position:absolute;width:72%;aspect-ratio:1;border:1px solid #f4c18b35;border-radius:50%;box-shadow:0 0 0 18px #f4c18b08,0 0 0 38px #f4c18b06}
 .pro-cover:after{width:54%;border-style:dashed;animation:coverSpin 36s linear infinite}
-.pro-cover img{position:relative;z-index:2;width:clamp(100px,28vw,150px);height:auto;max-height:150px;filter:drop-shadow(0 10px 24px #0009)}
+.pro-cover img{position:relative;z-index:2;width:clamp(100px,28vw,150px);height:150px;object-fit:cover;border-radius:14px;filter:drop-shadow(0 10px 24px #0009)}
+.track-tags{max-width:95%;margin:7px auto 13px;text-align:center;color:var(--muted);font-size:11px;line-height:1.9;min-height:18px;overflow-wrap:anywhere}
 .cover-glow{position:absolute;width:50%;aspect-ratio:1;border-radius:50%;background:#ff9a5c35;filter:blur(35px)}
 .cover-caption{position:absolute;z-index:3;bottom:15px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:4px;color:#f5d6b8a8}
 @keyframes coverSpin{to{transform:rotate(360deg)}}
@@ -253,8 +255,8 @@ footer{color:#777}
   <section>
    <div class="card player-card pro-player">
     <div class="pro-player-top"><span class="live-dot"></span><span>اکنون در حال پخش</span><span class="player-source" id="playerSource">فمن یمت</span></div>
-    <div class="pro-cover"><div class="cover-glow"></div><img src="./icon.svg" alt="نشان فمن یمت"><span class="cover-caption">F A M A N  Y A M A T</span></div>
-    <div class="pro-track-info"><div class="now-title" id="nowPlaying">هنوز اثری انتخاب نشده است</div><div class="pro-subtitle" id="playerSubtitle">یک اثر از فهرست انتخاب کن</div></div>
+    <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور اثر"><span class="cover-caption">F A M A N  Y A M A T</span></div>
+    <div class="pro-track-info"><div class="now-title" id="nowPlaying">هنوز اثری انتخاب نشده است</div><div class="pro-subtitle" id="playerSubtitle">یک اثر از فهرست انتخاب کن</div><div class="track-tags" id="trackTags">اطلاعات و تگ‌های فایل پس از انتخاب اثر نمایش داده می‌شوند</div></div>
     <audio id="player" preload="metadata"></audio>
     <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div></div>
     <div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="پخش تصادفی" title="پخش تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار اثر">↻</button></div>
@@ -388,6 +390,53 @@ try{favorites=new Set(JSON.parse(localStorage.getItem('faman-favorites')||'[]'))
 const cleanName=name=>String(name).split('/').pop().replace(/^\d+-/,'').replace(/%20/g,' ');
 const displayName=file=>file.title||cleanName(file.name);
 const favoriteKey=file=>file.localFile?'local:'+file.localKey:'public:'+(file.path||file.name);
+const metadataCache=new Map();
+let activeCoverUrl=null;
+function readAudioTags(source){
+ return new Promise((resolve,reject)=>{
+  if(!window.jsmediatags){reject(new Error('کتابخانه خواندن تگ‌ها بارگذاری نشد.'));return;}
+  window.jsmediatags.read(source,{onSuccess:result=>resolve(result.tags||{}),onError:error=>reject(error)});
+ });
+}
+async function getTrackTags(file){
+ const cacheKey=file.localFile?'local:'+file.localKey:'public:'+(file.path||file.name);
+ if(metadataCache.has(cacheKey))return metadataCache.get(cacheKey);
+ let source=file.blob||null;
+ if(!source){
+  const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('دریافت فایل برای خواندن مشخصات ناموفق بود.');
+  source=await response.blob();
+ }
+ const tags=await readAudioTags(source);
+ metadataCache.set(cacheKey,tags);
+ file.tags=tags;
+ return tags;
+}
+function showTrackTags(tags,file){
+ const first=(...values)=>values.find(value=>value!==undefined&&value!==null&&String(value).trim())||'';
+ const title=first(tags.title,tags.TIT2,file.title,cleanName(file.name));
+ const artist=first(tags.artist,tags.TPE1,tags.performer);
+ const album=first(tags.album,tags.TALB);
+ const year=first(tags.year,tags.date,tags.TDRC);
+ const genre=first(tags.genre,tags.TCON);
+ const composer=first(tags.composer,tags.TCOM);
+ const trackNo=first(tags.track,tags.trackNumber);
+ const albumArtist=first(tags.albumArtist,tags.TPE2);
+ document.getElementById('nowPlaying').textContent=title;
+ document.getElementById('playerSubtitle').textContent=[artist,album].filter(Boolean).join(' • ')||'اطلاعات هنرمند و آلبوم در فایل ثبت نشده است';
+ const details=[artist&&('مداح/هنرمند: '+artist),album&&('آلبوم: '+album),albumArtist&&('هنرمند آلبوم: '+albumArtist),year&&('سال: '+year),genre&&('سبک: '+genre),trackNo&&('شماره قطعه: '+trackNo),composer&&('آهنگساز: '+composer),tags.comment&&('توضیحات: '+(tags.comment.text||tags.comment))].filter(Boolean);
+ document.getElementById('trackTags').textContent=details.join('  |  ')||'این فایل تگ متنی قابل‌خواندن ندارد.';
+ const picture=tags.picture;
+ const cover=document.getElementById('coverArt');
+ if(activeCoverUrl){URL.revokeObjectURL(activeCoverUrl);activeCoverUrl=null;}
+ if(picture&&picture.data&&picture.data.length){
+  const bytes=new Uint8Array(picture.data);
+  activeCoverUrl=URL.createObjectURL(new Blob([bytes],{type:picture.format||'image/jpeg'}));
+  cover.src=activeCoverUrl;cover.alt='کاور '+title;
+ }else{cover.src='./icon.svg';cover.alt='بدون تصویر کاور';}
+}
+
 function saveFavorites(){try{localStorage.setItem('faman-favorites',JSON.stringify([...favorites]));}catch(_){}}
 function showAppToast(text){
  let toast=document.getElementById('appToast');
@@ -492,6 +541,9 @@ function playTrack(index,queue=tracks){
  if(file.localFile)player.src=file.localUrl;
  else player.src=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
  document.getElementById('nowPlaying').textContent=displayName(file);
+ document.getElementById('trackTags').textContent='در حال خواندن مشخصات و کاور فایل…';
+ document.getElementById('coverArt').src='./icon.svg';
+ getTrackTags(file).then(tags=>{if(currentQueue===queue&&currentIndex===index)showTrackTags(tags,file);}).catch(error=>{if(currentQueue===queue&&currentIndex===index)document.getElementById('trackTags').textContent='تگ یا کاور قابل‌خواندن نبود؛ ممکن است فایل فاقد اطلاعات داخلی باشد.';console.warn('Audio tags:',error);});
  document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
  document.getElementById('playerSubtitle').textContent=file.localFile?'ذخیره‌شده روی این دستگاه':'آرشیو عمومی فمن یمت';
  document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
