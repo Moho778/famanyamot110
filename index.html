@@ -575,7 +575,7 @@ input[type="file"]::file-selector-button{
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="live-dot"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt=""><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="صف پخش" title="صف پخش">☷</button><button class="player-view-toggle" id="expandPlayerToggle" type="button" aria-label="باز کردن پخش‌کننده" title="پخش‌کننده تمام‌صفحه">⌃</button></div>
+<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt=""></div>
 <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./brand-art.webp?v=2" alt="کاور مداحی"></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
@@ -1046,13 +1046,6 @@ function nextTrack(){
  else if(repeatMode==='all')playTrack(0,currentQueue);
  else{player.pause();document.getElementById('playerHint').textContent='پخش این فهرست به پایان رسید.';}
 }
-const expandPlayerButton=document.getElementById('expandPlayerToggle');
-document.querySelector('#playerCard .pro-player-top')?.addEventListener('click',event=>{if(event.target.closest('button'))return;if(playerCard.classList.contains('player-mini'))expandPlayerButton?.click();});
-expandPlayerButton?.addEventListener('click',()=>{
- const expanded=playerCard.classList.contains('player-expanded');
- if(expanded){playerCard.classList.remove('player-expanded');playerCard.classList.add('player-mini');expandPlayerButton.textContent='⌃';expandPlayerButton.setAttribute('aria-label','باز کردن پخش‌کننده');}
- else{playerCard.classList.remove('player-mini');playerCard.classList.add('player-expanded');expandPlayerButton.textContent='⌄';expandPlayerButton.setAttribute('aria-label','کوچک کردن پخش‌کننده');}
-});
 document.getElementById('search').addEventListener('input',renderLocalTracks);
 document.getElementById('publicSearch').addEventListener('input',renderTracks);
 document.querySelectorAll('.filter[data-filter]').forEach(button=>button.addEventListener('click',()=>{
@@ -1184,7 +1177,7 @@ document.getElementById('queueToggle').addEventListener('click',()=>{if(!documen
 document.getElementById('queueClose').addEventListener('click',()=>{document.getElementById('queuePanel').hidden=true;});
 document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel'),open=p.hidden;p.hidden=!open;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;document.getElementById('setAsToggle').setAttribute('aria-expanded',String(open));});
 function renderQueue(){const box=document.getElementById('queueList'),now=document.getElementById('queueNow');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' مداحی':'';box.innerHTML='';now.textContent=currentIndex>=0&&currentQueue[currentIndex]?'♫  '+displayName(currentQueue[currentIndex]):'هنوز مداحی پخش نمی‌شود';if(!currentQueue.length){box.textContent='صف پخش خالی است.';return;}currentQueue.forEach((file,index)=>{if(index===currentIndex)return;const b=document.createElement('button');b.type='button';b.className='queue-item';const n=document.createElement('span');n.textContent=String(index>currentIndex?index-currentIndex:index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});if(!box.children.length){box.textContent='مداحی دیگری در این فهرست نیست.';}}
-document.getElementById('queueMiniToggle').addEventListener('click',openPlayerQueue);
+
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'){
   document.getElementById('queuePanel').hidden=true;
