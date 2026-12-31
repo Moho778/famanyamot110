@@ -528,12 +528,31 @@ input[type="file"]::file-selector-button{
   body.has-player-dock{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
 }
 </style>
+
+<style id="fixed-top-navigation">
+/* Persistent horizontal navigation replacing the expandable hamburger menu. */
+.topbar{position:sticky;top:0;z-index:1200;max-width:none;width:100%;margin:0;padding:8px 22px;background:var(--bg);border-bottom:1px solid var(--line)}
+#sideNav{position:sticky;top:58px;z-index:1150;right:auto;left:auto;bottom:auto;width:100%;height:auto;max-height:none;padding:7px 14px;margin:0;background:var(--card);border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:0 8px 20px #0001;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;overflow-x:auto;overflow-y:hidden;transform:none;opacity:1;visibility:visible;white-space:nowrap;scrollbar-width:none}
+#sideNav::-webkit-scrollbar{display:none}
+#sideNav .side-nav-label,#sideNav .side-nav-brand,#sideNav .side-nav-foot{display:none!important}
+#sideNav .side-nav-item{width:auto;min-width:max-content;min-height:42px;padding:7px 14px;justify-content:center;gap:7px;border-radius:12px;font-size:12px}
+#sideNav .side-nav-item span{width:auto;font-size:17px}
+main{width:100%;max-width:none;margin:0;min-height:calc(100vh - 120px);padding:24px clamp(14px,4vw,56px)}
+.bottom-nav{display:none!important}
+#drawerBackdrop{display:none!important}
+@media(max-width:760px){
+ .topbar{padding:7px 11px}
+ #sideNav{top:52px;justify-content:flex-start;padding:6px 8px;gap:5px}
+ #sideNav .side-nav-item{min-height:40px;padding:6px 11px;font-size:11px}
+ main{margin:0;padding:16px 12px 24px}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
  <div class="brand"><img src="./brand-art.webp?v=2" alt=""><div><div class="brand-title">فمن یمت</div></div></div>
  <div class="top-actions">
- <button class="icon-btn" id="menuToggle" type="button" aria-label="باز کردن منو" title="منو">☰</button>
+ 
  <button class="theme-toggle" id="themeToggle" type="button" aria-label="تغییر پوسته" title="پوسته: شب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg></button>
  <button class="icon-btn install" id="installButton" type="button" aria-label="نصب برنامه">نصب اپ</button>
  </div>
@@ -1321,7 +1340,7 @@ document.getElementById('closePlugins').addEventListener('click',closePlugins);
 document.querySelectorAll('[data-close-drawer]').forEach(button=>button.addEventListener('click',closePlugins));
 document.getElementById('sideHome').addEventListener('click',closePlugins);
 document.getElementById('sideSaved').addEventListener('click',()=>{openDrawer(personalDrawer);document.querySelector('.filter[data-filter="favorites"]')?.click();});
-document.getElementById('menuToggle').addEventListener('click',()=>{document.getElementById('sideNav').classList.toggle('mobile-open');drawerBackdrop.classList.toggle('open');});
+
 drawerBackdrop.addEventListener('click',()=>{document.getElementById('sideNav').classList.remove('mobile-open');drawerBackdrop.classList.remove('open');});
 
 const authStatus=document.getElementById('authStatus');
