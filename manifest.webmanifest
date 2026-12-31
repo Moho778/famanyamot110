@@ -13,9 +13,9 @@
   "theme_color": "#0B0908",
   "icons": [
     {
-      "src": "./icon.svg",
+      "src": "./brand-art.webp",
       "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/webp",
       "purpose": "any"
     }
   ]

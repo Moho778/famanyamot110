@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0b0908">
 <meta name="description" content="فمن یمت؛ آرشیو و پخش آثار و مداحی‌های مذهبی">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icon.svg" type="image/webp">
-<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="icon" href="./brand-art.webp" type="image/webp">
+<link rel="apple-touch-icon" href="./brand-art.webp">
 <meta name="color-scheme" content="dark light">
 <title>فمن یمت | محفل صوتی</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -517,7 +517,7 @@ input[type="file"]::file-selector-button{
 </head>
 <body>
 <header class="topbar">
- <div class="brand"><img src="./icon.svg" alt=""><div><div class="brand-title">فمن یمت</div></div></div>
+ <div class="brand"><img src="./brand-art.webp" alt=""><div><div class="brand-title">فمن یمت</div></div></div>
  <div class="top-actions">
  <button class="icon-btn" id="menuToggle" type="button" aria-label="باز کردن منو" title="منو">☰</button>
  <button class="theme-toggle" id="themeToggle" type="button" aria-label="تغییر پوسته" title="پوسته: شب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg></button>
@@ -562,8 +562,8 @@ input[type="file"]::file-selector-button{
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="live-dot"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="صف پخش" title="صف پخش">☷</button><button class="player-view-toggle" id="expandPlayerToggle" type="button" aria-label="باز کردن پخش‌کننده" title="پخش‌کننده تمام‌صفحه">⌃</button></div>
-<div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور مداحی"></div>
+<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="live-dot"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp" alt=""><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="صف پخش" title="صف پخش">☷</button><button class="player-view-toggle" id="expandPlayerToggle" type="button" aria-label="باز کردن پخش‌کننده" title="پخش‌کننده تمام‌صفحه">⌃</button></div>
+<div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./brand-art.webp" alt="کاور مداحی"></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
 <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div></div>
@@ -803,7 +803,7 @@ function updateSystemMediaMetadata(file=currentQueue[currentIndex]){
  if(!('mediaSession'in navigator)||!file)return;
  const title=document.getElementById('nowPlaying')?.textContent||displayName(file);
  const artist=document.getElementById('playerSubtitle')?.textContent||'فمن یمت';
- const artwork=document.getElementById('coverArt')?.src||new URL('./icon.svg',location.href).href;
+ const artwork=document.getElementById('coverArt')?.src||new URL('./brand-art.webp',location.href).href;
  try{
   navigator.mediaSession.metadata=new MediaMetadata({
    title,artist,album:file.localFile?'مداحی شخصی':'آرشیو عمومی',
@@ -857,7 +857,7 @@ function showTrackTags(tags,file){
   const mime=(picture.format&&String(picture.format).startsWith('image/'))?picture.format:'image/jpeg';
   activeCoverUrl=URL.createObjectURL(new Blob([bytes],{type:mime}));
   cover.src=activeCoverUrl;cover.alt='کاور '+title;
- }else{cover.src='./icon.svg';cover.alt='بدون تصویر کاور';}
+ }else{cover.src='./brand-art.webp';cover.alt='بدون تصویر کاور';}
  miniCover.src=cover.src;
  updateSystemMediaMetadata(file);
 }
@@ -937,7 +937,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
    row.addEventListener('dragend',()=>{localDragIndex=-1;});
   }
   const no=document.createElement('span');no.className='track-no';no.textContent=active?'♫':String(position+1).padStart(2,'0');
-  const cover=document.createElement('img');cover.className='track-cover';cover.src='./icon.svg';cover.alt='';cover.loading='lazy';cover.decoding='async';
+  const cover=document.createElement('img');cover.className='track-cover';cover.src='./brand-art.webp';cover.alt='';cover.loading='lazy';cover.decoding='async';
   const info=document.createElement('span');info.className='track-info';
   const name=document.createElement('span');name.className='track-name';name.textContent=displayName(item.file);
   const meta=document.createElement('span');meta.className='track-meta';meta.textContent=(item.file.name.split('.').pop()||'audio').toUpperCase()+(isLocal?' · فقط این گوشی':' · آرشیو عمومی');
@@ -998,8 +998,8 @@ function playTrack(index,queue=tracks){
  document.getElementById('miniTrackTitle').textContent=displayName(file);
  document.getElementById('nowPlaying').textContent=displayName(file);
  document.getElementById('trackTags').textContent='در حال خواندن مشخصات و کاور فایل…';
- document.getElementById('coverArt').src='./icon.svg';
- document.getElementById('miniCoverArt').src='./icon.svg';
+ document.getElementById('coverArt').src='./brand-art.webp';
+ document.getElementById('miniCoverArt').src='./brand-art.webp';
  getTrackTags(file).then(tags=>{if(currentQueue===queue&&currentIndex===index)showTrackTags(tags,file);}).catch(error=>{if(currentQueue===queue&&currentIndex===index)document.getElementById('trackTags').textContent='تگ یا کاور قابل‌خواندن نبود؛ ممکن است فایل فاقد اطلاعات داخلی باشد.';console.warn('Audio tags:',error);});
  document.getElementById('playerSource').textContent=file.localFile?'مداحی شخصی':'آرشیو عمومی';
  updateSystemMediaMetadata(file);
