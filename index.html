@@ -1076,7 +1076,7 @@ document.getElementById('uploadButton').addEventListener('click',async()=>{
   const response=await fetch(FUNCTION_URL,{method:'POST',headers:{apikey:PUBLIC_KEY},body:form,signal:controller.signal});
   let result={};try{result=await response.json();}catch(_){}
   if(!response.ok)throw new Error(result.error||('خطای سرور ('+response.status+')'));
-  message('فایل با موفقیت بارگذاری شد.');document.getElementById('audioFile').value='';document.getElementById('adminPassword').value='';await loadTracks();
+  message('فایل با موفقیت بارگذاری شد.');document.getElementById('audioFile').value='';/* Keep the admin password in the current page session for consecutive uploads. */await loadTracks();
  }catch(error){message(error.name==='AbortError'?'زمان بارگذاری بیش از حد طول کشید. اتصال اینترنت و گزارش تابع را بررسی کن.':'خطا: '+error.message);}
  finally{clearTimeout(timeout);button.disabled=false;}
 });
