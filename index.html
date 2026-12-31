@@ -595,7 +595,7 @@ body.has-player-dock{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px)
 #playerCard.player-mini .player-view-toggle{order:5!important}
 #playerCard.player-mini .seek-area{display:block!important;position:absolute!important;left:16px!important;right:16px!important;bottom:3px!important;width:auto!important;height:14px!important;margin:0!important;padding:0!important;z-index:2!important}
 #playerCard.player-mini .seek-bar{display:block!important;appearance:none!important;-webkit-appearance:none!important;width:100%!important;height:14px!important;margin:0!important;padding:0!important;border-radius:9px!important;background:transparent!important;accent-color:var(--accent)!important;cursor:pointer!important;touch-action:pan-x!important}
-#playerCard.player-mini .seek-bar::-webkit-slider-runnable-track{height:5px!important;border-radius:9px!important;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--seek-progress,0%),color-mix(in srgb,var(--muted) 32%,transparent) var(--seek-progress,0%),color-mix(in srgb,var(--muted) 32%,transparent) 100%)!important}
+#playerCard.player-mini .seek-bar::-webkit-slider-runnable-track{height:5px!important;border-radius:9px!important;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--progress,0%),color-mix(in srgb,var(--muted) 32%,transparent) var(--progress,0%),color-mix(in srgb,var(--muted) 32%,transparent) 100%)!important}
 #playerCard.player-mini .seek-bar::-webkit-slider-thumb{-webkit-appearance:none!important;width:13px!important;height:13px!important;margin-top:-4px!important;border-radius:50%!important;background:var(--accent)!important;box-shadow:0 1px 5px #0007!important}
 #playerCard.player-mini .seek-bar::-moz-range-track{height:5px!important;border-radius:9px!important;background:color-mix(in srgb,var(--muted) 32%,transparent)!important}
 #playerCard.player-mini .seek-bar::-moz-range-progress{height:5px!important;border-radius:9px!important;background:var(--accent)!important}
@@ -1381,7 +1381,7 @@ publicContent.append(document.getElementById('publicLibrary'),publicPlayerSlot);
 const drawers=[personalDrawer,publicDrawer,pluginDrawer];
 // پلیر به‌صورت فرزند مستقیم body می‌ماند تا position:fixed همیشه نسبت به صفحه باشد؛
  // باز و بسته شدن پنل‌ها جای پلیر شناور را تغییر نمی‌دهد.
-function returnPlayerHome(){if(playerCard.parentElement!==document.body)document.body.append(playerCard);document.body.classList.remove('home-player');if(playerCard.classList.contains('player-ready'))document.body.classList.add('has-player-dock');}
+function returnPlayerHome(){if(playerCard.parentElement!==homePlayerSlot)homePlayerSlot.append(playerCard);playerCard.classList.add('player-ready');playerCard.classList.remove('player-mini','player-expanded');document.body.classList.add('home-player');document.body.classList.remove('has-player-dock');}
 function setActiveNav(id){
  document.querySelectorAll('.side-nav-item').forEach(item=>item.classList.toggle('active',item.id===id));
 }
