@@ -214,6 +214,10 @@ footer{color:#777}
 #playerCard.player-mini .pro-player-top{margin:0;min-height:32px;gap:8px}
 #playerCard.player-mini .pro-player-top>span:not(.live-dot):not(#miniTrackTitle),#playerCard.player-mini .pro-cover,#playerCard.player-mini .pro-track-info,#playerCard.player-mini .seek-area,#playerCard.player-mini .pro-tools,#playerCard.player-mini .player-extra,#playerCard.player-mini .volume-row,#playerCard.player-mini #playerHint{display:none!important}
 #playerCard.player-mini #miniTrackTitle{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:800}
+#playerCard.player-mini .mini-cover{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:10px;background:#292929;border:1px solid #ffffff20}
+#playerCard:not(.player-mini) .mini-cover{display:none}
+#playerCard.player-mini .pro-player-top{cursor:pointer}
+#playerCard.player-mini .player-view-toggle{margin-inline-start:4px}
 #playerCard.player-mini .play-controls{display:flex;margin:0 0 0 auto;gap:7px}
 #playerCard.player-mini .play-controls .control{display:none}
 #playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{display:grid;width:38px;height:38px}
@@ -273,7 +277,7 @@ body.has-player-dock{padding-bottom:115px}
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-    <div class="pro-player-top"><span class="live-dot"></span><span>اکنون در حال پخش</span><span class="player-source" id="playerSource">فمن یمت</span><span id="miniTrackTitle"></span><button class="player-view-toggle" id="playerViewToggle" type="button" aria-label="بزرگ کردن پلیر" title="بزرگ کردن پلیر">⤢</button></div>
+    <div class="pro-player-top"><span class="live-dot"></span><span>اکنون در حال پخش</span><span class="player-source" id="playerSource">فمن یمت</span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><span id="miniTrackTitle"></span><button class="player-view-toggle" id="playerViewToggle" type="button" aria-label="بزرگ کردن پلیر" title="بزرگ کردن پلیر">⤢</button></div>
     <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور اثر"><span class="cover-caption">F A M A N  Y A M A T</span></div>
     <div class="pro-track-info"><div class="now-title" id="nowPlaying">هنوز اثری انتخاب نشده است</div><div class="pro-subtitle" id="playerSubtitle">یک اثر از فهرست انتخاب کن</div><div class="track-tags" id="trackTags">اطلاعات و تگ‌های فایل پس از انتخاب اثر نمایش داده می‌شوند</div></div>
     <audio id="player" preload="metadata"></audio>
@@ -441,11 +445,13 @@ function showTrackTags(tags,file){
  document.getElementById('playerSubtitle').textContent=topic||'';
  document.getElementById('trackTags').textContent=topic?'موضوع: '+topic:'';
  const picture=tags.picture,cover=document.getElementById('coverArt');
+ const miniCover=document.getElementById('miniCoverArt');
  if(activeCoverUrl){URL.revokeObjectURL(activeCoverUrl);activeCoverUrl=null;}
  if(picture&&picture.data&&picture.data.length){
   activeCoverUrl=URL.createObjectURL(new Blob([new Uint8Array(picture.data)],{type:picture.format||'image/jpeg'}));
   cover.src=activeCoverUrl;cover.alt='کاور '+title;
  }else{cover.src='./icon.svg';cover.alt='بدون تصویر کاور';}
+ miniCover.src=cover.src;
 }
 
 function saveFavorites(){try{localStorage.setItem('faman-favorites',JSON.stringify([...favorites]));}catch(_){}}
@@ -556,6 +562,7 @@ function playTrack(index,queue=tracks){
  document.getElementById('nowPlaying').textContent=displayName(file);
  document.getElementById('trackTags').textContent='در حال خواندن مشخصات و کاور فایل…';
  document.getElementById('coverArt').src='./icon.svg';
+ document.getElementById('miniCoverArt').src='./icon.svg';
  getTrackTags(file).then(tags=>{if(currentQueue===queue&&currentIndex===index)showTrackTags(tags,file);}).catch(error=>{if(currentQueue===queue&&currentIndex===index)document.getElementById('trackTags').textContent='تگ یا کاور قابل‌خواندن نبود؛ ممکن است فایل فاقد اطلاعات داخلی باشد.';console.warn('Audio tags:',error);});
  document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
  document.getElementById('playerSubtitle').textContent=file.localFile?'ذخیره‌شده روی این دستگاه':'آرشیو عمومی فمن یمت';
@@ -635,6 +642,17 @@ document.getElementById('startSleep').addEventListener('click',()=>{stopSleepTim
 document.getElementById('queueToggle').addEventListener('click',()=>{const p=document.getElementById('queuePanel');p.hidden=!p.hidden;document.getElementById('sleepPanel').hidden=true;document.getElementById('setAsPanel').hidden=true;renderQueue();});
 document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel');p.hidden=!p.hidden;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;});
 function renderQueue(){const box=document.getElementById('queueList');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' آهنگ':'';box.innerHTML='';if(!currentQueue.length){box.textContent='هنوز صف پخشی انتخاب نشده است.';return;}currentQueue.forEach((file,index)=>{const b=document.createElement('button');b.type='button';b.className='queue-item'+(index===currentIndex?' active':'');const n=document.createElement('span');n.textContent=index===currentIndex?'♫':String(index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});}
+document.querySelector('#playerCard .pro-player-top').addEventListener('click',event=>{
+ const card=document.getElementById('playerCard');
+ if(!card.classList.contains('player-mini')||event.target.closest('button'))return;
+ document.getElementById('playerViewToggle').click();
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){
+  const card=document.getElementById('playerCard');
+  if(card.classList.contains('player-expanded'))document.getElementById('playerViewToggle').click();
+ }
+});
 document.getElementById('playerViewToggle').addEventListener('click',()=>{
  const card=document.getElementById('playerCard');
  if(card.classList.contains('player-mini')){card.classList.remove('player-mini');card.classList.add('player-expanded');document.getElementById('playerViewToggle').textContent='⌄';document.getElementById('playerViewToggle').title='کوچک کردن پلیر';document.getElementById('playerViewToggle').setAttribute('aria-label','کوچک کردن پلیر');}
@@ -698,11 +716,11 @@ pluginContent.append(document.getElementById('adminCard'),document.getElementByI
 personalContent.append(document.querySelector('.layout > .library'),personalPlayerSlot);
 publicContent.append(document.getElementById('publicLibrary'),publicPlayerSlot);
 const drawers=[personalDrawer,publicDrawer,pluginDrawer];
-function returnPlayerHome(){playerHomeMarker.parentNode.insertBefore(playerCard,playerHomeMarker.nextSibling);}
+// پلیر به‌صورت فرزند مستقیم body می‌ماند تا position:fixed همیشه نسبت به صفحه باشد؛
+ // باز و بسته شدن پنل‌ها جای پلیر شناور را تغییر نمی‌دهد.
+function returnPlayerHome(){document.body.append(playerCard);}
 function openDrawer(drawer){
- if(drawer===personalDrawer)personalPlayerSlot.append(playerCard);
- else if(drawer===publicDrawer)publicPlayerSlot.append(playerCard);
- else returnPlayerHome();
+ returnPlayerHome();
  drawers.forEach(item=>{item.classList.toggle('open',item===drawer);item.setAttribute('aria-hidden',item===drawer?'false':'true');});
  drawerBackdrop.classList.add('open');
 }
