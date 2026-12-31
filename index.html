@@ -448,7 +448,6 @@ input[type="file"]::file-selector-button{
 </header>
 <div id="drawerBackdrop"></div>
 <aside id="sideNav" aria-label="ناوبری اصلی">
- <div class="side-nav-brand">فمن یمت <span>محفل صوتی</span></div>
  <button class="side-nav-item active" id="sideHome" type="button"><span>⌂</span> خانه و پلیر</button>
  <div class="side-nav-label">کتابخانه</div>
  <button class="side-nav-item" id="personalToggle" type="button"><span>♫</span> پلیر شخصی</button>
@@ -456,7 +455,6 @@ input[type="file"]::file-selector-button{
  <button class="side-nav-item" id="sideSaved" type="button"><span>♡</span> علاقه‌مندی‌ها</button>
  <div class="side-nav-label">حساب و مدیریت</div>
  <button class="side-nav-item" id="adminToggle" type="button"><span>◉</span> حساب کاربری و ارسال</button>
- <div class="side-nav-foot">فمن یمت · پخش و آرشیو صوتی</div>
 </aside>
 <aside id="personalDrawer" class="plugin-panel" aria-label="پلیر شخصی" aria-hidden="true"><div class="drawer-head"><strong>پلیر شخصی</strong><button class="drawer-close" data-close-drawer type="button">بستن ✕</button></div><div id="personalContent"></div></aside>
 <aside id="publicDrawer" class="plugin-panel" aria-label="افزونه آرشیو عمومی" aria-hidden="true"><div class="drawer-head"><strong>افزونه آرشیو عمومی</strong><button class="drawer-close" data-close-drawer type="button">بستن ✕</button></div><div id="publicContent"></div></aside>
@@ -467,7 +465,7 @@ input[type="file"]::file-selector-button{
 <main>
  <div id="pageStage">
   <section id="homePage" class="page-panel active-page" aria-label="صفحه اصلی">
-   <div class="home-page-heading"><span>محفل صوتی فمن یمت</span><h1>به موسیقی خودت گوش بده</h1></div>
+   <div class="home-page-heading"><h1>به موسیقی خودت گوش بده</h1></div>
    <div id="homePlayerSlot"></div>
   </section>
  </div>
@@ -482,8 +480,8 @@ input[type="file"]::file-selector-button{
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><button class="player-view-toggle" id="playerViewToggle" type="button" aria-label="باز کردن پلیر" title="باز کردن پلیر">⌃</button><span class="player-source" id="playerSource">فمن یمت</span><span class="live-dot"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="صف پخش" title="صف پخش">☷</button></div>
-<div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور آهنگ"><span class="cover-caption">F A M A N  Y A M A T</span></div>
+<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="live-dot"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="صف پخش" title="صف پخش">☷</button></div>
+<div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور آهنگ"></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">آهنگی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
 <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div></div>
@@ -978,30 +976,70 @@ function syncAudioVisualizer(){playerCard.classList.toggle('is-playing',!player.
 syncAudioVisualizer();
 
 
-function stopSleepTimer(messageText='تایمر خواب خاموش شد.'){if(sleepTimerId!==null)clearTimeout(sleepTimerId);sleepTimerId=null;sleepEndsAt=0;document.getElementById('sleepStatus').textContent=messageText;document.getElementById('sleepSelect').value='0';}
-document.getElementById('sleepToggle').addEventListener('click',()=>{const p=document.getElementById('sleepPanel');p.hidden=!p.hidden;document.getElementById('queuePanel').hidden=true;document.getElementById('setAsPanel').hidden=true;});
-document.getElementById('startSleep').addEventListener('click',()=>{stopSleepTimer();const v=document.getElementById('sleepSelect').value;if(v==='0'){document.getElementById('sleepStatus').textContent='تایمر خواب خاموش است.';return;}if(v==='end'){if(!player.src){document.getElementById('sleepStatus').textContent='ابتدا یک آهنگ پخش کن.';return;}sleepEndsAt=-1;document.getElementById('sleepStatus').textContent='پس از پایان آهنگ فعلی، پخش متوقف می‌شود.';return;}const m=Number(v);if(!Number.isFinite(m)||m<=0)return;sleepEndsAt=Date.now()+m*60000;sleepTimerId=setTimeout(()=>{player.pause();stopSleepTimer('زمان خواب تمام شد؛ پخش متوقف شد.');},m*60000);document.getElementById('sleepStatus').textContent='پخش تا '+m+' دقیقه دیگر ادامه دارد.';});
-function openPlayerQueue(){if(!playerCard.classList.contains('player-expanded'))document.getElementById('playerViewToggle').click();document.getElementById('sleepPanel').hidden=true;document.getElementById('setAsPanel').hidden=true;document.getElementById('queuePanel').hidden=false;renderQueue();}
+function stopSleepTimer(messageText='تایمر خواب خاموش شد.'){
+ if(sleepTimerId!==null)clearTimeout(sleepTimerId);
+ sleepTimerId=null;sleepEndsAt=0;
+ try{localStorage.removeItem('faman-sleep-deadline');}catch(_){}
+ document.getElementById('sleepStatus').textContent=messageText;
+ document.getElementById('sleepSelect').value='0';
+}
+function checkSleepTimer(){
+ if(sleepEndsAt<=0)return;
+ const remaining=sleepEndsAt-Date.now();
+ if(remaining<=0){
+  player.pause();
+  stopSleepTimer('زمان خواب تمام شد؛ پخش متوقف شد.');
+  return;
+ }
+ if(sleepTimerId!==null)clearTimeout(sleepTimerId);
+ sleepTimerId=setTimeout(checkSleepTimer,Math.min(remaining,60000));
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSleepTimer();});
+window.addEventListener('pageshow',checkSleepTimer);
+window.addEventListener('focus',checkSleepTimer);
+document.getElementById('sleepToggle').addEventListener('click',()=>{
+ const p=document.getElementById('sleepPanel'),open=p.hidden;
+ p.hidden=!open;
+ document.getElementById('queuePanel').hidden=true;
+ document.getElementById('setAsPanel').hidden=true;
+ document.getElementById('sleepToggle').setAttribute('aria-expanded',String(open));
+});
+document.getElementById('startSleep').addEventListener('click',()=>{
+ const v=document.getElementById('sleepSelect').value;
+ stopSleepTimer();
+ if(v==='0'){document.getElementById('sleepStatus').textContent='تایمر خواب خاموش است.';return;}
+ if(v==='end'){
+  if(!player.currentSrc&&!player.src){document.getElementById('sleepStatus').textContent='ابتدا یک آهنگ پخش کن.';return;}
+  sleepEndsAt=-1;
+  document.getElementById('sleepStatus').textContent='پس از پایان آهنگ فعلی، پخش متوقف می‌شود.';
+  return;
+ }
+ const m=Number(v);
+ if(!Number.isFinite(m)||m<=0)return;
+ sleepEndsAt=Date.now()+m*60000;
+ try{localStorage.setItem('faman-sleep-deadline',String(sleepEndsAt));}catch(_){}
+ document.getElementById('sleepStatus').textContent='پخش تا '+m+' دقیقه دیگر ادامه دارد.';
+ checkSleepTimer();
+});
+const savedSleepDeadline=Number(localStorage.getItem('faman-sleep-deadline')||0);
+if(savedSleepDeadline>0){
+ sleepEndsAt=savedSleepDeadline;
+ const remaining=Math.max(0,Math.ceil((savedSleepDeadline-Date.now())/60000));
+ document.getElementById('sleepStatus').textContent=remaining?'تایمر خواب فعال است؛ حدود '+remaining+' دقیقه باقی مانده.':'زمان خواب تمام شده است.';
+ checkSleepTimer();
+}
+function openPlayerQueue(){document.getElementById('sleepPanel').hidden=true;document.getElementById('setAsPanel').hidden=true;document.getElementById('queuePanel').hidden=false;renderQueue();}
 document.getElementById('queueToggle').addEventListener('click',()=>{if(!document.getElementById('queuePanel').hidden){document.getElementById('queuePanel').hidden=true;return;}openPlayerQueue();});
 document.getElementById('queueClose').addEventListener('click',()=>{document.getElementById('queuePanel').hidden=true;});
-document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel');p.hidden=!p.hidden;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;});
+document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel'),open=p.hidden;p.hidden=!open;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;document.getElementById('setAsToggle').setAttribute('aria-expanded',String(open));});
 function renderQueue(){const box=document.getElementById('queueList'),now=document.getElementById('queueNow');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' آهنگ':'';box.innerHTML='';now.textContent=currentIndex>=0&&currentQueue[currentIndex]?'♫  '+displayName(currentQueue[currentIndex]):'هنوز آهنگی پخش نمی‌شود';if(!currentQueue.length){box.textContent='صف پخش خالی است.';return;}currentQueue.forEach((file,index)=>{if(index===currentIndex)return;const b=document.createElement('button');b.type='button';b.className='queue-item';const n=document.createElement('span');n.textContent=String(index>currentIndex?index-currentIndex:index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});if(!box.children.length){box.textContent='آهنگ دیگری در این فهرست نیست.';}}
-document.querySelector('#playerCard .pro-player-top').addEventListener('click',event=>{
- const card=document.getElementById('playerCard');
- if(!card.classList.contains('player-mini')||event.target.closest('button'))return;
- document.getElementById('playerViewToggle').click();
-});
+document.getElementById('queueMiniToggle').addEventListener('click',openPlayerQueue);
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'){
-  const card=document.getElementById('playerCard');
-  if(card.classList.contains('player-expanded'))document.getElementById('playerViewToggle').click();
+  document.getElementById('queuePanel').hidden=true;
+  document.getElementById('sleepPanel').hidden=true;
+  document.getElementById('setAsPanel').hidden=true;
  }
-});
-document.getElementById('queueMiniToggle').addEventListener('click',openPlayerQueue);
-document.getElementById('playerViewToggle').addEventListener('click',()=>{
- const card=document.getElementById('playerCard');
- if(card.classList.contains('player-mini')){card.classList.remove('player-mini');card.classList.add('player-expanded');document.getElementById('playerViewToggle').textContent='⌄';document.getElementById('playerViewToggle').title='کوچک کردن پلیر';document.getElementById('playerViewToggle').setAttribute('aria-label','کوچک کردن پلیر');}
- else{card.classList.remove('player-expanded');card.classList.add('player-mini');document.getElementById('playerViewToggle').textContent='⤢';document.getElementById('playerViewToggle').title='بزرگ کردن پلیر';document.getElementById('playerViewToggle').setAttribute('aria-label','بزرگ کردن پلیر');}
 });
 document.getElementById('volumeBar').addEventListener('input',e=>{player.volume=Number(e.target.value);});
 document.getElementById('speedSelect').addEventListener('change',e=>{player.playbackRate=Number(e.target.value)||1;});
