@@ -1,4 +1,4 @@
-const CACHE_NAME = "faman-yamat-pwa-v25";
+const CACHE_NAME = "faman-yamat-pwa-v26";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
