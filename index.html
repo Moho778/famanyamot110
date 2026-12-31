@@ -296,8 +296,9 @@ const list=document.getElementById('trackList');
 const publicList=document.getElementById('publicTrackList');
 let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',shuffleMode=false,repeatMode='all',localSortMode='manual',localDragIndex=-1;
 let currentUserId=null;
-let reactionVisitorId=localStorage.getItem('faman-reaction-visitor');
-if(!reactionVisitorId){reactionVisitorId=crypto.randomUUID();localStorage.setItem('faman-reaction-visitor',reactionVisitorId);}
+let reactionVisitorId='';
+try{reactionVisitorId=localStorage.getItem('faman-reaction-visitor')||'';}catch(error){console.warn('Reaction storage unavailable:',error);}
+if(!reactionVisitorId){reactionVisitorId=(globalThis.crypto?.randomUUID?.()||('visitor-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)));try{localStorage.setItem('faman-reaction-visitor',reactionVisitorId);}catch(error){console.warn('Reaction ID could not be persisted:',error);}}
 let reactionSummary=new Map();
 let reactionMine=new Map();
 let sleepTimerId=null,sleepEndsAt=0;
