@@ -695,10 +695,19 @@ body.has-player-dock{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px)
   </section>
  </div>
 </main>
-<nav class="bottom-nav" aria-label="ناوبری سریع">
-<button class="nav-item active" id="bottomHome" type="button" aria-label="خانه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>خانه</span></button>
-<button class="nav-item" id="bottomSaved" type="button" aria-label="ذخیره‌ها"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg><span>ذخیره‌ها</span></button>
-<button class="nav-item" id="bottomSend" type="button" aria-label="ارسال اثر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg><span>ارسال</span></button>
+<nav class="bottom-nav" aria-label="ناوبری اصلی">
+<button class="nav-item active" id="bottomHome" type="button" aria-label="خانه">
+ <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.1 2.8 10.6a1 1 0 0 0 1.3 1.5l.9-.7V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1v-8.6l.9.7a1 1 0 0 0 1.3-1.5L12 3.1Z"/></svg></span><span>خانه</span>
+</button>
+<button class="nav-item" id="bottomPlaylist" type="button" aria-label="پلی‌لیست">
+ <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1-1h11a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm0 5a1 1 0 0 1 1-1h11a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm0 5a1 1 0 0 1 1-1h7a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm15.5-4.8 4.1 2.4a1 1 0 0 1 0 1.7l-4.1 2.4a1 1 0 0 1-1.5-.9v-4.7a1 1 0 0 1 1.5-.9Z"/></svg></span><span>پلی‌لیست</span>
+</button>
+<button class="nav-item" id="bottomLibrary" type="button" aria-label="کتابخانه">
+ <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4Zm2 3h2v12H6V6Zm5 0h2v12h-2V6Zm5 0h2v12h-2V6Z"/></svg></span><span>کتابخانه</span>
+</button>
+<button class="nav-item" id="bottomSettings" type="button" aria-label="تنظیمات">
+ <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.7 7.7 0 0 0-1.7-1L15 3h-6l-.4 3a7.7 7.7 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7.7 7.7 0 0 0 1.7 1L9 21h6l.4-3a7.7 7.7 0 0 0 1.7-1l2.4 1 2-3.5-2.1-1.5ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg></span><span>تنظیمات</span>
+</button>
 </nav>
 
 <script>
@@ -1602,7 +1611,10 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 restoreLocalAudio().then(()=>{renderLocalTracks();renderPlayHistory();return loadTracks();}).then(()=>renderPlayHistory()).catch(reportAppIssue);
 })().catch(reportAppIssue);
 </script>
-<script>(function(){const themes=['night','light','muharram'],labels={night:'شب',light:'روشن',muharram:'محرم'},meta=document.querySelector('meta[name="theme-color"]'),button=document.getElementById('themeToggle');function applyTheme(theme){if(!themes.includes(theme))theme='night';document.documentElement.dataset.theme=theme;if(meta)meta.setAttribute('content',theme==='light'?'#f7f1e6':theme==='muharram'?'#0d0708':'#0b0908');if(button){button.title='پوسته: '+labels[theme];button.setAttribute('aria-label','پوسته فعلی '+labels[theme]+'؛ برای تغییر لمس کن');}try{localStorage.setItem('faman-theme',theme);}catch(_){}}let saved='night';try{saved=localStorage.getItem('faman-theme')||'night';}catch(_){}applyTheme(saved);button?.addEventListener('click',()=>{const current=document.documentElement.dataset.theme||'night';applyTheme(themes[(themes.indexOf(current)+1)%themes.length]);});const activate=id=>document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.id===id));const homeSearch=document.getElementById('homeSearch');homeSearch?.addEventListener('input',()=>{const value=homeSearch.value;const local=document.getElementById('search'),publicInput=document.getElementById('publicSearch');if(local){local.value=value;local.dispatchEvent(new Event('input',{bubbles:true}));}if(publicInput){publicInput.value=value;publicInput.dispatchEvent(new Event('input',{bubbles:true}));}});homeSearch?.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('publicToggle').click();});document.getElementById('homePersonalAction')?.addEventListener('click',()=>document.getElementById('personalToggle').click());document.getElementById('homePublicAction')?.addEventListener('click',()=>document.getElementById('publicToggle').click());document.getElementById('bottomHome')?.addEventListener('click',()=>{activate('bottomHome');if(typeof closePlugins==='function')closePlugins();});document.getElementById('bottomSaved')?.addEventListener('click',()=>{activate('bottomSaved');document.getElementById('personalToggle').click();document.querySelector('.filter[data-filter="favorites"]')?.click();});document.getElementById('bottomSend')?.addEventListener('click',()=>{activate('bottomSend');document.getElementById('adminToggle').click();const signedInPanel=document.getElementById('signedInPanel'),target=signedInPanel?.hidden?document.getElementById('authEmail'):document.getElementById('submissionTitle');target?.focus({preventScroll:true});target?.scrollIntoView({block:'center',behavior:'smooth'});});document.getElementById('personalToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('publicToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('adminToggle')?.addEventListener('click',()=>activate('bottomSend'));})();</script>
+<script>(function(){const themes=['night','light','muharram'],labels={night:'شب',light:'روشن',muharram:'محرم'},meta=document.querySelector('meta[name="theme-color"]'),button=document.getElementById('themeToggle');function applyTheme(theme){if(!themes.includes(theme))theme='night';document.documentElement.dataset.theme=theme;if(meta)meta.setAttribute('content',theme==='light'?'#f7f1e6':theme==='muharram'?'#0d0708':'#0b0908');if(button){button.title='پوسته: '+labels[theme];button.setAttribute('aria-label','پوسته فعلی '+labels[theme]+'؛ برای تغییر لمس کن');}try{localStorage.setItem('faman-theme',theme);}catch(_){}}let saved='night';try{saved=localStorage.getItem('faman-theme')||'night';}catch(_){}applyTheme(saved);button?.addEventListener('click',()=>{const current=document.documentElement.dataset.theme||'night';applyTheme(themes[(themes.indexOf(current)+1)%themes.length]);});const activate=id=>document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.id===id));const homeSearch=document.getElementById('homeSearch');homeSearch?.addEventListener('input',()=>{const value=homeSearch.value;const local=document.getElementById('search'),publicInput=document.getElementById('publicSearch');if(local){local.value=value;local.dispatchEvent(new Event('input',{bubbles:true}));}if(publicInput){publicInput.value=value;publicInput.dispatchEvent(new Event('input',{bubbles:true}));}});homeSearch?.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('publicToggle').click();});document.getElementById('homePersonalAction')?.addEventListener('click',()=>document.getElementById('personalToggle').click());document.getElementById('homePublicAction')?.addEventListener('click',()=>document.getElementById('publicToggle').click());document.getElementById('bottomHome')?.addEventListener('click',()=>{activate('bottomHome');if(typeof closePlugins==='function')closePlugins();});document.getElementById('bottomSaved')?.addEventListener('click',()=>{activate('bottomSaved');document.getElementById('personalToggle').click();document.querySelector('.filter[data-filter="favorites"]')?.click();});document.getElementById('bottomSend')?.addEventListener('click',()=>{activate('bottomSend');document.getElementById('adminToggle').click();const signedInPanel=document.getElementById('signedInPanel'),target=signedInPanel?.hidden?document.getElementById('authEmail'):document.getElementById('submissionTitle');target?.focus({preventScroll:true});target?.scrollIntoView({block:'center',behavior:'smooth'});});document.getElementById('personalToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('publicToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('adminToggle')?.addEventListener('click',()=>activate('bottomSend'));document.getElementById('bottomPlaylist')?.addEventListener('click',()=>{document.getElementById('personalToggle')?.click();activate('bottomPlaylist');});
+document.getElementById('bottomLibrary')?.addEventListener('click',()=>{document.getElementById('publicToggle')?.click();activate('bottomLibrary');});
+document.getElementById('bottomSettings')?.addEventListener('click',()=>{document.getElementById('adminToggle')?.click();activate('bottomSettings');});
+})();</script>
 
 <style id="mini-player-dock-v6">
 /* Compact, predictable mini-player layout: artwork right, metadata, transport, queue. */
@@ -1715,3 +1727,35 @@ restoreLocalAudio().then(()=>{renderLocalTracks();renderPlayHistory();return loa
 
 </body>
 </html>
+
+<style id="material-bottom-navigation-v1">
+@media(max-width:760px){
+ #sideNav{display:none!important}
+ .bottom-nav{
+  position:fixed!important;z-index:3200!important;left:0!important;right:0!important;bottom:0!important;
+  display:flex!important;direction:rtl!important;align-items:center!important;justify-content:space-around!important;
+  width:100%!important;height:calc(80px + env(safe-area-inset-bottom,0px))!important;min-height:calc(80px + env(safe-area-inset-bottom,0px))!important;
+  padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px))!important;gap:0!important;
+  background:#1F1417!important;border:0!important;border-top:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ .bottom-nav .nav-item{
+  position:relative!important;flex:1 1 25%!important;width:25%!important;min-width:0!important;height:66px!important;min-height:66px!important;
+  padding:4px 0!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;color:#A89A9D!important;
+  font-family:inherit!important;font-size:12px!important;font-weight:500!important;line-height:1.2!important;
+  -webkit-tap-highlight-color:transparent!important;
+ }
+ .bottom-nav .nav-icon-wrap{position:relative!important;width:60px!important;height:32px!important;display:grid!important;place-items:center!important;border-radius:999px!important;background:transparent!important;transition:background-color .24s ease,transform .24s ease!important}
+ .bottom-nav .nav-icon-wrap svg{display:block!important;width:24px!important;height:24px!important;fill:currentColor!important;stroke:none!important;transition:color .2s ease,transform .24s ease!important}
+ .bottom-nav .nav-item>span:last-child{display:block!important;color:inherit!important;font-size:12px!important;line-height:16px!important;white-space:nowrap!important}
+ .bottom-nav .nav-item.active{color:#E0B45A!important;background:transparent!important}
+ .bottom-nav .nav-item.active .nav-icon-wrap{background:#3D2C22!important;animation:bottomNavCapsuleIn .28s cubic-bezier(.2,.8,.2,1) both}
+ .bottom-nav .nav-item:focus-visible{outline:2px solid #E0B45A!important;outline-offset:-3px!important}
+ @keyframes bottomNavCapsuleIn{from{opacity:.55;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+ body.has-player-dock{padding-bottom:calc(174px + env(safe-area-inset-bottom,0px))!important}
+ #playerCard.player-ready.player-mini{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(min-width:761px){.bottom-nav{display:none!important}}
+</style>
