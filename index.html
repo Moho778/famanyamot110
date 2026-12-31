@@ -1358,10 +1358,13 @@ const publicDrawer=document.getElementById('publicDrawer');
 const pluginContent=document.getElementById('pluginContent');
 const pageStage=document.getElementById('pageStage');
 const homePlayerSlot=document.getElementById('homePlayerSlot');
-// Keep the player mounted once under body; never move it into a page section.
+// Keep the player mounted under body and show its compact dock from the first render.
 document.body.append(playerCard);
-pageStage.append(personalDrawer,publicDrawer,pluginDrawer);
+playerCard.classList.add('player-ready','player-mini');
+document.getElementById('miniTrackTitle').textContent='یک مداحی انتخاب کن';
+document.body.classList.add('has-player-dock');
 document.body.classList.remove('home-player');
+pageStage.append(personalDrawer,publicDrawer,pluginDrawer);
 const personalContent=document.getElementById('personalContent');
 const publicContent=document.getElementById('publicContent');
 const personalPlayerSlot=document.createElement('div');
