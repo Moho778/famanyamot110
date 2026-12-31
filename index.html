@@ -630,7 +630,7 @@ body.has-player-dock{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px)
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt=""><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button></div>
+<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><div class="mini-track-info" id="miniTrackInfo"><span id="miniTrackTitle"></span><span id="miniTrackArtist"></span></div><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt="کاور مداحی"><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button></div>
 <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./brand-art.webp?v=2" alt="کاور مداحی"></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
@@ -909,6 +909,7 @@ function showTrackTags(tags,file){
  file.displayTitle=title;file.displayArtist=artist;
  document.getElementById('nowPlaying').textContent=title;
  document.getElementById('miniTrackTitle').textContent=title;
+ document.getElementById('miniTrackArtist').textContent=subtitle;
  document.getElementById('playerSubtitle').textContent=subtitle;
  document.getElementById('trackTags').textContent='';
  const picture=tags.picture||tags.APIC||tags.covr;
@@ -1229,6 +1230,26 @@ if(savedSleepDeadline>0){
 function openPlayerQueue(){document.getElementById('sleepPanel').hidden=true;document.getElementById('setAsPanel').hidden=true;document.getElementById('queuePanel').hidden=false;renderQueue();}
 document.getElementById('queueToggle').addEventListener('click',()=>{if(!document.getElementById('queuePanel').hidden){document.getElementById('queuePanel').hidden=true;return;}openPlayerQueue();});
 document.getElementById('miniQueueToggle').addEventListener('click',event=>{event.stopPropagation();openPlayerQueue();});
+// استاندارد مینی‌پلیر: لمس بدنه/کاور/نام قطعه، نمای کامل را باز می‌کند؛ کنترل‌ها مستقل می‌مانند.
+playerCard.addEventListener('click',event=>{
+ if(!playerCard.classList.contains('player-mini'))return;
+ if(event.target.closest('button,input,.play-controls,.seek-area,a,select,textarea'))return;
+ closePlugins();
+});
+const miniTrackInfo=document.getElementById('miniTrackInfo');
+miniTrackInfo.setAttribute('role','button');
+miniTrackInfo.setAttribute('tabindex','0');
+miniTrackInfo.setAttribute('aria-label','باز کردن صفحه پخش کامل');
+document.getElementById('miniCoverArt').setAttribute('role','button');
+document.getElementById('miniCoverArt').setAttribute('tabindex','0');
+document.getElementById('miniCoverArt').setAttribute('aria-label','باز کردن صفحه پخش کامل');
+function openFullPlayerFromMini(){if(playerCard.classList.contains('player-mini'))closePlugins();}
+miniTrackInfo.addEventListener('click',openFullPlayerFromMini);
+document.getElementById('miniCoverArt').addEventListener('click',openFullPlayerFromMini);
+[miniTrackInfo,document.getElementById('miniCoverArt')].forEach(element=>element.addEventListener('keydown',event=>{
+ if(event.key==='Enter'||event.key===' '){event.preventDefault();openFullPlayerFromMini();}
+}));
+
 document.getElementById('queueClose').addEventListener('click',()=>{document.getElementById('queuePanel').hidden=true;});
 document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel'),open=p.hidden;p.hidden=!open;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;document.getElementById('setAsToggle').setAttribute('aria-expanded',String(open));});
 function renderQueue(){const box=document.getElementById('queueList'),now=document.getElementById('queueNow');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' مداحی':'';box.innerHTML='';now.textContent=currentIndex>=0&&currentQueue[currentIndex]?'♫  '+displayName(currentQueue[currentIndex]):'هنوز مداحی پخش نمی‌شود';if(!currentQueue.length){box.textContent='صف پخش خالی است.';return;}currentQueue.forEach((file,index)=>{if(index===currentIndex)return;const b=document.createElement('button');b.type='button';b.className='queue-item';const n=document.createElement('span');n.textContent=String(index>currentIndex?index-currentIndex:index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});if(!box.children.length){box.textContent='مداحی دیگری در این فهرست نیست.';}}
@@ -1583,14 +1604,16 @@ restoreLocalAudio().then(()=>{renderLocalTracks();renderPlayHistory();return loa
 </script>
 <script>(function(){const themes=['night','light','muharram'],labels={night:'شب',light:'روشن',muharram:'محرم'},meta=document.querySelector('meta[name="theme-color"]'),button=document.getElementById('themeToggle');function applyTheme(theme){if(!themes.includes(theme))theme='night';document.documentElement.dataset.theme=theme;if(meta)meta.setAttribute('content',theme==='light'?'#f7f1e6':theme==='muharram'?'#0d0708':'#0b0908');if(button){button.title='پوسته: '+labels[theme];button.setAttribute('aria-label','پوسته فعلی '+labels[theme]+'؛ برای تغییر لمس کن');}try{localStorage.setItem('faman-theme',theme);}catch(_){}}let saved='night';try{saved=localStorage.getItem('faman-theme')||'night';}catch(_){}applyTheme(saved);button?.addEventListener('click',()=>{const current=document.documentElement.dataset.theme||'night';applyTheme(themes[(themes.indexOf(current)+1)%themes.length]);});const activate=id=>document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.id===id));const homeSearch=document.getElementById('homeSearch');homeSearch?.addEventListener('input',()=>{const value=homeSearch.value;const local=document.getElementById('search'),publicInput=document.getElementById('publicSearch');if(local){local.value=value;local.dispatchEvent(new Event('input',{bubbles:true}));}if(publicInput){publicInput.value=value;publicInput.dispatchEvent(new Event('input',{bubbles:true}));}});homeSearch?.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('publicToggle').click();});document.getElementById('homePersonalAction')?.addEventListener('click',()=>document.getElementById('personalToggle').click());document.getElementById('homePublicAction')?.addEventListener('click',()=>document.getElementById('publicToggle').click());document.getElementById('bottomHome')?.addEventListener('click',()=>{activate('bottomHome');if(typeof closePlugins==='function')closePlugins();});document.getElementById('bottomSaved')?.addEventListener('click',()=>{activate('bottomSaved');document.getElementById('personalToggle').click();document.querySelector('.filter[data-filter="favorites"]')?.click();});document.getElementById('bottomSend')?.addEventListener('click',()=>{activate('bottomSend');document.getElementById('adminToggle').click();const signedInPanel=document.getElementById('signedInPanel'),target=signedInPanel?.hidden?document.getElementById('authEmail'):document.getElementById('submissionTitle');target?.focus({preventScroll:true});target?.scrollIntoView({block:'center',behavior:'smooth'});});document.getElementById('personalToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('publicToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('adminToggle')?.addEventListener('click',()=>activate('bottomSend'));})();</script>
 
-<style id="mini-player-dock-v4">
-/* RTL dock: artwork stays at the right; no expand/collapse or favorite controls. */
+<style id="mini-player-dock-v5">
+/* Reference pattern: right-side artwork, two-line metadata, reachable transport and scrubber. */
 #playerCard.player-mini{display:grid!important;direction:rtl;grid-template-columns:48px minmax(0,1fr) auto auto;grid-template-rows:48px 20px;align-items:center;column-gap:8px;row-gap:5px;height:88px!important;min-height:88px!important;max-height:88px!important;padding:8px 12px!important;border-radius:18px!important;overflow:hidden!important}
 #playerCard.player-mini .pro-player-top{display:contents!important}
 #playerCard.player-mini .pro-player-top>*{min-width:0}
 #playerCard.player-mini .player-source,#playerCard.player-mini #audioVisualizer{display:none!important}
-#playerCard.player-mini .mini-cover{display:block!important;grid-column:1;grid-row:1;justify-self:start;width:48px;height:48px;max-width:100%;flex:none;object-fit:cover;border-radius:11px;border:1px solid var(--line);margin:0}
-#playerCard.player-mini #miniTrackTitle{display:block!important;grid-column:2;grid-row:1;align-self:center;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-size:13px;line-height:1.6;font-weight:800;color:var(--text)}
+#playerCard.player-mini .mini-cover{display:block!important;grid-column:1;grid-row:1;justify-self:start;width:48px;height:48px;max-width:100%;flex:none;object-fit:cover;border-radius:11px;border:1px solid var(--line);margin:0;cursor:pointer}
+#playerCard.player-mini .mini-track-info{display:flex;grid-column:2;grid-row:1;min-width:0;max-width:100%;flex-direction:column;justify-content:center;gap:2px;text-align:right;cursor:pointer}
+#playerCard.player-mini #miniTrackTitle{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.45;font-weight:800;color:var(--text)}
+#playerCard.player-mini #miniTrackArtist{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.35;font-weight:500;color:var(--muted)}
 #playerCard.player-mini .play-controls{display:flex!important;grid-column:3;grid-row:1;align-items:center;justify-content:center;gap:2px;margin:0!important;min-width:0}
 #playerCard.player-mini .play-controls .control{display:none!important}
 #playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{display:grid!important;place-items:center;width:34px;height:38px;min-width:34px;padding:0;border-radius:11px;font-size:16px}
@@ -1601,6 +1624,7 @@ restoreLocalAudio().then(()=>{renderLocalTracks();renderPlayHistory();return loa
 #playerCard.player-mini .seek-bar::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--text);border:3px solid var(--accent)}
 #playerCard.player-mini .seek-bar::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:var(--text);border:3px solid var(--accent)}
 #playerCard.player-mini .time-row{display:none!important}
+#playerCard.player-mini #miniTrackInfo:focus-visible,#playerCard.player-mini #miniCoverArt:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
 @media(max-width:430px){#playerCard.player-mini{grid-template-columns:42px minmax(0,1fr) auto auto;column-gap:5px;padding:7px 8px!important}#playerCard.player-mini .mini-cover{width:40px;height:40px}#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #next{width:29px;min-width:29px;height:35px;font-size:14px}#playerCard.player-mini .play-controls #playPause{width:36px;min-width:36px;height:39px}#playerCard.player-mini .mini-queue-toggle{width:31px;min-width:31px;height:35px;font-size:16px}}
 </style>
 
