@@ -335,11 +335,11 @@ function openLocalAudioDB(){
   request.onerror=()=>reject(request.error||new Error('باز کردن حافظه محلی ناموفق بود.'));
  });
 }
-async function saveLocalAudio(file){
+async function saveLocalAudio(file,stableId=null,sourceTrackId=null){
  const database=await openLocalAudioDB();
  return new Promise((resolve,reject)=>{
   const transaction=database.transaction('audio','readwrite');
-  transaction.objectStore('audio').put({id:[file.name,file.size,file.lastModified].join('|'),name:file.name,size:file.size,lastModified:file.lastModified,type:file.type,blob:file});
+  transaction.objectStore('audio').put({id:stableId||[file.name,file.size,file.lastModified].join('|'),sourceTrackId:sourceTrackId||null,name:file.name,size:file.size,lastModified:file.lastModified,type:file.type,blob:file});
   transaction.oncomplete=()=>{database.close();resolve();};
   transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره آهنگ ناموفق بود.'));};
   transaction.onabort=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره آهنگ لغو شد.'));};
@@ -366,7 +366,7 @@ async function deleteLocalAudio(id){
 async function restoreLocalAudio(){
  try{
   const saved=await readLocalAudio();
-  localTracks=saved.map(item=>({name:item.name,path:null,localFile:true,localKey:item.id,localUrl:URL.createObjectURL(item.blob),size:item.size,blob:item.blob}));
+  localTracks=saved.map(item=>({name:item.name,path:null,localFile:true,localKey:item.id,sourceTrackId:item.sourceTrackId||null,localUrl:URL.createObjectURL(item.blob),size:item.size,blob:item.blob}));
   document.getElementById('localAudioInfo').textContent=localTracks.length?localTracks.length+' آهنگ ذخیره‌شده در این گوشی':'هنوز آهنگی از گوشی اضافه نشده است.';
   document.getElementById('count').textContent=localTracks.length+' آهنگ';
  }catch(error){
@@ -450,7 +450,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   row.append(no,info,fav);
   if(!isLocal){
    const addLocal=document.createElement('button');addLocal.type='button';addLocal.className='fav add-local-btn';addLocal.innerHTML='<svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg>';addLocal.title='افزودن به پلی‌لیست شخصی';addLocal.setAttribute('aria-label','افزودن به پلی‌لیست شخصی');
-   addLocal.addEventListener('click',async event=>{event.stopPropagation();if(addLocal.disabled)return;addLocal.disabled=true;addLocal.classList.add('loading');addLocal.innerHTML='<span class="download-icon">⏳</span>';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key=[file.name,file.size,file.lastModified].join('|');await saveLocalAudio(file);localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,localUrl:URL.createObjectURL(blob),size:file.size,blob});document.getElementById('count').textContent=localTracks.length+' آهنگ';document.getElementById('localAudioInfo').textContent=localTracks.length+' آهنگ ذخیره‌شده در این گوشی';renderLocalTracks();addLocal.classList.remove('loading');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';showAppToast('به پلی‌لیست شخصی افزوده شد');}catch(error){addLocal.classList.remove('loading');addLocal.innerHTML='<span class="download-icon">!</span>';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
+   addLocal.addEventListener('click',async event=>{event.stopPropagation();if(addLocal.disabled)return;if(localTracks.some(track=>track.sourceTrackId===String(item.file.id)||track.name===item.file.name)){showAppToast('این آهنگ قبلاً به پلی‌لیست شخصی اضافه شده');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';return;}addLocal.disabled=true;addLocal.classList.add('loading');addLocal.innerHTML='<span class="download-icon">⏳</span>';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key='public-track:'+String(item.file.id||item.file.path||item.file.name);await saveLocalAudio(file,key,String(item.file.id||item.file.path||item.file.name));localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,sourceTrackId:String(item.file.id||item.file.path||item.file.name),localUrl:URL.createObjectURL(blob),size:file.size,blob});document.getElementById('count').textContent=localTracks.length+' آهنگ';document.getElementById('localAudioInfo').textContent=localTracks.length+' آهنگ ذخیره‌شده در این گوشی';renderLocalTracks();addLocal.classList.remove('loading');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';showAppToast('به پلی‌لیست شخصی افزوده شد');}catch(error){addLocal.classList.remove('loading');addLocal.innerHTML='<span class="download-icon">!</span>';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
    row.append(addLocal);
    if(item.file.id){
     const summary=reactionSummary.get(item.file.id)||{like:0,dislike:0};
