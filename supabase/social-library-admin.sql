@@ -2,6 +2,11 @@
 -- Run once in Supabase SQL Editor. Safe to re-run.
 
 alter table public.profiles add column if not exists email text;
+drop policy if exists "Profiles are readable by signed-in users" on public.profiles;
+drop policy if exists "Users can read their own profile" on public.profiles;
+create policy "Users can read their own profile"
+  on public.profiles for select to authenticated
+  using (id = auth.uid());
 create unique index if not exists profiles_username_ci_unique
   on public.profiles (lower(username));
 
