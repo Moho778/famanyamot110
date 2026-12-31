@@ -547,6 +547,21 @@ main{width:100%;max-width:none;margin:0;min-height:calc(100vh - 120px);padding:2
  main{margin:0;padding:16px 12px 24px}
 }
 </style>
+
+<style id="persistent-bottom-player-bar">
+/* Keep the compact player dock visible across all sections. */
+#playerCard.player-ready.player-mini{position:fixed!important;z-index:2500!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;height:76px!important;min-height:76px!important;max-height:76px!important;margin:0!important;padding:7px 14px calc(7px + env(safe-area-inset-bottom,0px))!important;border-radius:16px 16px 0 0!important;overflow:hidden!important;box-shadow:0 -5px 24px #0002!important}
+#playerCard.player-mini .play-controls #stopPlayback{display:grid;width:34px;height:36px;min-width:34px;order:4;color:var(--muted);font-size:13px}
+#playerCard.player-mini .play-controls #next{order:3}
+#playerCard.player-mini .play-controls #playPause{order:2}
+#playerCard.player-mini .play-controls #previous{order:1}
+#playerCard.player-mini .play-controls{gap:4px!important}
+body.has-player-dock{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:760px){
+ #playerCard.player-ready.player-mini{bottom:0!important;left:0!important;right:0!important;width:100%!important}
+ body.has-player-dock{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -596,7 +611,7 @@ main{width:100%;max-width:none;margin:0;min-height:calc(100vh - 120px);padding:2
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
 <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div></div>
-<div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="تصادفی" title="تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="مداحی قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="مداحی بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار">↻</button></div>
+<div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="تصادفی" title="تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="مداحی قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="مداحی بعدی">⏭</button><button class="control" id="stopPlayback" type="button" aria-label="توقف کامل پخش" title="توقف">■</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار">↻</button></div>
 <div class="pro-tools"><button class="tool-btn" id="queueToggle" type="button">☷ صف پخش</button><button class="tool-btn" id="sleepToggle" type="button">☾ تایمر خواب</button><button class="tool-btn" id="setAsToggle" type="button">⋯ بیشتر</button></div>
 <div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پایان مداحی</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
 <div class="player-extra" id="queuePanel" hidden><div class="queue-screen-head"><div><div class="queue-screen-kicker">اکنون در حال پخش</div><div class="extra-title">صف پخش <span id="queueCount"></span></div></div><button class="queue-close" id="queueClose" type="button" aria-label="بستن صف">✕</button></div><div class="queue-now" id="queueNow">هنوز مداحی پخش نمی‌شود</div><div class="queue-upnext">مداحی‌های بعدی</div><div id="queueList" class="queue-list"></div></div>
@@ -1252,6 +1267,7 @@ document.getElementById('shareCurrent').addEventListener('click',async()=>{if(!p
 function previousTrack(){if(!currentQueue.length||currentIndex<0)return;if(player.currentTime>3){player.currentTime=0;player.play().catch(()=>{});return;}if(currentIndex>0)playTrack(currentIndex-1,currentQueue);else if(repeatMode==='all')playTrack(currentQueue.length-1,currentQueue);else{player.currentTime=0;player.play().catch(()=>{});}}
 document.getElementById('previous').addEventListener('click',previousTrack);
 document.getElementById('next').addEventListener('click',nextTrack);
+document.getElementById('stopPlayback').addEventListener('click',()=>{player.pause();player.currentTime=0;updatePlayerProgress();document.getElementById('playPause').textContent='▶';document.getElementById('playerHint').textContent='پخش متوقف شد.';});
 document.getElementById('playPause').addEventListener('click',()=>{
  if(!player.src){if(currentQueue.length)playTrack(0,currentQueue);else if(localTracks.length)playTrack(0,localTracks);else if(tracks.length)playTrack(0,tracks);return;}
  if(player.paused)player.play().catch(()=>{});else player.pause();
