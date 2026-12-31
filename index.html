@@ -57,6 +57,34 @@ body.has-player-dock{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)
   .home-search{margin:0 0 10px}
   main{padding-top:10px;padding-bottom:12px}
 }
+/* Immersive maddahi player and reliable metadata presentation. */
+#playerCard.player-ready.player-expanded{background:linear-gradient(165deg,#310d17 0%,#18090d 52%,#090607 100%);color:#fff7ef;border-color:#572331;box-shadow:0 0 0 1px #5c2633 inset}
+#playerCard.player-expanded .pro-player-top{color:#d8b8b8;min-height:44px}
+#playerCard.player-expanded .player-source{color:#d6b1a9}
+#playerCard.player-expanded .player-view-toggle{background:#3a111d;border:1px solid #6b3040;color:#f6d8ad}
+#playerCard.player-expanded .pro-cover{width:min(72vw, min(46vh,420px));border-radius:24px;border:1px solid #71402e;background:#160b0d;box-shadow:0 16px 48px #0008}
+#playerCard.player-expanded .pro-cover:before{width:88%;border-color:#b78a4d66;box-shadow:0 0 0 9px #b78a4d12}
+#playerCard.player-expanded .pro-cover:after{width:72%;border-color:#d4a85a88}
+#playerCard.player-expanded .pro-track-info{text-align:center;margin:0 auto 12px;width:min(100%,560px)}
+#playerCard.player-expanded .now-title{font-size:clamp(21px,5vw,29px);white-space:normal;overflow:visible;text-overflow:clip;color:#fff}
+#playerCard.player-expanded .pro-subtitle{font-size:15px;color:#e4b75f}
+#playerCard.player-expanded .track-tags{font-size:12px;color:#d4b8aa}
+#playerCard.player-expanded .seek-bar{height:8px;background:linear-gradient(to right,#d4a85a 0%,#d4a85a var(--progress,0%),#70404a var(--progress,0%),#70404a 100%)}
+#playerCard.player-expanded .seek-bar::-webkit-slider-thumb{width:16px;height:16px;background:#fff;border-color:#d4a85a}
+#playerCard.player-expanded .time-row{color:#d9bfc0;font-size:12px}
+#playerCard.player-expanded .play-controls{justify-content:space-around;margin:clamp(12px,3vh,28px) 0}
+#playerCard.player-expanded .play-controls .control{color:#f3e7e1}
+#playerCard.player-expanded .play-controls .control.on{color:#e5b65b}
+#playerCard.player-expanded .play-controls .control.main{width:76px;height:76px;min-width:76px;background:#d92d45;color:#14080b;font-size:27px}
+#playerCard.player-expanded .pro-tools{border-color:#592632;background:transparent}
+#playerCard.player-expanded .tool-btn{color:#e4c9c8}
+#playerCard.player-expanded .player-extra{background:#210e14;border-color:#572331}
+#playerCard.player-expanded .extra-select,#playerCard.player-expanded .speed-select{background:#190a0e;border-color:#5b2a37;color:#fff}
+#playerCard.player-expanded .extra-action{background:#d4a85a;color:#1b0e08}
+#playerCard.player-expanded .volume-row{color:#d8b8b8}
+#playerCard.player-expanded .queue-item{background:#230e14;color:#fff;border-color:#51232f}
+#playerCard.player-expanded .queue-item.active{border-color:#d4a85a;background:#3a1520}
+@media(max-height:700px){#playerCard.player-expanded .pro-cover{width:min(54vw,34vh,300px);margin:8px auto 12px}#playerCard.player-expanded .play-controls{margin:8px 0}}
 /* Final responsive fixes: prevent horizontal page drift and give player overlays room. */
 html,body{width:100%;max-width:100%;overflow-x:clip}
 body{position:relative}
@@ -484,7 +512,7 @@ input[type="file"]::file-selector-button{
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="live-dot"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="صف پخش" title="صف پخش">☷</button></div>
+<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="live-dot"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="صف پخش" title="صف پخش">☷</button><button class="player-view-toggle" id="expandPlayerToggle" type="button" aria-label="باز کردن پخش‌کننده" title="پخش‌کننده تمام‌صفحه">⌃</button></div>
 <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور مداحی"></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
@@ -757,15 +785,18 @@ if('mediaSession'in navigator){
 function showTrackTags(tags,file){
  const first=(...values)=>values.map(tagText).find(value=>value.length>0)||'';
  const title=first(tags.title,tags.TIT2,tags['©nam'],file.title,cleanName(file.name));
- const topic=first(
-  tags.subject,tags.description,tags.TIT1,tags.TIT3,tags.subtitle,
-  tags.grouping,tags.contentGroup,tags.comment,tags.COMM,
-  tags.TXXX,tags.lyrics,tags.genre,tags['desc']
- );
+ const artist=first(tags.artist,tags.performer,tags.TPE1,tags['©ART'],tags.albumArtist,tags.TPE2);
+ const album=first(tags.album,tags.TALB,tags['©alb']);
+ const year=first(tags.year,tags.date,tags.TDRC,tags.TYER,tags['©day']);
+ const genre=first(tags.genre,tags.TCON);
+ const comment=first(tags.comment?.text,tags.comment,tags.COMM,tags.description,tags.TXXX);
+ const subtitle=[artist,album].filter(Boolean).join(' · ');
+ const detail=[genre?'سبک: '+genre:'',year?'سال: '+year:'',comment&&comment!==artist?'توضیح: '+comment:''].filter(Boolean).join('  |  ');
+ file.displayTitle=title;file.displayArtist=artist;file.displayAlbum=album;file.displayYear=year;file.displayGenre=genre;
  document.getElementById('nowPlaying').textContent=title;
  document.getElementById('miniTrackTitle').textContent=title;
- document.getElementById('playerSubtitle').textContent=topic;
- document.getElementById('trackTags').textContent=topic?'موضوع: '+topic:'';
+ document.getElementById('playerSubtitle').textContent=subtitle;
+ document.getElementById('trackTags').textContent=detail;
  const picture=tags.picture||tags.APIC||tags.covr;
  const cover=document.getElementById('coverArt');
  const miniCover=document.getElementById('miniCoverArt');
@@ -943,6 +974,12 @@ function nextTrack(){
  else if(repeatMode==='all')playTrack(0,currentQueue);
  else{player.pause();document.getElementById('playerHint').textContent='پخش این فهرست به پایان رسید.';}
 }
+const expandPlayerButton=document.getElementById('expandPlayerToggle');
+expandPlayerButton?.addEventListener('click',()=>{
+ const expanded=playerCard.classList.contains('player-expanded');
+ if(expanded){playerCard.classList.remove('player-expanded');playerCard.classList.add('player-mini');expandPlayerButton.textContent='⌃';expandPlayerButton.setAttribute('aria-label','باز کردن پخش‌کننده');}
+ else{playerCard.classList.remove('player-mini');playerCard.classList.add('player-expanded');expandPlayerButton.textContent='⌄';expandPlayerButton.setAttribute('aria-label','کوچک کردن پخش‌کننده');}
+});
 document.getElementById('search').addEventListener('input',renderLocalTracks);
 document.getElementById('publicSearch').addEventListener('input',renderTracks);
 document.querySelectorAll('.filter[data-filter]').forEach(button=>button.addEventListener('click',()=>{
