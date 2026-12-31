@@ -56,6 +56,31 @@ body.has-player-dock{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px)
   .home-search{margin:0 0 10px}
   main{padding-top:10px;padding-bottom:12px}
 }
+/* Final responsive fixes: prevent horizontal page drift and give player overlays room. */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{position:relative}
+main,.topbar,.bottom-nav{max-width:100%;min-width:0}
+#playerCard.player-expanded{left:0;right:0;width:100%;max-width:100%;padding-left:clamp(18px,5vw,36px);padding-right:clamp(18px,5vw,36px);overscroll-behavior:contain}
+#playerCard.player-expanded .pro-cover{width:min(76vw,420px);margin:clamp(16px,4vh,36px) auto}
+#playerCard.player-expanded .pro-track-info{text-align:center}
+#playerCard.player-expanded .now-title{font-size:clamp(19px,4.8vw,25px);line-height:1.55}
+#playerCard.player-expanded .pro-subtitle{font-size:14px}
+#playerCard.player-expanded .play-controls{gap:clamp(10px,3vw,20px);margin:16px 0}
+#playerCard.player-expanded .play-controls .control{width:48px;height:48px;min-width:48px;font-size:19px}
+#playerCard.player-expanded .play-controls .control.main{width:68px;height:68px;min-width:68px;font-size:25px}
+#playerCard #queuePanel{left:0;right:0;width:100%;max-width:100%;padding-left:clamp(20px,5vw,36px);padding-right:clamp(20px,5vw,36px);overscroll-behavior:contain}
+#playerCard .queue-screen-head .extra-title{font-size:25px}
+#playerCard .queue-now{padding:18px 16px;font-size:16px;line-height:1.8}
+#playerCard .queue-upnext{font-size:14px;margin-bottom:14px}
+#playerCard .queue-item{min-height:68px;padding:14px 16px;font-size:15px;border-radius:15px;gap:14px}
+#playerCard #queueList{gap:10px}
+@media(max-width:600px){
+ #playerCard.player-expanded{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+ #playerCard.player-expanded .pro-cover{width:min(78vw,360px);margin:clamp(12px,3vh,24px) auto}
+ #playerCard.player-expanded .play-controls .control{width:44px;height:44px;min-width:44px}
+ #playerCard.player-expanded .play-controls .control.main{width:62px;height:62px;min-width:62px}
+ #playerCard #queuePanel{padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+}
 /* Playlist drawers use the screen height; only the song list scrolls. */
 .plugin-panel{display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 .plugin-panel>.drawer-head{position:relative;top:auto;flex:0 0 auto;margin-bottom:10px}
