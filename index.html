@@ -1786,3 +1786,16 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
 #playerCard.player-mini .pro-cover,#playerCard.player-mini .pro-track-info,#playerCard.player-mini .pro-tools,#playerCard.player-mini .player-extra,#playerCard.player-mini .volume-row,#playerCard.player-mini .pro-player-bottom,#playerCard.player-mini #playerHint{display:none!important}
 @media(max-width:390px){#playerCard.player-mini{width:calc(100vw - 16px)!important;padding-left:8px!important;padding-right:8px!important}#playerCard.player-mini .pro-player-top{gap:1px!important}#playerCard.player-mini .mini-cover{flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}#playerCard.player-mini .mini-expand-toggle,#playerCard.player-mini .play-controls .control{flex-basis:32px!important;width:32px!important;min-width:32px!important}#playerCard.player-mini .play-controls #playPause{flex-basis:38px!important;width:38px!important;min-width:38px!important}#playerCard.player-mini .seek-area{padding-left:27px!important;padding-right:27px!important}}
 </style>
+
+<style id="faya-mini-player-single-row-fix">
+#playerCard.player-mini{position:relative!important}
+#playerCard.player-mini .pro-player-top{position:static!important}
+#playerCard.player-mini .mini-track-info{flex:0 1 auto!important;width:calc(100% - 190px)!important;max-width:calc(100% - 190px)!important}
+#playerCard.player-mini .mini-expand-toggle{position:absolute!important;left:122px!important;top:10px!important;z-index:2!important}
+#playerCard.player-mini .play-controls{position:absolute!important;left:8px!important;top:10px!important;z-index:2!important}
+@media(max-width:390px){
+ #playerCard.player-mini .mini-track-info{width:calc(100% - 174px)!important;max-width:calc(100% - 174px)!important}
+ #playerCard.player-mini .mini-expand-toggle{left:108px!important}
+ #playerCard.player-mini .play-controls{left:6px!important}
+}
+</style>
