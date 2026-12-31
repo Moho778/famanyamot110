@@ -237,6 +237,23 @@ main,.topbar,.bottom-nav{max-width:100%;min-width:0}
 </nav>
 
 <script>
+let appIssueShown=false;
+function reportAppIssue(error){
+ console.error('Faman app issue:',error);
+ if(appIssueShown)return;
+ appIssueShown=true;
+ const panel=document.createElement('div');
+ panel.setAttribute('role','alert');
+ panel.style.cssText='position:fixed;z-index:99999;top:12px;left:12px;right:12px;max-width:620px;margin:auto;padding:14px 16px;border:1px solid #b45309;border-radius:14px;background:#21170e;color:#fff;font:14px/1.8 system-ui;box-shadow:0 8px 32px #0008';
+ const message=document.createElement('div');
+ message.textContent='برنامه کامل راه‌اندازی نشد. برای تلاش دوباره، صفحه را تازه‌سازی کن.';
+ const retry=document.createElement('button');
+ retry.type='button';retry.textContent='تلاش دوباره';retry.style.cssText='margin-top:9px;padding:8px 16px;border:0;border-radius:9px;background:#f59e0b;color:#21170e;font-weight:700';
+ retry.addEventListener('click',()=>window.location.reload());
+ panel.append(message,retry);document.body.append(panel);
+}
+window.addEventListener('error',event=>reportAppIssue(event.error||event.message));
+window.addEventListener('unhandledrejection',event=>reportAppIssue(event.reason));
 (async()=>{
  if(!window.supabase){
   for(const src of ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2']){
@@ -932,8 +949,8 @@ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();ins
 installButton.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;installButton.style.display='none';});
 window.addEventListener('appinstalled',()=>{installButton.style.display='none';});
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(error=>console.warn('PWA registration:',error)));}
-restoreLocalAudio().then(()=>{renderLocalTracks();return loadTracks();});
-})();
+restoreLocalAudio().then(()=>{renderLocalTracks();return loadTracks();}).catch(reportAppIssue);
+})().catch(reportAppIssue);
 </script>
 <script>(function(){const themes=['night','light','muharram'],labels={night:'شب',light:'روشن',muharram:'محرم'},meta=document.querySelector('meta[name="theme-color"]'),button=document.getElementById('themeToggle');function applyTheme(theme){if(!themes.includes(theme))theme='night';document.documentElement.dataset.theme=theme;if(meta)meta.setAttribute('content',theme==='light'?'#f7f1e6':theme==='muharram'?'#0d0708':'#0b0908');if(button){button.title='پوسته: '+labels[theme];button.setAttribute('aria-label','پوسته فعلی '+labels[theme]+'؛ برای تغییر لمس کن');}try{localStorage.setItem('faman-theme',theme);}catch(_){}}let saved='night';try{saved=localStorage.getItem('faman-theme')||'night';}catch(_){}applyTheme(saved);button?.addEventListener('click',()=>{const current=document.documentElement.dataset.theme||'night';applyTheme(themes[(themes.indexOf(current)+1)%themes.length]);});const activate=id=>document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.id===id));const homeSearch=document.getElementById('homeSearch');homeSearch?.addEventListener('input',()=>{const value=homeSearch.value;const local=document.getElementById('search'),publicInput=document.getElementById('publicSearch');if(local){local.value=value;local.dispatchEvent(new Event('input',{bubbles:true}));}if(publicInput){publicInput.value=value;publicInput.dispatchEvent(new Event('input',{bubbles:true}));}});homeSearch?.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('publicToggle').click();});document.getElementById('homePersonalAction')?.addEventListener('click',()=>document.getElementById('personalToggle').click());document.getElementById('homePublicAction')?.addEventListener('click',()=>document.getElementById('publicToggle').click());document.getElementById('bottomHome')?.addEventListener('click',()=>{activate('bottomHome');if(typeof closePlugins==='function')closePlugins();});document.getElementById('bottomSaved')?.addEventListener('click',()=>{activate('bottomSaved');document.getElementById('personalToggle').click();document.querySelector('.filter[data-filter="favorites"]')?.click();});document.getElementById('bottomSend')?.addEventListener('click',()=>{activate('bottomSend');document.getElementById('adminToggle').click();const signedInPanel=document.getElementById('signedInPanel'),target=signedInPanel?.hidden?document.getElementById('authEmail'):document.getElementById('submissionTitle');target?.focus({preventScroll:true});target?.scrollIntoView({block:'center',behavior:'smooth'});});document.getElementById('personalToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('publicToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('adminToggle')?.addEventListener('click',()=>activate('bottomSend'));})();</script>
 </body>
