@@ -1,5 +1,5 @@
-const CACHE_NAME = "faman-yamat-pwa-v32";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./brand-art.webp"];
+const CACHE_NAME = "faman-yamat-pwa-v33";
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
