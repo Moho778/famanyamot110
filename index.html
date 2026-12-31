@@ -51,8 +51,18 @@ main{max-width:980px;margin:0 auto;padding:10px 18px}
 .track-info{min-width:0;flex:1}
 .track-name{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track-meta{font-size:10px;color:var(--muted);margin-top:5px}
-.fav{border:0;background:transparent;color:#887967;font-size:20px;padding:5px}
-.fav.on{color:#e6b75d}
+.fav{border:1px solid #ffffff14;background:#24201d;color:#c9b9a5;font-size:18px;padding:7px 9px;border-radius:11px;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:background .18s,border-color .18s,transform .18s}
+.fav:active{transform:scale(.92)}
+.fav.on{color:#ff8269;background:#3a211e;border-color:#a84b3c}
+.fav:disabled{opacity:.65;cursor:wait}
+.add-local-btn{color:#ffd2a0;background:linear-gradient(145deg,#49301f,#30231b);border-color:#765137;min-width:42px}
+.add-local-btn.done{color:#9fe0ad;background:#1d3326;border-color:#376b47}
+.add-local-btn .download-icon{width:18px;height:18px;display:block}
+.add-local-btn.loading .download-icon{animation:download-pulse .8s ease-in-out infinite}
+@keyframes download-pulse{0%,100%{opacity:.45;transform:translateY(-2px)}50%{opacity:1;transform:translateY(2px)}}
+#appToast{position:fixed;z-index:9999;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#203528;border:1px solid #477b55;color:#e5ffeb;padding:12px 18px;border-radius:14px;box-shadow:0 12px 35px #0008;font-size:13px;font-weight:700;display:flex;align-items:center;gap:9px;transition:opacity .25s,transform .25s;max-width:calc(100vw - 32px);white-space:nowrap}
+#appToast.show{opacity:1;transform:translate(-50%,0)}
+#appToast .toast-check{width:23px;height:23px;border-radius:50%;background:#315c3c;display:grid;place-items:center;color:#b8f5c5}
 .empty{padding:30px 10px;text-align:center;color:var(--muted);font-size:12px;line-height:2}
 .player-card{position:sticky;top:12px}
 .cover{height:170px;border-radius:16px;background:radial-gradient(circle at 50% 43%,#8d5c28 0,#422719 25%,#1a120d 66%);border:1px solid #5a4025;display:grid;place-items:center;position:relative;overflow:hidden;margin-bottom:16px}
@@ -379,6 +389,14 @@ const cleanName=name=>String(name).split('/').pop().replace(/^\d+-/,'').replace(
 const displayName=file=>file.title||cleanName(file.name);
 const favoriteKey=file=>file.localFile?'local:'+file.localKey:'public:'+(file.path||file.name);
 function saveFavorites(){try{localStorage.setItem('faman-favorites',JSON.stringify([...favorites]));}catch(_){}}
+function showAppToast(text){
+ let toast=document.getElementById('appToast');
+ if(!toast){toast=document.createElement('div');toast.id='appToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast);}
+ toast.innerHTML='<span class="toast-check">✓</span><span>'+escapeHtml(text)+'</span>';
+ toast.classList.add('show');
+ clearTimeout(showAppToast.timer);
+ showAppToast.timer=setTimeout(()=>toast.classList.remove('show'),3000);
+}
 function message(text){document.getElementById('status').textContent=text;}
 async function loadTracks(){
  document.getElementById('publicCount').textContent='در حال دریافت…';
@@ -431,13 +449,13 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   fav.addEventListener('click',event=>{event.stopPropagation();if(favorites.has(key))favorites.delete(key);else favorites.add(key);saveFavorites();renderTracks();renderLocalTracks();});
   row.append(no,info,fav);
   if(!isLocal){
-   const addLocal=document.createElement('button');addLocal.type='button';addLocal.className='fav';addLocal.textContent='⬇';addLocal.title='افزودن فایل به موسیقی شخصی این گوشی';addLocal.setAttribute('aria-label','افزودن به موسیقی شخصی');
-   addLocal.addEventListener('click',async event=>{event.stopPropagation();addLocal.disabled=true;addLocal.textContent='…';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key=[file.name,file.size,file.lastModified].join('|');await saveLocalAudio(file);localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,localUrl:URL.createObjectURL(blob),size:file.size,blob});document.getElementById('count').textContent=localTracks.length+' آهنگ';document.getElementById('localAudioInfo').textContent=localTracks.length+' آهنگ ذخیره‌شده در این گوشی';renderLocalTracks();addLocal.textContent='✓';}catch(error){addLocal.textContent='!';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
+   const addLocal=document.createElement('button');addLocal.type='button';addLocal.className='fav add-local-btn';addLocal.innerHTML='<svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg>';addLocal.title='افزودن به پلی‌لیست شخصی';addLocal.setAttribute('aria-label','افزودن به پلی‌لیست شخصی');
+   addLocal.addEventListener('click',async event=>{event.stopPropagation();if(addLocal.disabled)return;addLocal.disabled=true;addLocal.classList.add('loading');addLocal.innerHTML='<span class="download-icon">⏳</span>';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key=[file.name,file.size,file.lastModified].join('|');await saveLocalAudio(file);localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,localUrl:URL.createObjectURL(blob),size:file.size,blob});document.getElementById('count').textContent=localTracks.length+' آهنگ';document.getElementById('localAudioInfo').textContent=localTracks.length+' آهنگ ذخیره‌شده در این گوشی';renderLocalTracks();addLocal.classList.remove('loading');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';showAppToast('به پلی‌لیست شخصی افزوده شد');}catch(error){addLocal.classList.remove('loading');addLocal.innerHTML='<span class="download-icon">!</span>';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
    row.append(addLocal);
    if(item.file.id){
     const summary=reactionSummary.get(item.file.id)||{like:0,dislike:0};
     for(const kind of ['like','dislike']){
-     const vote=document.createElement('button');vote.type='button';vote.className='fav'+(reactionMine.get(item.file.id)===kind?' on':'');vote.textContent=(kind==='like'?'👍 ':'👎 ')+summary[kind];vote.title=kind==='like'?'پسندیدم':'نپسندیدم';
+     const vote=document.createElement('button');vote.type='button';vote.className='fav reaction-btn'+(reactionMine.get(item.file.id)===kind?' on':'');vote.innerHTML='<span aria-hidden="true">'+(kind==='like'?'♥':'♡')+'</span><span>'+summary[kind]+'</span>';vote.title=kind==='like'?'پسندیدم':'نپسندیدم';vote.setAttribute('aria-label',vote.title+' '+summary[kind]);
      vote.addEventListener('click',async event=>{event.stopPropagation();vote.disabled=true;try{const previous=reactionMine.get(item.file.id);if(previous===kind){const result=await db.from('track_reactions').delete().eq('track_id',item.file.id).eq('visitor_id',reactionVisitorId);if(result.error)throw result.error;}else{const result=await db.from('track_reactions').upsert({track_id:item.file.id,visitor_id:reactionVisitorId,user_id:currentUserId,reaction:kind},{onConflict:'track_id,visitor_id'});if(result.error)throw result.error;}await loadTracks();}catch(error){document.getElementById('playerHint').textContent='ثبت رأی ناموفق بود: '+error.message;}finally{vote.disabled=false;}});
      row.append(vote);
     }
