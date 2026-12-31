@@ -514,6 +514,19 @@ input[type="file"]::file-selector-button{
  #publicContent .track>.reaction-btn span:last-child{font-size:11px}
 }
 </style>
+<style id="mobile-navigation-dock">
+/* Mobile navigation menu and persistent mini-player dock. */
+@media(max-width:760px){
+  #sideNav{top:calc(68px + env(safe-area-inset-top,0px) + 8px);right:10px;left:auto;bottom:auto;width:min(290px,calc(100vw - 20px));max-height:calc(100dvh - 150px);height:auto;padding:12px;gap:5px;border:1px solid var(--edge);border-radius:18px;background:var(--card);box-shadow:0 18px 48px #0003;overflow-y:auto;transform:translateY(-8px) scale(.98);transform-origin:top right;opacity:0;visibility:hidden;transition:transform .18s ease,opacity .18s ease,visibility .18s ease}
+  #sideNav.mobile-open{transform:translateY(0) scale(1);opacity:1;visibility:visible}
+  #sideNav .side-nav-brand{padding:7px 10px 12px;font-size:17px}
+  #sideNav .side-nav-label{padding:11px 10px 4px}
+  #sideNav .side-nav-item{min-height:46px;border-radius:12px}
+  #drawerBackdrop{background:#160f0a55;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  #playerCard.player-ready.player-mini{bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;width:calc(100vw - 20px);max-width:680px;box-shadow:0 10px 35px #0003}
+  body.has-player-dock{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -1481,14 +1494,3 @@ restoreLocalAudio().then(()=>{renderLocalTracks();renderPlayHistory();return loa
 <script>(function(){const themes=['night','light','muharram'],labels={night:'شب',light:'روشن',muharram:'محرم'},meta=document.querySelector('meta[name="theme-color"]'),button=document.getElementById('themeToggle');function applyTheme(theme){if(!themes.includes(theme))theme='night';document.documentElement.dataset.theme=theme;if(meta)meta.setAttribute('content',theme==='light'?'#f7f1e6':theme==='muharram'?'#0d0708':'#0b0908');if(button){button.title='پوسته: '+labels[theme];button.setAttribute('aria-label','پوسته فعلی '+labels[theme]+'؛ برای تغییر لمس کن');}try{localStorage.setItem('faman-theme',theme);}catch(_){}}let saved='night';try{saved=localStorage.getItem('faman-theme')||'night';}catch(_){}applyTheme(saved);button?.addEventListener('click',()=>{const current=document.documentElement.dataset.theme||'night';applyTheme(themes[(themes.indexOf(current)+1)%themes.length]);});const activate=id=>document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.id===id));const homeSearch=document.getElementById('homeSearch');homeSearch?.addEventListener('input',()=>{const value=homeSearch.value;const local=document.getElementById('search'),publicInput=document.getElementById('publicSearch');if(local){local.value=value;local.dispatchEvent(new Event('input',{bubbles:true}));}if(publicInput){publicInput.value=value;publicInput.dispatchEvent(new Event('input',{bubbles:true}));}});homeSearch?.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('publicToggle').click();});document.getElementById('homePersonalAction')?.addEventListener('click',()=>document.getElementById('personalToggle').click());document.getElementById('homePublicAction')?.addEventListener('click',()=>document.getElementById('publicToggle').click());document.getElementById('bottomHome')?.addEventListener('click',()=>{activate('bottomHome');if(typeof closePlugins==='function')closePlugins();});document.getElementById('bottomSaved')?.addEventListener('click',()=>{activate('bottomSaved');document.getElementById('personalToggle').click();document.querySelector('.filter[data-filter="favorites"]')?.click();});document.getElementById('bottomSend')?.addEventListener('click',()=>{activate('bottomSend');document.getElementById('adminToggle').click();const signedInPanel=document.getElementById('signedInPanel'),target=signedInPanel?.hidden?document.getElementById('authEmail'):document.getElementById('submissionTitle');target?.focus({preventScroll:true});target?.scrollIntoView({block:'center',behavior:'smooth'});});document.getElementById('personalToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('publicToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('adminToggle')?.addEventListener('click',()=>activate('bottomSend'));})();</script>
 </body>
 </html>
-/* Telegram-like compact mobile section menu and persistent mini-player dock. */
-@media(max-width:760px){
- #sideNav{top:calc(68px + env(safe-area-inset-top,0px) + 8px);right:10px;left:auto;bottom:auto;width:min(290px,calc(100vw - 20px));max-height:calc(100dvh - 150px);height:auto;padding:12px;gap:5px;border:1px solid var(--edge);border-radius:18px;background:var(--card);box-shadow:0 18px 48px #0003;overflow-y:auto;transform:translateY(-8px) scale(.98);transform-origin:top right;opacity:0;visibility:hidden;transition:transform .18s ease,opacity .18s ease,visibility .18s ease}
- #sideNav.mobile-open{transform:translateY(0) scale(1);opacity:1;visibility:visible}
- #sideNav .side-nav-brand{padding:7px 10px 12px;font-size:17px}
- #sideNav .side-nav-label{padding:11px 10px 4px}
- #sideNav .side-nav-item{min-height:46px;border-radius:12px}
- #drawerBackdrop{background:#160f0a55;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
- #playerCard.player-ready.player-mini{bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;width:calc(100vw - 20px);max-width:680px;box-shadow:0 10px 35px #0003}
- body.has-player-dock{padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
-}
