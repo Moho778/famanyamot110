@@ -255,7 +255,9 @@ const PUBLIC_KEY='sb_publishable_DqiZn1hvKNJPIjw46NEekA_hMqJ4lvF';
 const BUCKET='newbucket';
 const PUBLIC_BUCKET='tracks';
 const FUNCTION_URL=PROJECT_URL+'/functions/v1/admin-upload';
-const db=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+const authMemoryStorage=new Map();
+const authStorage={getItem(key){try{const value=window.localStorage.getItem(key);if(value!==null)return value;}catch(_){}return authMemoryStorage.has(key)?authMemoryStorage.get(key):null;},setItem(key,value){const text=String(value);authMemoryStorage.set(key,text);try{window.localStorage.setItem(key,text);}catch(_){}},removeItem(key){authMemoryStorage.delete(key);try{window.localStorage.removeItem(key);}catch(_){}}};
+const db=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:authStorage}});
 const LOCAL_DB_NAME='faman-yamat-local-audio';
 const LOCAL_DB_VERSION=1;
 function openLocalAudioDB(){
