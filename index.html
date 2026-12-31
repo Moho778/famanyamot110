@@ -630,11 +630,11 @@ body.has-player-dock{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px)
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><div class="mini-track-info" id="miniTrackInfo"><span id="miniTrackTitle"></span><span id="miniTrackArtist"></span></div><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt="کاور مداحی"><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button></div>
+<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><div class="mini-track-info" id="miniTrackInfo"><span id="miniTrackTitle"></span><span id="miniTrackArtist"></span></div><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt="کاور مداحی"><button class="mini-expand-toggle" id="miniExpandToggle" type="button" aria-label="باز کردن پخش‌کننده" title="باز کردن پخش‌کننده">⌃</button><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button></div>
 <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./brand-art.webp?v=2" alt="کاور مداحی"></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
-<div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div></div>
+<div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div><div class="mini-time-row"><span id="miniElapsedTime">0:00</span><span id="miniDurationTime">0:00</span></div></div>
 <div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="تصادفی" title="تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="مداحی قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="مداحی بعدی">⏭</button><button class="control" id="stopPlayback" type="button" aria-label="توقف کامل پخش" title="توقف">■</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار">↻</button></div>
 <div class="pro-tools"><button class="tool-btn" id="queueToggle" type="button">☷ صف پخش</button><button class="tool-btn" id="sleepToggle" type="button">☾ تایمر خواب</button><button class="tool-btn" id="setAsToggle" type="button">⋯ بیشتر</button></div>
 <div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پایان مداحی</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
@@ -1156,6 +1156,7 @@ function updatePlayerProgress(){
  seekBar.style.setProperty('--progress',(duration?current/duration*100:0)+'%');
  totalTimeLabel.textContent='مدت کل: '+formatPlayerTime(duration);
  remainingTimeLabel.textContent='مانده: '+formatPlayerTime(remaining);
+ const miniElapsed=document.getElementById('miniElapsedTime'),miniDuration=document.getElementById('miniDurationTime'); if(miniElapsed)miniElapsed.textContent=formatPlayerTime(current); if(miniDuration)miniDuration.textContent=formatPlayerTime(duration);
 }
 seekBar.addEventListener('input',()=>{
  if(player.duration){player.currentTime=(Number(seekBar.value)/1000)*player.duration;updatePlayerProgress();}
@@ -1239,6 +1240,7 @@ if(savedSleepDeadline>0){
 function openPlayerQueue(){document.getElementById('sleepPanel').hidden=true;document.getElementById('setAsPanel').hidden=true;document.getElementById('queuePanel').hidden=false;renderQueue();}
 document.getElementById('queueToggle').addEventListener('click',()=>{if(!document.getElementById('queuePanel').hidden){document.getElementById('queuePanel').hidden=true;return;}openPlayerQueue();});
 document.getElementById('miniQueueToggle').addEventListener('click',event=>{event.stopPropagation();openPlayerQueue();});
+document.getElementById('miniExpandToggle')?.addEventListener('click',event=>{event.stopPropagation();if(playerCard.classList.contains('player-mini'))closePlugins();});
 // استاندارد مینی‌پلیر: لمس بدنه/کاور/نام قطعه، نمای کامل را باز می‌کند؛ کنترل‌ها مستقل می‌مانند.
 playerCard.addEventListener('click',event=>{
  if(!playerCard.classList.contains('player-mini'))return;
@@ -1758,4 +1760,29 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
  #playerCard.player-ready.player-mini{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
 }
 @media(min-width:761px){.bottom-nav{display:none!important}}
+</style>
+
+<style id="faya-mini-player-compose-inspired">
+/* Mini-player adapted from the supplied FayaMiniPlayer Compose design. */
+#playerCard.player-mini{direction:rtl!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;width:min(620px,calc(100vw - 24px))!important;height:88px!important;min-height:88px!important;max-height:88px!important;padding:7px 12px 5px!important;margin:0 auto!important;border:0!important;border-radius:22px!important;background:#2A1C20!important;box-shadow:0 10px 28px #0005!important;overflow:hidden!important;gap:0!important}
+#playerCard.player-mini .pro-player-top{display:flex!important;flex:0 0 47px!important;flex-direction:row!important;align-items:center!important;gap:4px!important;width:100%!important;min-width:0!important;margin:0!important;order:0!important}
+#playerCard.player-mini .player-source,#playerCard.player-mini .audio-visualizer,#playerCard.player-mini .mini-queue-toggle{display:none!important}
+#playerCard.player-mini .mini-cover{order:0!important;display:block!important;flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;max-height:42px!important;object-fit:cover!important;border-radius:10px!important;background:#45363a!important}
+#playerCard.player-mini .mini-track-info{order:1!important;display:flex!important;flex:1 1 auto!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;max-width:none!important;margin:0 4px!important;text-align:right!important;gap:1px!important}
+#playerCard.player-mini #miniTrackTitle{display:block!important;color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:1.45!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#playerCard.player-mini #miniTrackArtist{display:block!important;color:#A89A9D!important;font-size:10px!important;font-weight:400!important;line-height:1.35!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#playerCard.player-mini .mini-expand-toggle,#playerCard.player-mini .play-controls .control{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#A89A9D!important;font-size:22px!important}
+#playerCard.player-mini .mini-expand-toggle{order:2!important;font-size:25px!important;font-weight:500!important}
+#playerCard.player-mini .play-controls{order:3!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:0!important;margin:0!important;padding:0!important}
+#playerCard.player-mini .play-controls #previous{order:3!important}
+#playerCard.player-mini .play-controls #playPause{order:2!important;flex-basis:40px!important;width:40px!important;min-width:40px!important;height:40px!important;border-radius:50%!important;background:#E63946!important;color:#2A1C20!important;font-size:20px!important}
+#playerCard.player-mini .play-controls #next{order:1!important}
+#playerCard.player-mini .play-controls #shuffle,#playerCard.player-mini .play-controls #stopPlayback,#playerCard.player-mini .play-controls #repeat{display:none!important}
+#playerCard.player-mini .seek-area{order:1!important;display:block!important;position:relative!important;flex:0 0 27px!important;width:100%!important;height:27px!important;min-height:27px!important;margin:0!important;padding:0 31px!important;box-sizing:border-box!important}
+#playerCard.player-mini .seek-area .seek-bar{display:block!important;width:100%!important;height:26px!important;margin:0!important;padding:0!important;accent-color:#7D7175!important;cursor:pointer!important}
+#playerCard.player-mini .seek-area .time-row{display:none!important}
+#playerCard.player-mini .mini-time-row{position:absolute!important;inset:0 0 auto!important;height:26px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;color:#A89A9D!important;font-size:10px!important;line-height:1!important;pointer-events:none!important;direction:ltr!important}
+#playerCard.player-mini .mini-time-row span{min-width:27px!important;text-align:center!important}
+#playerCard.player-mini .pro-cover,#playerCard.player-mini .pro-track-info,#playerCard.player-mini .pro-tools,#playerCard.player-mini .player-extra,#playerCard.player-mini .volume-row,#playerCard.player-mini .pro-player-bottom,#playerCard.player-mini #playerHint{display:none!important}
+@media(max-width:390px){#playerCard.player-mini{width:calc(100vw - 16px)!important;padding-left:8px!important;padding-right:8px!important}#playerCard.player-mini .pro-player-top{gap:1px!important}#playerCard.player-mini .mini-cover{flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}#playerCard.player-mini .mini-expand-toggle,#playerCard.player-mini .play-controls .control{flex-basis:32px!important;width:32px!important;min-width:32px!important}#playerCard.player-mini .play-controls #playPause{flex-basis:38px!important;width:38px!important;min-width:38px!important}#playerCard.player-mini .seek-area{padding-left:27px!important;padding-right:27px!important}}
 </style>
