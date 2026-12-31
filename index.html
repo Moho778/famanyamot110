@@ -697,16 +697,16 @@ body.has-player-dock{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px)
 </main>
 <nav class="bottom-nav" aria-label="ناوبری اصلی">
 <button class="nav-item active" id="bottomHome" type="button" aria-label="خانه">
- <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/></svg></span><span>خانه</span>
+ <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg></span><span>خانه</span>
 </button>
 <button class="nav-item" id="bottomPlaylist" type="button" aria-label="پلی‌لیست">
- <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8h6"/><path d="M16 16h6"/><path d="M4 18V5l12-2v13"/><circle cx="4" cy="18" r="2"/><circle cx="16" cy="16" r="2"/></svg></span><span>پلی‌لیست</span>
+ <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><path d="M3 5h3M3 9h3"/></svg></span><span>پلی‌لیست</span>
 </button>
 <button class="nav-item" id="bottomLibrary" type="button" aria-label="کتابخانه">
- <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg></span><span>کتابخانه</span>
+ <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M8 6h8M8 10h8"/></svg></span><span>کتابخانه</span>
 </button>
 <button class="nav-item" id="bottomSettings" type="button" aria-label="تنظیمات">
- <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M2 14h4"/><path d="M10 8h4"/><path d="M18 16h4"/></svg></span><span>تنظیمات</span>
+ <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg></span><span>تنظیمات</span>
 </button>
 </nav>
 
@@ -1913,4 +1913,39 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
  .bottom-nav .nav-item:active .nav-icon-wrap{transform:scale(.94)!important}
  .bottom-nav .nav-item>span:last-child{font-size:12px!important;font-weight:550!important;letter-spacing:0!important}
 }
+</style>
+
+<style id="unified-premium-navigation-v2">
+@media(max-width:760px){
+ .bottom-nav{
+  height:calc(76px + env(safe-area-inset-bottom,0px))!important;
+  min-height:calc(76px + env(safe-area-inset-bottom,0px))!important;
+  padding:5px 12px calc(5px + env(safe-area-inset-bottom,0px))!important;
+  background:#1E1417!important;
+ }
+ .bottom-nav .nav-item{
+  height:64px!important;min-height:64px!important;gap:3px!important;
+  color:#A89A9D!important;font-size:11px!important;font-weight:600!important;
+ }
+ .bottom-nav .nav-icon-wrap{
+  width:54px!important;height:32px!important;border-radius:12px!important;
+  background:transparent!important;transition:background .2s ease,transform .2s ease!important;
+ }
+ .bottom-nav .nav-icon-wrap svg{
+  width:25px!important;height:25px!important;fill:none!important;stroke:currentColor!important;
+  stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+ }
+ .bottom-nav .nav-item.active{color:#E0B65C!important}
+ .bottom-nav .nav-item.active .nav-icon-wrap{background:#38291C!important;transform:none!important}
+ .bottom-nav .nav-item>span:last-child{font-size:11px!important;font-weight:600!important}
+ .bottom-nav .nav-item:active .nav-icon-wrap{transform:scale(.94)!important}
+ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+ body.has-player-dock{padding-bottom:calc(172px + env(safe-area-inset-bottom,0px))!important}
+ #playerCard.player-ready.player-mini{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+}
+/* One consistent gold accent across navigation and player controls. */
+#playerCard .play-controls #playPause,
+#playerCard.player-mini .play-controls #playPause{background:#E0B65C!important;color:#1E1417!important}
+#playerCard .play-controls #playPause svg,
+#playerCard .play-controls #playPause i{color:#1E1417!important;fill:currentColor!important}
 </style>
