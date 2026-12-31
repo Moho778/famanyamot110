@@ -1021,7 +1021,8 @@ document.getElementById('startSleep').addEventListener('click',()=>{
  document.getElementById('sleepStatus').textContent='پخش تا '+m+' دقیقه دیگر ادامه دارد.';
  checkSleepTimer();
 });
-const savedSleepDeadline=Number(localStorage.getItem('faman-sleep-deadline')||0);
+let savedSleepDeadline=0;
+try{savedSleepDeadline=Number(localStorage.getItem('faman-sleep-deadline')||0);}catch(_){}
 if(savedSleepDeadline>0){
  sleepEndsAt=savedSleepDeadline;
  const remaining=Math.max(0,Math.ceil((savedSleepDeadline-Date.now())/60000));
