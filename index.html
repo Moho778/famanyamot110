@@ -363,7 +363,7 @@ function syncSystemPlaybackState(){
 }
 if('mediaSession'in navigator){
  const actions={
-  play:()=>player.play().catch(()=>{}),
+  play:()=>{if(!player.src&&currentQueue.length)playTrack(Math.max(0,currentIndex),currentQueue);else player.play().catch(()=>{});},
   pause:()=>player.pause(),
   previoustrack:()=>previousTrack(),
   nexttrack:()=>nextTrack(),
@@ -613,7 +613,9 @@ player.addEventListener('timeupdate',updatePlayerProgress);
 player.addEventListener('loadedmetadata',updatePlayerProgress);
 player.addEventListener('durationchange',updatePlayerProgress);
 player.addEventListener('timeupdate',syncSystemPlaybackState);
-player.addEventListener('play',syncSystemPlaybackState);
+player.addEventListener('play',()=>{updateSystemMediaMetadata();syncSystemPlaybackState();});
+player.addEventListener('loadedmetadata',syncSystemPlaybackState);
+player.addEventListener('playing',()=>{updateSystemMediaMetadata();syncSystemPlaybackState();});
 player.addEventListener('pause',syncSystemPlaybackState);
 player.addEventListener('ended',syncSystemPlaybackState);
 player.addEventListener('ratechange',syncSystemPlaybackState);
