@@ -368,6 +368,8 @@ const list=document.getElementById('trackList');
 const publicList=document.getElementById('publicTrackList');
 let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',shuffleMode=false,repeatMode='off';
 let currentUserId=null;
+let reactionVisitorId=localStorage.getItem('faman-reaction-visitor');
+if(!reactionVisitorId){reactionVisitorId=crypto.randomUUID();localStorage.setItem('faman-reaction-visitor',reactionVisitorId);}
 let reactionSummary=new Map();
 let reactionMine=new Map();
 let sleepTimerId=null,sleepEndsAt=0;
@@ -386,7 +388,7 @@ async function loadTracks(){
   storage.list('',{limit:500,sortBy:{column:'name',order:'asc'}}),
   storage.list('approved',{limit:500,sortBy:{column:'name',order:'asc'}}),
   db.from('tracks').select('id,title,storage_path').eq('status','approved').order('created_at',{ascending:false}),
-  db.from('track_reactions').select('track_id,user_id,reaction')
+  db.from('track_reactions').select('track_id,visitor_id,reaction')
  ]);
  if(rootResult.error){publicList.innerHTML='<div class="empty">دریافت آرشیو ناموفق بود.<br>'+escapeHtml(rootResult.error.message)+'</div>';document.getElementById('publicCount').textContent='خطا در دریافت';return;}
  if(tableResult.error){publicList.innerHTML='<div class="empty">دریافت آثار ثبت‌شده ناموفق بود.<br>'+escapeHtml(tableResult.error.message)+'</div>';document.getElementById('publicCount').textContent='خطا در دریافت';return;}
@@ -404,7 +406,7 @@ async function loadTracks(){
  }
  tracks=[...byPath.values()];
  reactionSummary=new Map();reactionMine=new Map();
- if(!reactionResult.error){for(const vote of (reactionResult.data||[])){const entry=reactionSummary.get(vote.track_id)||{like:0,dislike:0};entry[vote.reaction]++;reactionSummary.set(vote.track_id,entry);if(vote.user_id===currentUserId)reactionMine.set(vote.track_id,vote.reaction);}}
+ if(!reactionResult.error){for(const vote of (reactionResult.data||[])){const entry=reactionSummary.get(vote.track_id)||{like:0,dislike:0};entry[vote.reaction]++;reactionSummary.set(vote.track_id,entry);if(vote.visitor_id===reactionVisitorId)reactionMine.set(vote.track_id,vote.reaction);}}
  document.getElementById('publicCount').textContent=tracks.length+' اثر';
  renderTracks();
 }
@@ -436,7 +438,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
     const summary=reactionSummary.get(item.file.id)||{like:0,dislike:0};
     for(const kind of ['like','dislike']){
      const vote=document.createElement('button');vote.type='button';vote.className='fav'+(reactionMine.get(item.file.id)===kind?' on':'');vote.textContent=(kind==='like'?'👍 ':'👎 ')+summary[kind];vote.title=kind==='like'?'پسندیدم':'نپسندیدم';
-     vote.addEventListener('click',async event=>{event.stopPropagation();if(!currentUserId){document.getElementById('playerHint').textContent='برای ثبت رأی ابتدا وارد حساب شو.';return;}vote.disabled=true;try{const previous=reactionMine.get(item.file.id);if(previous===kind){const result=await db.from('track_reactions').delete().eq('track_id',item.file.id).eq('user_id',currentUserId);if(result.error)throw result.error;}else{const result=await db.from('track_reactions').upsert({track_id:item.file.id,user_id:currentUserId,reaction:kind},{onConflict:'track_id,user_id'});if(result.error)throw result.error;}await loadTracks();}catch(error){document.getElementById('playerHint').textContent='ثبت رأی ناموفق بود: '+error.message;}finally{vote.disabled=false;}});
+     vote.addEventListener('click',async event=>{event.stopPropagation();vote.disabled=true;try{const previous=reactionMine.get(item.file.id);if(previous===kind){const result=await db.from('track_reactions').delete().eq('track_id',item.file.id).eq('visitor_id',reactionVisitorId);if(result.error)throw result.error;}else{const result=await db.from('track_reactions').upsert({track_id:item.file.id,visitor_id:reactionVisitorId,user_id:currentUserId,reaction:kind},{onConflict:'track_id,visitor_id'});if(result.error)throw result.error;}await loadTracks();}catch(error){document.getElementById('playerHint').textContent='ثبت رأی ناموفق بود: '+error.message;}finally{vote.disabled=false;}});
      row.append(vote);
     }
    }
