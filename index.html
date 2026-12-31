@@ -339,6 +339,40 @@ function tagText(value){
  }
  return '';
 }
+
+function updateSystemMediaMetadata(file=currentQueue[currentIndex]){
+ if(!('mediaSession'in navigator)||!file)return;
+ const title=document.getElementById('nowPlaying')?.textContent||displayName(file);
+ const artist=document.getElementById('playerSubtitle')?.textContent||'فمن یمت';
+ const artwork=document.getElementById('coverArt')?.src||new URL('./icon.svg',location.href).href;
+ try{
+  navigator.mediaSession.metadata=new MediaMetadata({
+   title,artist,album:file.localFile?'موسیقی شخصی':'آرشیو عمومی',
+   artwork:[{src:artwork,sizes:'512x512',type:artwork.endsWith('.svg')?'image/svg+xml':'image/jpeg'}]
+  });
+ }catch(error){console.warn('Media metadata:',error);}
+}
+function syncSystemPlaybackState(){
+ if(!('mediaSession'in navigator))return;
+ try{
+  navigator.mediaSession.playbackState=player.paused?'paused':'playing';
+  if(Number.isFinite(player.duration)&&player.duration>0&&'setPositionState'in navigator.mediaSession){
+   navigator.mediaSession.setPositionState({duration:player.duration,playbackRate:player.playbackRate||1,position:Math.min(player.currentTime,player.duration)});
+  }
+ }catch(error){console.warn('Media playback state:',error);}
+}
+if('mediaSession'in navigator){
+ const actions={
+  play:()=>player.play().catch(()=>{}),
+  pause:()=>player.pause(),
+  previoustrack:()=>previousTrack(),
+  nexttrack:()=>nextTrack(),
+  seekbackward:details=>{if(Number.isFinite(player.duration))player.currentTime=Math.max(0,player.currentTime-(details.seekOffset||10));},
+  seekforward:details=>{if(Number.isFinite(player.duration))player.currentTime=Math.min(player.duration,player.currentTime+(details.seekOffset||10));},
+  seekto:details=>{if(Number.isFinite(player.duration)&&Number.isFinite(details.seekTime))player.currentTime=Math.max(0,Math.min(player.duration,details.seekTime));}
+ };
+ for(const [action,handler] of Object.entries(actions)){try{navigator.mediaSession.setActionHandler(action,handler);}catch(_){}}
+}
 function showTrackTags(tags,file){
  const first=(...values)=>values.map(tagText).find(value=>value.length>0)||'';
  const title=first(tags.title,tags.TIT2,tags['©nam'],file.title,cleanName(file.name));
@@ -363,6 +397,7 @@ function showTrackTags(tags,file){
   cover.src=activeCoverUrl;cover.alt='کاور '+title;
  }else{cover.src='./icon.svg';cover.alt='بدون تصویر کاور';}
  miniCover.src=cover.src;
+ updateSystemMediaMetadata(file);
 }
 function saveFavorites(){try{localStorage.setItem('faman-favorites',JSON.stringify([...favorites]));}catch(_){}}
 function showAppToast(text){
@@ -503,6 +538,7 @@ function playTrack(index,queue=tracks){
  document.getElementById('miniCoverArt').src='./icon.svg';
  getTrackTags(file).then(tags=>{if(currentQueue===queue&&currentIndex===index)showTrackTags(tags,file);}).catch(error=>{if(currentQueue===queue&&currentIndex===index)document.getElementById('trackTags').textContent='تگ یا کاور قابل‌خواندن نبود؛ ممکن است فایل فاقد اطلاعات داخلی باشد.';console.warn('Audio tags:',error);});
  document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
+ updateSystemMediaMetadata(file);
  // توضیح منبع جداگانه در playerSource نمایش داده می‌شود.
  document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
  // عنوان و موضوع از تگ‌های فایل در showTrackTags تنظیم می‌شوند؛ اینجا بازنویسی نشوند.
@@ -576,6 +612,12 @@ seekBar.addEventListener('input',()=>{
 player.addEventListener('timeupdate',updatePlayerProgress);
 player.addEventListener('loadedmetadata',updatePlayerProgress);
 player.addEventListener('durationchange',updatePlayerProgress);
+player.addEventListener('timeupdate',syncSystemPlaybackState);
+player.addEventListener('play',syncSystemPlaybackState);
+player.addEventListener('pause',syncSystemPlaybackState);
+player.addEventListener('ended',syncSystemPlaybackState);
+player.addEventListener('ratechange',syncSystemPlaybackState);
+
 /* Keep the playback bars in sync with the real audio state. */
 function syncAudioVisualizer(){playerCard.classList.toggle('is-playing',!player.paused&&!player.ended);}
 ['play','playing','pause','ended','waiting','stalled','emptied'].forEach(type=>player.addEventListener(type,syncAudioVisualizer));
