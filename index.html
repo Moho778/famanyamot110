@@ -164,7 +164,7 @@ main,.topbar,.bottom-nav{max-width:100%;min-width:0}
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><button class="player-view-toggle" id="playerViewToggle" type="button" aria-label="باز کردن پلیر" title="باز کردن پلیر">⌃</button><span class="player-source" id="playerSource">فمن یمت</span><span class="live-dot"></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="صف پخش" title="صف پخش">☷</button></div>
+<div class="pro-player-top"><button class="player-view-toggle" id="playerViewToggle" type="button" aria-label="باز کردن پلیر" title="باز کردن پلیر">⌃</button><span class="player-source" id="playerSource">فمن یمت</span><span class="live-dot"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="صف پخش" title="صف پخش">☷</button></div>
 <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور آهنگ"><span class="cover-caption">F A M A N  Y A M A T</span></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">آهنگی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
@@ -576,6 +576,11 @@ seekBar.addEventListener('input',()=>{
 player.addEventListener('timeupdate',updatePlayerProgress);
 player.addEventListener('loadedmetadata',updatePlayerProgress);
 player.addEventListener('durationchange',updatePlayerProgress);
+/* Keep the playback bars in sync with the real audio state. */
+function syncAudioVisualizer(){playerCard.classList.toggle('is-playing',!player.paused&&!player.ended);}
+['play','playing','pause','ended','waiting','stalled','emptied'].forEach(type=>player.addEventListener(type,syncAudioVisualizer));
+syncAudioVisualizer();
+
 
 function stopSleepTimer(messageText='تایمر خواب خاموش شد.'){if(sleepTimerId!==null)clearTimeout(sleepTimerId);sleepTimerId=null;sleepEndsAt=0;document.getElementById('sleepStatus').textContent=messageText;document.getElementById('sleepSelect').value='0';}
 document.getElementById('sleepToggle').addEventListener('click',()=>{const p=document.getElementById('sleepPanel');p.hidden=!p.hidden;document.getElementById('queuePanel').hidden=true;document.getElementById('setAsPanel').hidden=true;});
