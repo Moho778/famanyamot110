@@ -307,6 +307,7 @@ async function restoreLocalAudio(){
  }
 }
 const player=document.getElementById('player');
+const playerCard=document.getElementById('playerCard');
 const list=document.getElementById('trackList');
 const publicList=document.getElementById('publicTrackList');
 let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',shuffleMode=false,repeatMode='all',localSortMode='manual',localDragIndex=-1;
@@ -713,7 +714,6 @@ const pluginDrawer=document.getElementById('pluginDrawer');
 const personalDrawer=document.getElementById('personalDrawer');
 const publicDrawer=document.getElementById('publicDrawer');
 const pluginContent=document.getElementById('pluginContent');
-const playerCard=document.querySelector('.player-card');
 const playerHome=playerCard.parentNode;
 const playerHomeMarker=document.createComment('player-home');
 playerHome.insertBefore(playerHomeMarker,playerCard.nextSibling);
