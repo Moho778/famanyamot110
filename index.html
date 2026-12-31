@@ -465,35 +465,35 @@ input[type="file"]::file-selector-button{
 <main>
  <div id="pageStage">
   <section id="homePage" class="page-panel active-page" aria-label="صفحه اصلی">
-   <div class="home-page-heading"><h1>به موسیقی خودت گوش بده</h1></div>
+   <div class="home-page-heading"><h1>به مداحی خودت گوش بده</h1></div>
    <div id="homePlayerSlot"></div>
    <section class="card library" id="historyCard" style="margin-top:16px">
     <div class="section-head"><h2 class="section-title">آخرین پخش‌ها</h2><button class="icon-btn" id="clearHistory" type="button">پاک‌کردن</button></div>
-    <div class="track-list" id="historyList"><div class="empty">هنوز آهنگی پخش نشده است.</div></div>
+    <div class="track-list" id="historyList"><div class="empty">هنوز مداحی پخش نشده است.</div></div>
    </section>
   </section>
  </div>
  <div class="search-wrap home-search"><span class="search-mark" aria-hidden="true"></span><input id="homeSearch" type="search" placeholder="جست‌وجو در آثار…" autocomplete="off" aria-label="جست‌وجو در آثار"></div>
- <section class="home-hero" aria-label="دسترسی سریع"><div class="hero-actions"><button class="hero-action primary-action" id="homePersonalAction" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>موسیقی شخصی</button><button class="hero-action" id="homePublicAction" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>آرشیو عمومی</button></div></section>
+ <section class="home-hero" aria-label="دسترسی سریع"><div class="hero-actions"><button class="hero-action primary-action" id="homePersonalAction" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>مداحی شخصی</button><button class="hero-action" id="homePublicAction" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>آرشیو عمومی</button></div></section>
   <div class="layout">
   <section class="card library">
    <div class="section-head"><h2 class="section-title">کتابخانهٔ من</h2><span class="count" id="count">…</span></div>
    <div class="search-wrap"><span class="search-mark">⌕</span><input id="search" type="search" placeholder="جست‌وجو در نام مداحی…" autocomplete="off"></div>
    <div class="filters"><button class="filter active" data-filter="all">همه آثار</button><button class="filter" data-filter="favorites">علاقه‌مندی‌ها</button><button class="filter" id="refresh" type="button">↻ تازه‌سازی</button></div>
-   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="chooseLocalAudio" type="button">＋ افزودن آهنگ</button><select id="localSort" class="speed-select" aria-label="مرتب‌سازی آهنگ‌ها"><option value="manual">ترتیب دلخواه</option><option value="name-asc">نام: الف تا ی</option><option value="name-desc">نام: ی تا الف</option><option value="newest">جدیدترین</option></select><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="chooseLocalAudio" type="button">＋ افزودن مداحی</button><select id="localSort" class="speed-select" aria-label="مرتب‌سازی مداحی‌ها"><option value="manual">ترتیب دلخواه</option><option value="name-asc">نام: الف تا ی</option><option value="name-desc">نام: ی تا الف</option><option value="newest">جدیدترین</option></select><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
 <div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="live-dot"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><span id="miniTrackTitle"></span><img id="miniCoverArt" class="mini-cover" src="./icon.svg" alt=""><button class="mini-queue-toggle" id="queueMiniToggle" type="button" aria-label="صف پخش" title="صف پخش">☷</button></div>
-<div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور آهنگ"></div>
-<div class="pro-track-info"><div class="now-title" id="nowPlaying">آهنگی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
+<div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./icon.svg" alt="کاور مداحی"></div>
+<div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
 <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div></div>
-<div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="تصادفی" title="تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="آهنگ قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="آهنگ بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار">↻</button></div>
+<div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="تصادفی" title="تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="مداحی قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="مداحی بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار">↻</button></div>
 <div class="pro-tools"><button class="tool-btn" id="queueToggle" type="button">☷ صف پخش</button><button class="tool-btn" id="sleepToggle" type="button">☾ تایمر خواب</button><button class="tool-btn" id="setAsToggle" type="button">⋯ بیشتر</button></div>
-<div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پایان آهنگ</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
-<div class="player-extra" id="queuePanel" hidden><div class="queue-screen-head"><div><div class="queue-screen-kicker">اکنون در حال پخش</div><div class="extra-title">صف پخش <span id="queueCount"></span></div></div><button class="queue-close" id="queueClose" type="button" aria-label="بستن صف">✕</button></div><div class="queue-now" id="queueNow">هنوز آهنگی پخش نمی‌شود</div><div class="queue-upnext">آهنگ‌های بعدی</div><div id="queueList" class="queue-list"></div></div>
-<div class="player-extra" id="setAsPanel" hidden><div class="extra-title">استفاده از آهنگ</div><p class="extra-note">فایل را دریافت کن و از تنظیمات گوشی انتخابش کن.</p><div class="extra-row"><button class="extra-action" id="downloadCurrent" type="button">⬇ دریافت فایل</button><button class="extra-action secondary" id="shareCurrent" type="button">اشتراک‌گذاری</button></div><div class="extra-row" style="margin-top:9px"><button class="extra-action secondary" id="exportLibraryData" type="button">پشتیبان‌گیری از فهرست‌ها</button><button class="extra-action secondary" id="storageUsage" type="button">فضای ذخیره‌سازی</button></div><p class="extra-note" id="storageStatus"></p></div>
+<div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پایان مداحی</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
+<div class="player-extra" id="queuePanel" hidden><div class="queue-screen-head"><div><div class="queue-screen-kicker">اکنون در حال پخش</div><div class="extra-title">صف پخش <span id="queueCount"></span></div></div><button class="queue-close" id="queueClose" type="button" aria-label="بستن صف">✕</button></div><div class="queue-now" id="queueNow">هنوز مداحی پخش نمی‌شود</div><div class="queue-upnext">مداحی‌های بعدی</div><div id="queueList" class="queue-list"></div></div>
+<div class="player-extra" id="setAsPanel" hidden><div class="extra-title">استفاده از مداحی</div><p class="extra-note">فایل را دریافت کن و از تنظیمات گوشی انتخابش کن.</p><div class="extra-row"><button class="extra-action" id="downloadCurrent" type="button">⬇ دریافت فایل</button><button class="extra-action secondary" id="shareCurrent" type="button">اشتراک‌گذاری</button></div><div class="extra-row" style="margin-top:9px"><button class="extra-action secondary" id="exportLibraryData" type="button">پشتیبان‌گیری از فهرست‌ها</button><button class="extra-action secondary" id="storageUsage" type="button">فضای ذخیره‌سازی</button></div><p class="extra-note" id="storageStatus"></p></div>
 <div class="volume-row"><span>صدا</span><input id="volumeBar" type="range" min="0" max="1" step="0.01" value="1" aria-label="بلندی صدا"><select id="speedSelect" class="speed-select" aria-label="سرعت پخش"><option value="0.75">۰٫۷۵×</option><option value="1" selected>۱×</option><option value="1.25">۱٫۲۵×</option><option value="1.5">۱٫۵×</option><option value="2">۲×</option></select></div>
 <div class="pro-player-bottom"><span>♫</span><span id="playerHint"></span><span>♪</span></div>
 </div>
@@ -610,8 +610,8 @@ async function saveLocalAudio(file,stableId=null,sourceTrackId=null,order=null){
   const transaction=database.transaction('audio','readwrite');
   transaction.objectStore('audio').put({id:stableId||[file.name,file.size,file.lastModified].join('|'),sourceTrackId:sourceTrackId||null,name:file.name,size:file.size,lastModified:file.lastModified,type:file.type,order,blob:file});
   transaction.oncomplete=()=>{database.close();resolve();};
-  transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره آهنگ ناموفق بود.'));};
-  transaction.onabort=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره آهنگ لغو شد.'));};
+  transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره مداحی ناموفق بود.'));};
+  transaction.onabort=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره مداحی لغو شد.'));};
  });
 }
 async function readLocalAudio(){
@@ -620,7 +620,7 @@ async function readLocalAudio(){
   const transaction=database.transaction('audio','readonly');
   const request=transaction.objectStore('audio').getAll();
   request.onsuccess=()=>{database.close();resolve(request.result||[]);};
-  request.onerror=()=>{const error=request.error;database.close();reject(error||new Error('خواندن آهنگ‌های ذخیره‌شده ناموفق بود.'));};
+  request.onerror=()=>{const error=request.error;database.close();reject(error||new Error('خواندن مداحی‌های ذخیره‌شده ناموفق بود.'));};
  });
 }
 async function deleteLocalAudio(id){
@@ -629,15 +629,15 @@ async function deleteLocalAudio(id){
   const transaction=database.transaction('audio','readwrite');
   transaction.objectStore('audio').delete(id);
   transaction.oncomplete=()=>{database.close();resolve();};
-  transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('حذف آهنگ ناموفق بود.'));};
+  transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('حذف مداحی ناموفق بود.'));};
  });
 }
 async function restoreLocalAudio(){
  try{
   const saved=await readLocalAudio();
   localTracks=saved.map((item,index)=>({name:item.name,path:null,localFile:true,localKey:item.id,sourceTrackId:item.sourceTrackId||null,localUrl:URL.createObjectURL(item.blob),size:item.size,blob:item.blob,localOrder:Number.isFinite(item.order)?item.order:index})).sort((a,b)=>a.localOrder-b.localOrder);
-  document.getElementById('localAudioInfo').textContent=localTracks.length?localTracks.length+' آهنگ ذخیره‌شده در این گوشی':'هنوز آهنگی از گوشی اضافه نشده است.';
-  document.getElementById('count').textContent=localTracks.length+' آهنگ';
+  document.getElementById('localAudioInfo').textContent=localTracks.length?localTracks.length+' مداحی ذخیره‌شده در این گوشی':'هنوز مداحی از گوشی اضافه نشده است.';
+  document.getElementById('count').textContent=localTracks.length+' مداحی';
  }catch(error){
   document.getElementById('localAudioInfo').textContent='حافظه محلی در دسترس نیست: '+error.message;
  }
@@ -668,17 +668,17 @@ function recordPlay(file){
 }
 function renderPlayHistory(){
  const box=document.getElementById('historyList');if(!box)return;box.innerHTML='';
- if(!playHistory.length){box.innerHTML='<div class="empty">هنوز آهنگی پخش نشده است.</div>';return;}
+ if(!playHistory.length){box.innerHTML='<div class="empty">هنوز مداحی پخش نشده است.</div>';return;}
  playHistory.slice(0,10).forEach(item=>{
   const row=document.createElement('button');row.type='button';row.className='queue-item';
-  const title=document.createElement('span');title.textContent=item.title||'آهنگ';
+  const title=document.createElement('span');title.textContent=item.title||'مداحی';
   const when=document.createElement('span');when.className='note';when.textContent=new Date(item.playedAt).toLocaleDateString('fa-IR');
   row.append(title,when);row.addEventListener('click',()=>{
    const li=localTracks.findIndex(file=>favoriteKey(file)===item.key);
    if(li>=0){playTrack(li,localTracks);return;}
    const pi=tracks.findIndex(file=>favoriteKey(file)===item.key);
    if(pi>=0){playTrack(pi,tracks);return;}
-   showAppToast('این آهنگ دیگر در فهرست فعلی وجود ندارد.');
+   showAppToast('این مداحی دیگر در فهرست فعلی وجود ندارد.');
   });box.append(row);
  });
 }
@@ -728,7 +728,7 @@ function updateSystemMediaMetadata(file=currentQueue[currentIndex]){
  const artwork=document.getElementById('coverArt')?.src||new URL('./icon.svg',location.href).href;
  try{
   navigator.mediaSession.metadata=new MediaMetadata({
-   title,artist,album:file.localFile?'موسیقی شخصی':'آرشیو عمومی',
+   title,artist,album:file.localFile?'مداحی شخصی':'آرشیو عمومی',
    artwork:[{src:artwork,sizes:'512x512',type:artwork.endsWith('.svg')?'image/svg+xml':'image/jpeg'}]
   });
  }catch(error){console.warn('Media metadata:',error);}
@@ -844,12 +844,12 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   return matches&&(mode!=='favorites'||favorites.has(favoriteKey(item.file)));
  });
  target.innerHTML='';
- if(!visible.length){target.innerHTML='<div class="empty">'+(mode==='favorites'?'هنوز اثری به علاقه‌مندی‌ها اضافه نکرده‌ای.':isLocal?'هنوز آهنگی از گوشی به پلی‌لیست شخصی اضافه نشده است.':'اثری در آرشیو عمومی پیدا نشد.')+'</div>';return;}
+ if(!visible.length){target.innerHTML='<div class="empty">'+(mode==='favorites'?'هنوز اثری به علاقه‌مندی‌ها اضافه نکرده‌ای.':isLocal?'هنوز مداحی از گوشی به پلی‌لیست شخصی اضافه نشده است.':'اثری در آرشیو عمومی پیدا نشد.')+'</div>';return;}
  visible.forEach((item,position)=>{
   const key=favoriteKey(item.file),active=currentQueue===queue&&currentIndex===item.index;
   const row=document.createElement('div');row.className='track'+(active?' active':'');
   if(isLocal){
-   row.draggable=true;row.title='برای تغییر ترتیب، آهنگ را بکش و جابه‌جا کن';
+   row.draggable=true;row.title='برای تغییر ترتیب، مداحی را بکش و جابه‌جا کن';
    row.addEventListener('dragstart',event=>{localDragIndex=item.index;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(item.index));});
    row.addEventListener('dragover',event=>{event.preventDefault();event.dataTransfer.dropEffect='move';});
    row.addEventListener('drop',async event=>{event.preventDefault();const from=localDragIndex,to=item.index;if(from<0||from===to)return;const [moved]=localTracks.splice(from,1);localTracks.splice(to,0,moved);localSortMode='manual';document.getElementById('localSort').value='manual';try{await persistLocalOrder();}catch(error){document.getElementById('localAudioInfo').textContent='ذخیره ترتیب ناموفق بود: '+error.message;}renderLocalTracks();});
@@ -867,7 +867,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   row.append(no,cover,info,play,fav);
   if(!isLocal){
    const addLocal=document.createElement('button');addLocal.type='button';addLocal.className='fav add-local-btn';addLocal.innerHTML='<svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg>';addLocal.title='افزودن به پلی‌لیست شخصی';addLocal.setAttribute('aria-label','افزودن به پلی‌لیست شخصی');
-   addLocal.addEventListener('click',async event=>{event.stopPropagation();if(addLocal.disabled)return;if(localTracks.some(track=>track.sourceTrackId===String(item.file.id)||track.name===item.file.name)){showAppToast('این آهنگ قبلاً به پلی‌لیست شخصی اضافه شده');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';return;}addLocal.disabled=true;addLocal.classList.add('loading');addLocal.innerHTML='<span class="download-icon">⏳</span>';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key='public-track:'+String(item.file.id||item.file.path||item.file.name);await saveLocalAudio(file,key,String(item.file.id||item.file.path||item.file.name),localTracks.length);localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,sourceTrackId:String(item.file.id||item.file.path||item.file.name),localUrl:URL.createObjectURL(blob),size:file.size,blob,localOrder:localTracks.length});document.getElementById('count').textContent=localTracks.length+' آهنگ';document.getElementById('localAudioInfo').textContent=localTracks.length+' آهنگ ذخیره‌شده در این گوشی';renderLocalTracks();addLocal.classList.remove('loading');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';showAppToast('به پلی‌لیست شخصی افزوده شد');}catch(error){addLocal.classList.remove('loading');addLocal.innerHTML='<span class="download-icon">!</span>';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
+   addLocal.addEventListener('click',async event=>{event.stopPropagation();if(addLocal.disabled)return;if(localTracks.some(track=>track.sourceTrackId===String(item.file.id)||track.name===item.file.name)){showAppToast('این مداحی قبلاً به پلی‌لیست شخصی اضافه شده');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';return;}addLocal.disabled=true;addLocal.classList.add('loading');addLocal.innerHTML='<span class="download-icon">⏳</span>';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key='public-track:'+String(item.file.id||item.file.path||item.file.name);await saveLocalAudio(file,key,String(item.file.id||item.file.path||item.file.name),localTracks.length);localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,sourceTrackId:String(item.file.id||item.file.path||item.file.name),localUrl:URL.createObjectURL(blob),size:file.size,blob,localOrder:localTracks.length});document.getElementById('count').textContent=localTracks.length+' مداحی';document.getElementById('localAudioInfo').textContent=localTracks.length+' مداحی ذخیره‌شده در این گوشی';renderLocalTracks();addLocal.classList.remove('loading');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';showAppToast('به پلی‌لیست شخصی افزوده شد');}catch(error){addLocal.classList.remove('loading');addLocal.innerHTML='<span class="download-icon">!</span>';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
    row.append(addLocal);
    if(item.file.id){
     const summary=reactionSummary.get(item.file.id)||{like:0,dislike:0};
@@ -879,7 +879,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
    }
   }
   if(isLocal){
-   const remove=document.createElement('button');remove.type='button';remove.className='fav';remove.textContent='×';remove.title='حذف از این گوشی';remove.setAttribute('aria-label','حذف آهنگ از این گوشی');
+   const remove=document.createElement('button');remove.type='button';remove.className='fav';remove.textContent='×';remove.title='حذف از این گوشی';remove.setAttribute('aria-label','حذف مداحی از این گوشی');
    remove.addEventListener('click',async event=>{
     event.stopPropagation();
     try{
@@ -890,8 +890,8 @@ function renderTrackRows(queue,target,query,mode,isLocal){
       if(active){player.pause();player.removeAttribute('src');currentQueue=[];currentIndex=-1;document.getElementById('nowPlaying').textContent='هنوز اثری انتخاب نشده است';}
       else{if(removedIndex>=0&&removedIndex<currentIndex)currentIndex--;currentQueue=localTracks;}
      }
-     document.getElementById('count').textContent=localTracks.length+' آهنگ';
-     document.getElementById('localAudioInfo').textContent=localTracks.length?localTracks.length+' آهنگ ذخیره‌شده در این گوشی':'هنوز آهنگی از گوشی اضافه نشده است.';
+     document.getElementById('count').textContent=localTracks.length+' مداحی';
+     document.getElementById('localAudioInfo').textContent=localTracks.length?localTracks.length+' مداحی ذخیره‌شده در این گوشی':'هنوز مداحی از گوشی اضافه نشده است.';
      renderLocalTracks();renderTracks();
     }catch(error){document.getElementById('localAudioInfo').textContent='حذف ناموفق بود: '+error.message;}
    });
@@ -901,7 +901,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
  });
 }
 function renderTracks(){renderTrackRows(tracks,publicList,document.getElementById('publicSearch').value,publicFilterMode,false);}
-function renderLocalTracks(){renderTrackRows(localTracks,list,document.getElementById('search').value,filterMode,true);document.getElementById('count').textContent=localTracks.length+' آهنگ';}
+function renderLocalTracks(){renderTrackRows(localTracks,list,document.getElementById('search').value,filterMode,true);document.getElementById('count').textContent=localTracks.length+' مداحی';}
 function playTrack(index,queue=tracks){
  returnPlayerHome();
  if(index<0||index>=queue.length){document.getElementById('playerHint').textContent='به انتهای این فهرست رسیدی.';return;}
@@ -920,10 +920,10 @@ function playTrack(index,queue=tracks){
  document.getElementById('coverArt').src='./icon.svg';
  document.getElementById('miniCoverArt').src='./icon.svg';
  getTrackTags(file).then(tags=>{if(currentQueue===queue&&currentIndex===index)showTrackTags(tags,file);}).catch(error=>{if(currentQueue===queue&&currentIndex===index)document.getElementById('trackTags').textContent='تگ یا کاور قابل‌خواندن نبود؛ ممکن است فایل فاقد اطلاعات داخلی باشد.';console.warn('Audio tags:',error);});
- document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
+ document.getElementById('playerSource').textContent=file.localFile?'مداحی شخصی':'آرشیو عمومی';
  updateSystemMediaMetadata(file);
  // توضیح منبع جداگانه در playerSource نمایش داده می‌شود.
- document.getElementById('playerSource').textContent=file.localFile?'موسیقی شخصی':'آرشیو عمومی';
+ document.getElementById('playerSource').textContent=file.localFile?'مداحی شخصی':'آرشیو عمومی';
  // عنوان و موضوع از تگ‌های فایل در showTrackTags تنظیم می‌شوند؛ اینجا بازنویسی نشوند.
  updatePlayerProgress();
  document.getElementById('playerHint').textContent=(file.localFile?'پلی‌لیست شخصی':'آرشیو عمومی')+' · اثر '+(index+1)+' از '+queue.length;
@@ -957,7 +957,7 @@ document.getElementById('chooseLocalAudio').addEventListener('click',()=>documen
 document.getElementById('localAudioPicker').addEventListener('change',async event=>{
  const chosen=Array.from(event.target.files||[]);let added=0,failed=0;
  const button=document.getElementById('chooseLocalAudio');button.disabled=true;
- document.getElementById('localAudioInfo').textContent='در حال ذخیره آهنگ‌ها در این گوشی…';
+ document.getElementById('localAudioInfo').textContent='در حال ذخیره مداحی‌ها در این گوشی…';
  for(const file of chosen){
   const key=[file.name,file.size,file.lastModified].join('|');
   if(localTracks.some(item=>item.localKey===key))continue;
@@ -966,10 +966,10 @@ document.getElementById('localAudioPicker').addEventListener('change',async even
    localTracks.push({name:file.name,path:null,localFile:true,localKey:key,localUrl:URL.createObjectURL(file),size:file.size,blob:file,localOrder:localTracks.length});added++;
   }catch(error){failed++;console.warn('Local audio save failed',error);}
  }
- document.getElementById('localAudioInfo').textContent=localTracks.length+' آهنگ ذخیره‌شده در این گوشی'+(failed?'؛ ذخیره '+failed+' فایل ناموفق بود.':'');
- document.getElementById('count').textContent=localTracks.length+' آهنگ';
+ document.getElementById('localAudioInfo').textContent=localTracks.length+' مداحی ذخیره‌شده در این گوشی'+(failed?'؛ ذخیره '+failed+' فایل ناموفق بود.':'');
+ document.getElementById('count').textContent=localTracks.length+' مداحی';
  if(added)await persistLocalOrder();renderLocalTracks();event.target.value='';button.disabled=false;
- if(added&&failed===0)document.getElementById('playerHint').textContent=added+' آهنگ به پلی‌لیست این گوشی اضافه و ذخیره شد.';
+ if(added&&failed===0)document.getElementById('playerHint').textContent=added+' مداحی به پلی‌لیست این گوشی اضافه و ذخیره شد.';
 });
 
 const seekBar=document.getElementById('seekBar');
@@ -1049,9 +1049,9 @@ document.getElementById('startSleep').addEventListener('click',()=>{
  stopSleepTimer();
  if(v==='0'){document.getElementById('sleepStatus').textContent='تایمر خواب خاموش است.';return;}
  if(v==='end'){
-  if(!player.currentSrc&&!player.src){document.getElementById('sleepStatus').textContent='ابتدا یک آهنگ پخش کن.';return;}
+  if(!player.currentSrc&&!player.src){document.getElementById('sleepStatus').textContent='ابتدا یک مداحی پخش کن.';return;}
   sleepEndsAt=-1;
-  document.getElementById('sleepStatus').textContent='پس از پایان آهنگ فعلی، پخش متوقف می‌شود.';
+  document.getElementById('sleepStatus').textContent='پس از پایان مداحی فعلی، پخش متوقف می‌شود.';
   return;
  }
  const m=Number(v);
@@ -1073,7 +1073,7 @@ function openPlayerQueue(){document.getElementById('sleepPanel').hidden=true;doc
 document.getElementById('queueToggle').addEventListener('click',()=>{if(!document.getElementById('queuePanel').hidden){document.getElementById('queuePanel').hidden=true;return;}openPlayerQueue();});
 document.getElementById('queueClose').addEventListener('click',()=>{document.getElementById('queuePanel').hidden=true;});
 document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel'),open=p.hidden;p.hidden=!open;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;document.getElementById('setAsToggle').setAttribute('aria-expanded',String(open));});
-function renderQueue(){const box=document.getElementById('queueList'),now=document.getElementById('queueNow');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' آهنگ':'';box.innerHTML='';now.textContent=currentIndex>=0&&currentQueue[currentIndex]?'♫  '+displayName(currentQueue[currentIndex]):'هنوز آهنگی پخش نمی‌شود';if(!currentQueue.length){box.textContent='صف پخش خالی است.';return;}currentQueue.forEach((file,index)=>{if(index===currentIndex)return;const b=document.createElement('button');b.type='button';b.className='queue-item';const n=document.createElement('span');n.textContent=String(index>currentIndex?index-currentIndex:index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});if(!box.children.length){box.textContent='آهنگ دیگری در این فهرست نیست.';}}
+function renderQueue(){const box=document.getElementById('queueList'),now=document.getElementById('queueNow');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' مداحی':'';box.innerHTML='';now.textContent=currentIndex>=0&&currentQueue[currentIndex]?'♫  '+displayName(currentQueue[currentIndex]):'هنوز مداحی پخش نمی‌شود';if(!currentQueue.length){box.textContent='صف پخش خالی است.';return;}currentQueue.forEach((file,index)=>{if(index===currentIndex)return;const b=document.createElement('button');b.type='button';b.className='queue-item';const n=document.createElement('span');n.textContent=String(index>currentIndex?index-currentIndex:index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});if(!box.children.length){box.textContent='مداحی دیگری در این فهرست نیست.';}}
 document.getElementById('queueMiniToggle').addEventListener('click',openPlayerQueue);
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'){
@@ -1096,8 +1096,8 @@ document.getElementById('storageUsage').addEventListener('click',async()=>{
  try{const estimate=await navigator.storage.estimate(),mb=n=>(n/1048576).toLocaleString('fa-IR',{maximumFractionDigits:1})+' مگابایت';status.textContent='مصرف‌شده: '+mb(estimate.usage||0)+(estimate.quota?' از '+mb(estimate.quota):'');}
  catch(_){status.textContent='خواندن اطلاعات فضای ذخیره‌سازی ممکن نشد.';}
 });
-document.getElementById('downloadCurrent').addEventListener('click',()=>{if(!player.src||currentIndex<0){document.getElementById('playerHint').textContent='ابتدا یک آهنگ انتخاب کن.';return;}const f=currentQueue[currentIndex],url=f.localFile?f.localUrl:db.storage.from(PUBLIC_BUCKET).getPublicUrl(f.path||f.name).data.publicUrl;const a=document.createElement('a');a.href=url;a.download=f.name||'audio.mp3';a.target='_blank';document.body.appendChild(a);a.click();a.remove();document.getElementById('playerHint').textContent='اگر دانلود خودکار انجام نشد، فایل در پنجره جدید باز می‌شود.';});
-document.getElementById('shareCurrent').addEventListener('click',async()=>{if(!player.src||currentIndex<0){document.getElementById('playerHint').textContent='ابتدا یک آهنگ انتخاب کن.';return;}const f=currentQueue[currentIndex],url=f.localFile?f.localUrl:db.storage.from(PUBLIC_BUCKET).getPublicUrl(f.path||f.name).data.publicUrl;try{if(navigator.share&&navigator.canShare){const response=await fetch(url);if(!response.ok)throw new Error('fetch failed');const blob=await response.blob();const file=new File([blob],f.name||'audio.mp3',{type:blob.type||'audio/mpeg'});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:displayName(f)});return;}}if(navigator.share){await navigator.share({title:displayName(f),url});return;}await navigator.clipboard.writeText(url);document.getElementById('playerHint').textContent='لینک آهنگ کپی شد.';}catch(error){if(error.name!=='AbortError')document.getElementById('playerHint').textContent='اشتراک‌گذاری در این دستگاه در دسترس نیست.';}});
+document.getElementById('downloadCurrent').addEventListener('click',()=>{if(!player.src||currentIndex<0){document.getElementById('playerHint').textContent='ابتدا یک مداحی انتخاب کن.';return;}const f=currentQueue[currentIndex],url=f.localFile?f.localUrl:db.storage.from(PUBLIC_BUCKET).getPublicUrl(f.path||f.name).data.publicUrl;const a=document.createElement('a');a.href=url;a.download=f.name||'audio.mp3';a.target='_blank';document.body.appendChild(a);a.click();a.remove();document.getElementById('playerHint').textContent='اگر دانلود خودکار انجام نشد، فایل در پنجره جدید باز می‌شود.';});
+document.getElementById('shareCurrent').addEventListener('click',async()=>{if(!player.src||currentIndex<0){document.getElementById('playerHint').textContent='ابتدا یک مداحی انتخاب کن.';return;}const f=currentQueue[currentIndex],url=f.localFile?f.localUrl:db.storage.from(PUBLIC_BUCKET).getPublicUrl(f.path||f.name).data.publicUrl;try{if(navigator.share&&navigator.canShare){const response=await fetch(url);if(!response.ok)throw new Error('fetch failed');const blob=await response.blob();const file=new File([blob],f.name||'audio.mp3',{type:blob.type||'audio/mpeg'});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:displayName(f)});return;}}if(navigator.share){await navigator.share({title:displayName(f),url});return;}await navigator.clipboard.writeText(url);document.getElementById('playerHint').textContent='لینک مداحی کپی شد.';}catch(error){if(error.name!=='AbortError')document.getElementById('playerHint').textContent='اشتراک‌گذاری در این دستگاه در دسترس نیست.';}});
 
 function previousTrack(){if(!currentQueue.length||currentIndex<0)return;if(player.currentTime>3){player.currentTime=0;player.play().catch(()=>{});return;}if(currentIndex>0)playTrack(currentIndex-1,currentQueue);else if(repeatMode==='all')playTrack(currentQueue.length-1,currentQueue);else{player.currentTime=0;player.play().catch(()=>{});}}
 document.getElementById('previous').addEventListener('click',previousTrack);
@@ -1114,7 +1114,7 @@ player.addEventListener('waiting',()=>{if(player.currentSrc)document.getElementB
 player.addEventListener('playing',()=>{document.getElementById('playerHint').textContent='در حال پخش';});
 document.getElementById('shuffle').addEventListener('click',event=>{shuffleMode=!shuffleMode;event.currentTarget.classList.toggle('on',shuffleMode);document.getElementById('playerHint').textContent=shuffleMode?'پخش تصادفی فعال شد.':'پخش تصادفی خاموش شد.';});
 document.getElementById('repeat').classList.add('on');
-document.getElementById('repeat').addEventListener('click',event=>{repeatMode=repeatMode==='off'?'all':repeatMode==='all'?'one':'off';event.currentTarget.classList.toggle('on',repeatMode!=='off');event.currentTarget.textContent=repeatMode==='one'?'↻¹':'↻';event.currentTarget.title=repeatMode==='one'?'تکرار همین آهنگ':repeatMode==='all'?'تکرار فهرست':'بدون تکرار';document.getElementById('playerHint').textContent=repeatMode==='one'?'تکرار همین آهنگ فعال شد.':repeatMode==='all'?'تکرار فهرست فعال شد.':'تکرار خاموش شد.';});
+document.getElementById('repeat').addEventListener('click',event=>{repeatMode=repeatMode==='off'?'all':repeatMode==='all'?'one':'off';event.currentTarget.classList.toggle('on',repeatMode!=='off');event.currentTarget.textContent=repeatMode==='one'?'↻¹':'↻';event.currentTarget.title=repeatMode==='one'?'تکرار همین مداحی':repeatMode==='all'?'تکرار فهرست':'بدون تکرار';document.getElementById('playerHint').textContent=repeatMode==='one'?'تکرار همین مداحی فعال شد.':repeatMode==='all'?'تکرار فهرست فعال شد.':'تکرار خاموش شد.';});
 
 document.getElementById('uploadButton').addEventListener('click',async()=>{
  const password=document.getElementById('adminPassword').value,file=document.getElementById('audioFile').files[0],button=document.getElementById('uploadButton');
