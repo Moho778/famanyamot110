@@ -1245,7 +1245,7 @@ document.getElementById('saveAudioTags').addEventListener('click',async()=>{
   const writer=new ID3Writer(await source.arrayBuffer());
   writer.setFrame('TIT2',title);writer.setFrame('TPE1',artist?[artist]:[]);writer.setFrame('TALB',album);
   const coverFile=document.getElementById('tagCover').files[0];
-  if(coverFile){if(!/^image\\/(jpeg|png|webp)$/i.test(coverFile.type))throw new Error('فرمت تصویر باید JPG، PNG یا WebP باشد.');writer.setFrame('APIC',{type:3,data:await coverFile.arrayBuffer(),description:'Cover',mimeType:coverFile.type});}
+  if(coverFile){if(!/^image\/(jpeg|png|webp)$/i.test(coverFile.type))throw new Error('فرمت تصویر باید JPG، PNG یا WebP باشد.');writer.setFrame('APIC',{type:3,data:await coverFile.arrayBuffer(),description:'Cover',mimeType:coverFile.type});}
   writer.addTag();
   const blob=new Blob([writer.arrayBuffer],{type:'audio/mpeg'}),name=file.name||'audio.mp3';
   if(file.localFile){
