@@ -615,7 +615,7 @@ body.has-player-dock{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))
 <div class="pro-tools"><button class="tool-btn" id="queueToggle" type="button">☷ صف پخش</button><button class="tool-btn" id="sleepToggle" type="button">☾ تایمر خواب</button><button class="tool-btn" id="setAsToggle" type="button">⋯ بیشتر</button></div>
 <div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پایان مداحی</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
 <div class="player-extra" id="queuePanel" hidden><div class="queue-screen-head"><div><div class="queue-screen-kicker">اکنون در حال پخش</div><div class="extra-title">صف پخش <span id="queueCount"></span></div></div><button class="queue-close" id="queueClose" type="button" aria-label="بستن صف">✕</button></div><div class="queue-now" id="queueNow">هنوز مداحی پخش نمی‌شود</div><div class="queue-upnext">مداحی‌های بعدی</div><div id="queueList" class="queue-list"></div></div>
-<div class="player-extra" id="setAsPanel" hidden><div class="extra-title">بیشتر</div><div class="extra-row"><button class="extra-action" id="downloadCurrent" type="button">⬇ دریافت فایل</button><button class="extra-action secondary" id="shareCurrent" type="button">اشتراک‌گذاری</button><button class="extra-action secondary" id="editTagsToggle" type="button">تغییر تگ فایل</button></div><div id="editTagsPanel" hidden style="margin-top:12px"><input class="field" id="tagTitle" maxlength="180" placeholder="عنوان مداحی"><input class="field" id="tagArtist" maxlength="180" placeholder="نام مداح"><input class="field" id="tagAlbum" maxlength="180" placeholder="نام آلبوم"><button class="extra-action" id="saveAudioTags" type="button" style="width:100%">ذخیره تگ‌ها و دریافت فایل</button><p class="extra-note" id="tagEditStatus" role="status"></p></div></div>
+<div class="player-extra" id="setAsPanel" hidden><div class="extra-title">بیشتر</div><div class="extra-row"><button class="extra-action" id="downloadCurrent" type="button">⬇ دریافت فایل</button><button class="extra-action secondary" id="shareCurrent" type="button">اشتراک‌گذاری</button><button class="extra-action secondary" id="editTagsToggle" type="button">تغییر تگ فایل</button></div><div id="editTagsPanel" hidden style="margin-top:12px"><input class="field" id="tagTitle" maxlength="180" placeholder="عنوان مداحی"><input class="field" id="tagArtist" maxlength="180" placeholder="نام مداح"><input class="field" id="tagAlbum" maxlength="180" placeholder="نام آلبوم"><label class="note" for="tagCover" style="display:block;margin:10px 0 5px">تصویر جلد فایل</label><input class="field" id="tagCover" type="file" accept="image/jpeg,image/png,image/webp"><button class="extra-action" id="saveAudioTags" type="button" style="width:100%">ذخیره تگ‌ها و دریافت فایل</button><p class="extra-note" id="tagEditStatus" role="status"></p></div></div>
 <div class="volume-row"><span>صدا</span><input id="volumeBar" type="range" min="0" max="1" step="0.01" value="1" aria-label="بلندی صدا"><select id="speedSelect" class="speed-select" aria-label="سرعت پخش"><option value="0.75">۰٫۷۵×</option><option value="1" selected>۱×</option><option value="1.25">۱٫۲۵×</option><option value="1.5">۱٫۵×</option><option value="2">۲×</option></select></div>
 <div class="pro-player-bottom"><span>♫</span><span id="playerHint"></span><span>♪</span></div>
 </div>
@@ -1243,7 +1243,10 @@ document.getElementById('saveAudioTags').addEventListener('click',async()=>{
   let source=file.blob;
   if(!source){const response=await fetch(db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');source=await response.blob();}
   const writer=new ID3Writer(await source.arrayBuffer());
-  writer.setFrame('TIT2',title);writer.setFrame('TPE1',artist?[artist]:[]);writer.setFrame('TALB',album);writer.addTag();
+  writer.setFrame('TIT2',title);writer.setFrame('TPE1',artist?[artist]:[]);writer.setFrame('TALB',album);
+  const coverFile=document.getElementById('tagCover').files[0];
+  if(coverFile){if(!/^image\\/(jpeg|png|webp)$/i.test(coverFile.type))throw new Error('فرمت تصویر باید JPG، PNG یا WebP باشد.');writer.setFrame('APIC',{type:3,data:await coverFile.arrayBuffer(),description:'Cover',mimeType:coverFile.type});}
+  writer.addTag();
   const blob=new Blob([writer.arrayBuffer],{type:'audio/mpeg'}),name=file.name||'audio.mp3';
   if(file.localFile){
    await saveLocalAudio(new File([blob],name,{type:'audio/mpeg',lastModified:Date.now()}),file.localKey,file.sourceTrackId,file.localOrder);
@@ -1257,6 +1260,8 @@ document.getElementById('saveAudioTags').addEventListener('click',async()=>{
   }
   metadataCache.delete(file.localFile?'local:'+file.localKey:'public:'+(file.path||file.name));
   file.displayTitle=title;file.displayArtist=artist;
+  if(coverFile){file.coverBlob=coverFile;const coverUrl=URL.createObjectURL(coverFile);document.getElementById('coverArt').src=coverUrl;document.getElementById('miniCoverArt').src=coverUrl;}
+  document.getElementById('tagCover').value='';
   document.getElementById('nowPlaying').textContent=title;document.getElementById('miniTrackTitle').textContent=title;document.getElementById('playerSubtitle').textContent=artist;
  }catch(error){status.textContent='ذخیره تگ‌ها ناموفق بود: '+error.message;}
  finally{button.disabled=false;}
