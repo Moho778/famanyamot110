@@ -231,6 +231,14 @@ footer{color:#777}
 #playerCard:not(.player-ready) .player-view-toggle,#miniTrackTitle{display:none}
 body.has-player-dock{padding-bottom:115px}
 @media(min-width:700px){#playerCard.player-ready{bottom:18px}#playerCard.player-mini{height:82px}}
+/* Fix: force the dock to stay in the viewport on mobile WebView and browsers */
+html body #playerCard.player-ready{position:fixed!important;top:auto!important;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;transform:none!important;z-index:2000!important;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px))!important}
+html body #playerCard.player-ready.player-mini{height:76px!important;min-height:76px!important;max-height:76px!important;overflow:hidden!important}
+html body #playerCard.player-ready.player-expanded{position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;justify-content:flex-start!important;transform:none!important;border-radius:0!important}
+html body #playerCard.player-ready.player-expanded .pro-cover{flex:0 0 auto;height:min(27dvh,230px)!important;margin:8px auto 14px!important}
+html body #playerCard.player-ready.player-expanded .pro-cover img{width:min(42vw,190px)!important;height:min(27dvh,190px)!important}
+html body #playerCard.player-ready.player-expanded .pro-player-top{flex:0 0 auto}
+
 
 .cover-glow{position:absolute;width:50%;aspect-ratio:1;border-radius:50%;background:#ff9a5c35;filter:blur(35px)}
 .cover-caption{position:absolute;z-index:3;bottom:15px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:4px;color:#f5d6b8a8}
