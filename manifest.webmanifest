@@ -13,7 +13,7 @@
   "theme_color": "#0B0908",
   "icons": [
     {
-      "src": "./brand-art.webp",
+      "src": "./brand-art.webp?v=2",
       "sizes": "any",
       "type": "image/webp",
       "purpose": "any"
