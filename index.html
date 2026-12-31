@@ -288,6 +288,17 @@ html>#playerCard.player-ready.player-expanded{inset:0!important;left:0!important
 #playerCard.player-expanded .queue-list{max-height:27dvh;min-height:55px;overflow-y:auto}
 #playerCard.player-expanded .queue-item{min-height:44px;font-size:13px;padding:10px 12px}
 #playerCard.player-expanded .pro-player-bottom{padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Rebuilt queue surface: independent full-screen layer above the player and every drawer. */
+html body #playerCard #queuePanel{position:fixed!important;inset:0!important;z-index:2147483647!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:calc(22px + env(safe-area-inset-top,0px)) 20px calc(22px + env(safe-area-inset-bottom,0px))!important;border:0!important;border-radius:0!important;background:#101010!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important}
+html body #playerCard #queuePanel[hidden]{display:none!important}
+#playerCard .queue-screen-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid #ffffff18}
+#playerCard .queue-screen-kicker{font-size:11px;color:#999;margin-bottom:6px}
+#playerCard .queue-screen-head .extra-title{font-size:23px;font-weight:800;margin:0}
+#playerCard .queue-close{width:42px;height:42px;border-radius:50%;border:1px solid #ffffff22;background:#242424;color:#fff;font-size:19px;flex:none}
+#playerCard .queue-now{margin:18px 0 20px;padding:14px;border-radius:14px;background:#242424;color:#fff;font-size:14px;font-weight:700}
+#playerCard .queue-upnext{font-size:13px;font-weight:800;color:#aaa;margin:0 0 10px}
+#playerCard #queueList{flex:1;min-height:0;max-height:none!important;overflow-y:auto;overscroll-behavior:contain;align-content:start;gap:8px;padding-bottom:20px}
+#playerCard .queue-item{min-height:58px;border-radius:12px;padding:12px 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -320,7 +331,7 @@ html>#playerCard.player-ready.player-expanded{inset:0!important;left:0!important
     <div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="پخش تصادفی" title="پخش تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="بعدی">⏭</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار اثر">↻</button></div>
     <div class="pro-tools"><button class="tool-btn" id="sleepToggle" type="button">☾ حالت خواب</button><button class="tool-btn" id="queueToggle" type="button">☷ صف پخش</button><button class="tool-btn" id="setAsToggle" type="button">⋯ تنظیم به‌عنوان</button></div>
     <div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پس از پایان این آهنگ</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
-    <div class="player-extra" id="queuePanel" hidden><div class="extra-title">صف پخش <span id="queueCount"></span></div><div id="queueList" class="queue-list"></div></div>
+    <div class="player-extra" id="queuePanel" hidden><div class="queue-screen-head"><div><div class="queue-screen-kicker">اکنون در حال پخش</div><div class="extra-title">صف پخش <span id="queueCount"></span></div></div><button class="queue-close" id="queueClose" type="button" aria-label="بستن صف">✕</button></div><div class="queue-now" id="queueNow">هنوز آهنگی پخش نمی‌شود</div><div class="queue-upnext">آهنگ‌های بعدی</div><div id="queueList" class="queue-list"></div></div>
     <div class="player-extra" id="setAsPanel" hidden><div class="extra-title">استفاده از این آهنگ</div><p class="extra-note">وب‌اپ نمی‌تواند مستقیماً زنگ گوشی را تغییر دهد؛ فایل را دریافت کن و از تنظیمات صدای گوشی انتخابش کن.</p><div class="extra-row"><button class="extra-action" id="downloadCurrent" type="button">⬇ دریافت فایل صوتی</button><button class="extra-action secondary" id="shareCurrent" type="button">اشتراک‌گذاری</button></div></div>
     <div class="volume-row"><span>صدا</span><input id="volumeBar" type="range" min="0" max="1" step="0.01" value="1" aria-label="تنظیم بلندی صدا"><select id="speedSelect" class="speed-select" aria-label="سرعت پخش"><option value="0.75">۰٫۷۵×</option><option value="1" selected>۱×</option><option value="1.25">۱٫۲۵×</option><option value="1.5">۱٫۵×</option><option value="2">۲×</option></select></div>
     <div class="pro-player-bottom"><span>♫</span><span id="playerHint"></span><span>♪</span></div>
@@ -693,9 +704,9 @@ player.addEventListener('durationchange',updatePlayerProgress);
 function stopSleepTimer(messageText='تایمر خواب خاموش شد.'){if(sleepTimerId!==null)clearTimeout(sleepTimerId);sleepTimerId=null;sleepEndsAt=0;document.getElementById('sleepStatus').textContent=messageText;document.getElementById('sleepSelect').value='0';}
 document.getElementById('sleepToggle').addEventListener('click',()=>{const p=document.getElementById('sleepPanel');p.hidden=!p.hidden;document.getElementById('queuePanel').hidden=true;document.getElementById('setAsPanel').hidden=true;});
 document.getElementById('startSleep').addEventListener('click',()=>{stopSleepTimer();const v=document.getElementById('sleepSelect').value;if(v==='0'){document.getElementById('sleepStatus').textContent='تایمر خواب خاموش است.';return;}if(v==='end'){if(!player.src){document.getElementById('sleepStatus').textContent='ابتدا یک آهنگ پخش کن.';return;}sleepEndsAt=-1;document.getElementById('sleepStatus').textContent='پس از پایان آهنگ فعلی، پخش متوقف می‌شود.';return;}const m=Number(v);if(!Number.isFinite(m)||m<=0)return;sleepEndsAt=Date.now()+m*60000;sleepTimerId=setTimeout(()=>{player.pause();stopSleepTimer('زمان خواب تمام شد؛ پخش متوقف شد.');},m*60000);document.getElementById('sleepStatus').textContent='پخش تا '+m+' دقیقه دیگر ادامه دارد.';});
-document.getElementById('queueToggle').addEventListener('click',()=>{const p=document.getElementById('queuePanel');p.hidden=!p.hidden;document.getElementById('sleepPanel').hidden=true;document.getElementById('setAsPanel').hidden=true;renderQueue();});
+function openPlayerQueue(){if(!playerCard.classList.contains('player-expanded'))document.getElementById('playerViewToggle').click();document.getElementById('sleepPanel').hidden=true;document.getElementById('setAsPanel').hidden=true;document.getElementById('queuePanel').hidden=false;renderQueue();}\ndocument.getElementById('queueToggle').addEventListener('click',()=>{if(!document.getElementById('queuePanel').hidden){document.getElementById('queuePanel').hidden=true;return;}openPlayerQueue();});\ndocument.getElementById('queueClose').addEventListener('click',()=>{document.getElementById('queuePanel').hidden=true;});
 document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel');p.hidden=!p.hidden;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;});
-function renderQueue(){const box=document.getElementById('queueList');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' آهنگ':'';box.innerHTML='';if(!currentQueue.length){box.textContent='هنوز صف پخشی انتخاب نشده است.';return;}currentQueue.forEach((file,index)=>{const b=document.createElement('button');b.type='button';b.className='queue-item'+(index===currentIndex?' active':'');const n=document.createElement('span');n.textContent=index===currentIndex?'♫':String(index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});}
+function renderQueue(){const box=document.getElementById('queueList'),now=document.getElementById('queueNow');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' آهنگ':'';box.innerHTML='';now.textContent=currentIndex>=0&&currentQueue[currentIndex]?'♫  '+displayName(currentQueue[currentIndex]):'هنوز آهنگی پخش نمی‌شود';if(!currentQueue.length){box.textContent='صف پخش خالی است.';return;}currentQueue.forEach((file,index)=>{if(index===currentIndex)return;const b=document.createElement('button');b.type='button';b.className='queue-item';const n=document.createElement('span');n.textContent=String(index>currentIndex?index-currentIndex:index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});if(!box.children.length){box.textContent='آهنگ دیگری در این فهرست نیست.';}}
 document.querySelector('#playerCard .pro-player-top').addEventListener('click',event=>{
  const card=document.getElementById('playerCard');
  if(!card.classList.contains('player-mini')||event.target.closest('button'))return;
@@ -707,14 +718,7 @@ document.addEventListener('keydown',event=>{
   if(card.classList.contains('player-expanded'))document.getElementById('playerViewToggle').click();
  }
 });
-document.getElementById('queueMiniToggle').addEventListener('click',()=>{
- const card=document.getElementById('playerCard');
- if(card.classList.contains('player-mini'))document.getElementById('playerViewToggle').click();
- document.getElementById('sleepPanel').hidden=true;
- document.getElementById('setAsPanel').hidden=true;
- document.getElementById('queuePanel').hidden=false;
- renderQueue();
-});
+document.getElementById('queueMiniToggle').addEventListener('click',openPlayerQueue);
 document.getElementById('playerViewToggle').addEventListener('click',()=>{
  const card=document.getElementById('playerCard');
  if(card.classList.contains('player-mini')){card.classList.remove('player-mini');card.classList.add('player-expanded');document.getElementById('playerViewToggle').textContent='⌄';document.getElementById('playerViewToggle').title='کوچک کردن پلیر';document.getElementById('playerViewToggle').setAttribute('aria-label','کوچک کردن پلیر');}
@@ -725,7 +729,7 @@ document.getElementById('speedSelect').addEventListener('change',e=>{player.play
 document.getElementById('downloadCurrent').addEventListener('click',()=>{if(!player.src||currentIndex<0){document.getElementById('playerHint').textContent='ابتدا یک آهنگ انتخاب کن.';return;}const f=currentQueue[currentIndex],url=f.localFile?f.localUrl:db.storage.from(PUBLIC_BUCKET).getPublicUrl(f.path||f.name).data.publicUrl;const a=document.createElement('a');a.href=url;a.download=f.name||'audio.mp3';a.target='_blank';document.body.appendChild(a);a.click();a.remove();document.getElementById('playerHint').textContent='اگر دانلود خودکار انجام نشد، فایل در پنجره جدید باز می‌شود.';});
 document.getElementById('shareCurrent').addEventListener('click',async()=>{if(!player.src||currentIndex<0){document.getElementById('playerHint').textContent='ابتدا یک آهنگ انتخاب کن.';return;}const f=currentQueue[currentIndex],url=f.localFile?f.localUrl:db.storage.from(PUBLIC_BUCKET).getPublicUrl(f.path||f.name).data.publicUrl;try{if(navigator.share&&navigator.canShare){const response=await fetch(url);if(!response.ok)throw new Error('fetch failed');const blob=await response.blob();const file=new File([blob],f.name||'audio.mp3',{type:blob.type||'audio/mpeg'});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:displayName(f)});return;}}if(navigator.share){await navigator.share({title:displayName(f),url});return;}await navigator.clipboard.writeText(url);document.getElementById('playerHint').textContent='لینک آهنگ کپی شد.';}catch(error){if(error.name!=='AbortError')document.getElementById('playerHint').textContent='اشتراک‌گذاری در این دستگاه در دسترس نیست.';}});
 
-document.getElementById('previous').addEventListener('click',()=>{if(currentIndex>0)playTrack(currentIndex-1,currentQueue);});
+function previousTrack(){if(!currentQueue.length||currentIndex<0)return;if(player.currentTime>3){player.currentTime=0;player.play().catch(()=>{});return;}if(currentIndex>0)playTrack(currentIndex-1,currentQueue);else if(repeatMode==='all')playTrack(currentQueue.length-1,currentQueue);else{player.currentTime=0;player.play().catch(()=>{});}}\ndocument.getElementById('previous').addEventListener('click',previousTrack);
 document.getElementById('next').addEventListener('click',nextTrack);
 document.getElementById('playPause').addEventListener('click',()=>{
  if(!player.src){if(currentQueue.length)playTrack(0,currentQueue);else if(localTracks.length)playTrack(0,localTracks);else if(tracks.length)playTrack(0,tracks);return;}
@@ -780,7 +784,7 @@ publicContent.append(document.getElementById('publicLibrary'),publicPlayerSlot);
 const drawers=[personalDrawer,publicDrawer,pluginDrawer];
 // پلیر به‌صورت فرزند مستقیم body می‌ماند تا position:fixed همیشه نسبت به صفحه باشد؛
  // باز و بسته شدن پنل‌ها جای پلیر شناور را تغییر نمی‌دهد.
-function returnPlayerHome(){document.body.append(playerCard);}
+function returnPlayerHome(){document.documentElement.append(playerCard);}
 function openDrawer(drawer){
  returnPlayerHome();
  drawers.forEach(item=>{item.classList.toggle('open',item===drawer);item.setAttribute('aria-hidden',item===drawer?'false':'true');});
