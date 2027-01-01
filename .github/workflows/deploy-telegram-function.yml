@@ -26,4 +26,4 @@ jobs:
         with:
           version: latest
       - name: Deploy Telegram function
-        run: supabase functions deploy telegram-channel --project-ref "$PROJECT_ID" --no-verify-jwt
+        run: supabase functions deploy telegram-channel --project-ref "$PROJECT_ID" --no-verify-jwt --yes
