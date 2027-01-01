@@ -40,6 +40,11 @@ const start = () => {
   setAction('stop', () => { audio.pause(); audio.currentTime = 0; updateState('none'); });
 
   let scanning = false;
+  window.famanGetDeviceAudioCover = async (id) => {
+    if (!Capacitor.isNativePlatform() || id == null) return '';
+    const result = await NativeAudio.getCover({ id: String(id) });
+    return result?.dataUrl || '';
+  };
   window.famanPrepareDeviceAudio = async (file) => {
     if (!file?.deviceMediaId || file.localUrl) return;
     const cached = await NativeAudio.copyToCache({ id: file.deviceMediaId, name: file.name || 'audio' });
