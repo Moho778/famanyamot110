@@ -39,6 +39,11 @@ const start = () => {
   setAction('stop', () => { audio.pause(); audio.currentTime = 0; updateState('none'); });
 
   let scanning = false;
+  window.famanPrepareDeviceAudio = async (file) => {
+    if (!file?.deviceMediaId || file.localUrl) return;
+    const cached = await NativeAudio.copyToCache({ id: file.deviceMediaId, name: file.name || 'audio' });
+    file.localUrl = Capacitor.convertFileSrc(cached.path);
+  };
   window.famanScanPhoneAudio = async () => {
     if (scanning) return;
     const button = document.getElementById('scanPhoneAudio');
@@ -54,25 +59,20 @@ const start = () => {
       const items = result.items || [];
       const scanned = [];
       for (const item of items) {
-        try {
-          const cached = await NativeAudio.copyToCache({ id: String(item.id), name: item.name || item.title || 'audio' });
-          const webUrl = Capacitor.convertFileSrc(cached.path);
-          scanned.push({
-            name: item.name || item.title || 'مداحی',
-            title: item.title || item.name || 'مداحی',
-            artist: item.artist || '',
-            path: null,
-            localFile: true,
-            localKey: 'device:' + item.id,
-            localUrl: webUrl,
-            size: Number(item.size) || 0,
-            duration: Number(item.duration) || 0,
-            blob: null,
-            localOrder: scanned.length
-          });
-        } catch (error) {
-          console.warn('Audio file skipped:', item.name, error);
-        }
+        scanned.push({
+          name: item.name || item.title || 'مداحی',
+          title: item.title || item.name || 'مداحی',
+          artist: item.artist || '',
+          path: null,
+          localFile: true,
+          localKey: 'device:' + item.id,
+          deviceMediaId: String(item.id),
+          localUrl: null,
+          size: Number(item.size) || 0,
+          duration: Number(item.duration) || 0,
+          blob: null,
+          localOrder: scanned.length
+        });
       }
       const previous = (window.__famanLocalTracksGetter?.() || []);
       for (const file of previous) if (file.localKey?.startsWith('device:') && file.localUrl?.startsWith('blob:')) URL.revokeObjectURL(file.localUrl);
@@ -88,6 +88,12 @@ const start = () => {
     }
   };
   document.getElementById('scanPhoneAudio')?.addEventListener('click', () => window.famanScanPhoneAudio());
+  const personalDrawer = document.getElementById('personalDrawer');
+  if (personalDrawer && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => {
+      if (personalDrawer.classList.contains('open') && Capacitor.isNativePlatform()) window.famanScanPhoneAudio?.();
+    }).observe(personalDrawer, { attributes: true, attributeFilter: ['class'] });
+  }
   window.addEventListener('load', () => {
     if (Capacitor.isNativePlatform()) setTimeout(() => window.famanScanPhoneAudio?.(), 900);
   }, { once: true });
