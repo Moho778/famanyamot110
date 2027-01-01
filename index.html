@@ -1384,7 +1384,8 @@ function openDrawer(drawer){
  if(playerCard.classList.contains('player-ready')){document.body.append(playerCard);document.body.classList.remove('home-player');document.body.classList.add('has-player-dock');}
  document.getElementById('homePage').classList.remove('active-page');
  document.body.classList.remove('home-player');
- playerCard.classList.remove('player-expanded');playerCard.classList.add('player-mini');
+ window.__setPlayerMode?.('normal');
+ playerCard.classList.remove('player-expanded','player-floating','player-hidden');playerCard.classList.add('player-mini');
  drawers.forEach(item=>{item.classList.toggle('open',item===drawer);item.classList.toggle('active-page',item===drawer);item.setAttribute('aria-hidden',item===drawer?'false':'true');});
  setActiveNav(drawer===personalDrawer?'personalToggle':drawer===publicDrawer?'publicToggle':'adminToggle');
  drawerBackdrop.classList.remove('open');document.getElementById('sideNav').classList.remove('mobile-open');
@@ -1395,7 +1396,9 @@ function closePlugins(){
  playerCard.classList.add('player-ready');
  playerCard.classList.remove('player-mini','player-expanded');
  document.body.classList.add('home-player');
- document.body.classList.remove('has-player-dock');
+ window.__setPlayerMode?.('normal');
+ playerCard.classList.remove('player-mini','player-expanded','player-floating','player-hidden');
+ document.body.classList.remove('has-player-dock','mini-player-hidden');
  document.getElementById('homePage').classList.add('active-page');
  setActiveNav('sideHome');
  drawerBackdrop.classList.remove('open');document.getElementById('sideNav').classList.remove('mobile-open');
@@ -1842,8 +1845,15 @@ try{(()=>{
   if(!canUseDock())return;
   if(card.classList.contains('player-mini')||card.classList.contains('player-expanded')||card.classList.contains('player-floating')||card.classList.contains('player-hidden'))setPlayerMode(mode,false);
  }
+ window.__setPlayerMode=setPlayerMode;
  const modeObserver=new MutationObserver(()=>{
-  if(document.body.classList.contains('home-player')){card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');document.body.classList.remove('mini-player-hidden');return;}
+  if(document.body.classList.contains('home-player')){
+   if(mode!=='normal'){mode='normal';saveMode();}
+   resetDrag(drag?.id);clearFloatingStyles();
+   card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');
+   document.body.classList.remove('mini-player-hidden');
+   return;
+  }
   if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')setPlayerMode(mode,false);
  });
  modeObserver.observe(card,{attributes:true,attributeFilter:['class']});
@@ -2416,4 +2426,12 @@ body.home-player #playerCard .volume-row{flex:0 0 auto!important;display:flex!im
 #playerCard.player-expanded .volume-row{margin:0!important}
 @media(min-width:761px){#playerCard .speed-panel{bottom:14px}}
 @media(prefers-reduced-motion:reduce){#playerCard .speed-panel{transition:none!important}}
+</style>
+
+<style id="player-tab-navigation-recovery-v1">
+/* Keep navigation above an expanded player so a playing session never traps the user. */
+#sideNav{z-index:3300!important}
+.bottom-nav{z-index:3300!important}
+#drawerBackdrop{z-index:3400!important}
+.plugin-panel{z-index:3401!important}
 </style>
