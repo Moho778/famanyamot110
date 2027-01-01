@@ -473,6 +473,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .playlist-album-art{width:92px;height:92px;border-radius:13px;background:linear-gradient(145deg,#27205b,#7136a0);color:#fff;font-size:42px}
 @media(min-width:700px){.track-action-sheet{left:50%;right:auto;width:min(520px,calc(100vw - 32px));transform:translateX(-50%);border-radius:22px;bottom:20px}.track-action-sheet:before{margin-top:5px}}
 </style>
+
+<style id="playlist-chooser-sheet-v1">
+.playlist-chooser-sheet .track-action-list{padding-top:10px}
+.playlist-choose-row{width:100%;min-height:64px;display:flex;align-items:center;gap:12px;padding:8px 2px;border:0;border-bottom:1px solid color-mix(in srgb,var(--text) 6%,transparent);background:transparent;color:var(--text);text-align:right}
+.playlist-choose-art{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#27205b,#7136a0);color:#fff;font-size:23px}
+.playlist-choose-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px}
+.playlist-choose-info strong{font-size:13px}.playlist-choose-info small{font-size:11px;color:var(--muted)}
+.playlist-choose-plus{font-size:24px;color:var(--gold)}
+</style>
 </head>
 <body>
 <section id="welcomeScreen" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
@@ -1085,8 +1094,8 @@ function renderTrackRows(queue,target,query,mode,isLocal){
      const itemRow=document.createElement('div');itemRow.className='track-action-row';
      const label=document.createElement('span');label.textContent=button.getAttribute('aria-label')||button.title||'عملیات';
      itemRow.append(button,label);actions.append(itemRow);
-     button.addEventListener('click',()=>setTimeout(closeSheet,80),{once:true});
     });
+    actions.addEventListener('click',event=>{if(event.target.closest('button'))setTimeout(closeSheet,80);});
     close.addEventListener('click',closeSheet);backdrop.addEventListener('click',closeSheet);
     sheet.append(head,actions);document.body.append(backdrop,sheet);document.addEventListener('keydown',onKey);
    });
@@ -1765,24 +1774,36 @@ document.getElementById('openPlaylistsTab')?.addEventListener('click',()=>{
 document.getElementById('playPlaylistButton')?.addEventListener('click',()=>startCustomPlaylistPlayback(false));
 document.getElementById('shufflePlaylistButton')?.addEventListener('click',()=>startCustomPlaylistPlayback(true));
 function showPlaylistChooser(file,anchor){
- const old=document.getElementById('playlistChooserPopup');old?.remove();
+ document.getElementById('playlistChooserBackdrop')?.remove();
+ document.getElementById('playlistChooserSheet')?.remove();
  if(!customPlaylists.length){
   document.getElementById('customPlaylistBox')?.scrollIntoView({behavior:'smooth',block:'center'});
   document.getElementById('playlistNameInput')?.focus();
   showAppToast('ابتدا یک پلی‌لیست بساز، سپس مداحی را به آن اضافه کن.');
   return;
  }
- const popup=document.createElement('div');popup.id='playlistChooserPopup';popup.className='playlist-chooser-popup';
- const heading=document.createElement('strong');heading.textContent='انتخاب پلی‌لیست';
- const select=document.createElement('select');select.className='extra-select';select.setAttribute('aria-label','انتخاب پلی‌لیست مقصد');
- customPlaylists.forEach(p=>select.add(new Option(p.name,p.id)));
- const actions=document.createElement('div');actions.className='extra-row';
- const add=document.createElement('button');add.type='button';add.className='extra-action';add.textContent='افزودن';
- const cancel=document.createElement('button');cancel.type='button';cancel.className='extra-action secondary';cancel.textContent='انصراف';
- add.addEventListener('click',event=>{event.stopPropagation();const chosen=customPlaylists.find(p=>p.id===select.value);if(!chosen)return;const key=favoriteKey(file);if(!chosen.items.includes(key))chosen.items.push(key);saveCustomPlaylists();renderCustomPlaylists();popup.remove();showAppToast('به «'+chosen.name+'» اضافه شد.');});
- cancel.addEventListener('click',event=>{event.stopPropagation();popup.remove();});
- actions.append(add,cancel);popup.append(heading,select,actions);
- anchor.parentElement?.append(popup);
+ const backdrop=document.createElement('button');backdrop.type='button';backdrop.id='playlistChooserBackdrop';backdrop.className='track-action-backdrop';backdrop.setAttribute('aria-label','بستن انتخاب پلی‌لیست');
+ const sheet=document.createElement('section');sheet.id='playlistChooserSheet';sheet.className='track-action-sheet playlist-chooser-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-label','افزودن به پلی‌لیست');
+ const head=document.createElement('div');head.className='track-action-head';
+ const title=document.createElement('strong');title.textContent='افزودن به پلی‌لیست';
+ const subtitle=document.createElement('span');subtitle.textContent=displayName(file);
+ const close=document.createElement('button');close.type='button';close.className='track-action-close';close.textContent='×';close.setAttribute('aria-label','بستن');
+ head.append(title,subtitle,close);
+ const list=document.createElement('div');list.className='track-action-list';
+ const closeSheet=()=>{backdrop.remove();sheet.remove();};
+ close.addEventListener('click',closeSheet);backdrop.addEventListener('click',closeSheet);
+ customPlaylists.forEach(p=>{
+  const choose=document.createElement('button');choose.type='button';choose.className='playlist-choose-row';
+  const art=document.createElement('span');art.className='playlist-choose-art';art.textContent='♫';
+  const info=document.createElement('span');info.className='playlist-choose-info';
+  const name=document.createElement('strong');name.textContent=p.name;
+  const count=document.createElement('small');count.textContent=p.items.length+' مداحی';
+  const plus=document.createElement('span');plus.className='playlist-choose-plus';plus.textContent='＋';
+  info.append(name,count);choose.append(art,info,plus);
+  choose.addEventListener('click',()=>{const key=favoriteKey(file);if(!p.items.includes(key))p.items.push(key);saveCustomPlaylists();renderCustomPlaylists();closeSheet();showAppToast('به «'+p.name+'» اضافه شد.');});
+  list.append(choose);
+ });
+ sheet.append(head,list);document.body.append(backdrop,sheet);
 }
 function addToCustomPlaylist(file){if(!customPlaylists.length){showAppToast('ابتدا در بخش پلی‌لیست‌های دلخواه یک فهرست بساز.');return;}const chosen=customPlaylists.find(p=>p.id===playlistSelect.value)||customPlaylists[0],key=favoriteKey(file);if(!chosen.items.includes(key))chosen.items.push(key);saveCustomPlaylists();renderCustomPlaylists();showAppToast('به «'+chosen.name+'» اضافه شد.');}
 function updateDownloadSummary(){const el=document.getElementById('downloadSummary');if(!el)return;const bytes=localTracks.reduce((sum,file)=>sum+(Number(file.size)||0),0);el.textContent=localTracks.length+' مداحی ذخیره‌شده · '+(bytes/1048576).toLocaleString('fa-IR',{maximumFractionDigits:1})+' مگابایت. برای حذف هر فایل، از منوی سه‌نقطهٔ همان مداحی گزینهٔ حذف را بزن.';}
