@@ -1972,16 +1972,8 @@ try{(()=>{
  $('publicToggle')?.addEventListener('click',()=>show(publicPage));
  $('adminToggle')?.addEventListener('click',()=>show(account));
  $('sideSaved')?.addEventListener('click',()=>{show(personal);document.querySelector('.filter[data-filter="favorites"]')?.click();});
- $('homePersonalAction')?.addEventListener('click',()=>show(personal));
- $('homePublicAction')?.addEventListener('click',()=>show(publicPage));
  $('closePlugins')?.addEventListener('click',()=>show('home'));
  document.querySelectorAll('[data-close-drawer]').forEach(node=>node.addEventListener('click',()=>show('home')));
- // Mobile bottom navigation must use the same fallback route as the side navigation.
- $('bottomHome')?.addEventListener('click',()=>show('home'));
- $('bottomPlaylist')?.addEventListener('click',()=>show(personal));
- $('bottomLibrary')?.addEventListener('click',()=>show(publicPage));
- $('bottomSettings')?.addEventListener('click',()=>show(account));
- document.querySelectorAll('.nav-item').forEach(node=>node.addEventListener('click',()=>document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item===node))));
  $('refresh')?.addEventListener('click',()=>window.location.reload());
  $('drawerBackdrop')?.addEventListener('click',()=>{$('sideNav')?.classList.remove('mobile-open');$('drawerBackdrop')?.classList.remove('open');});
  $('sideNavToggle')?.addEventListener('click',()=>{$('sideNav')?.classList.toggle('mobile-open');$('drawerBackdrop')?.classList.toggle('open');});
