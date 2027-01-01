@@ -12,6 +12,7 @@ on:
       - 'manifest.webmanifest'
       - 'service-worker.js'
       - 'package.json'
+      - 'media-session-bridge.js'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -51,6 +52,8 @@ jobs:
         run: |
           mkdir -p www assets
           cp index.html icon.svg brand-art.webp manifest.webmanifest service-worker.js www/
+          npx esbuild media-session-bridge.js --bundle --format=iife --outfile=www/media-session-bridge.js
+          python3 -c "from pathlib import Path; p=Path('www/index.html'); s=p.read_text(); s=s.replace('</head>', '<script src=\"./media-session-bridge.js\" defer></script></head>', 1); p.write_text(s)"
           node --input-type=module -e "import fs from 'node:fs'; import sharp from 'sharp'; const artwork=fs.readFileSync('brand-art.webp'); await sharp(artwork).resize(1024,1024).png().toFile('assets/icon.png');"
 
       - name: Create Android project
