@@ -1165,11 +1165,13 @@ function playTrack(index,queue=tracks){
  document.getElementById('playerHint').textContent=(file.localFile?'پلی‌لیست شخصی':'آرشیو عمومی')+' · اثر '+(index+1)+' از '+queue.length;
  renderQueue();
  setPlayButtonIcon(true);
- const publicScroll=publicList.scrollTop,localScroll=list.scrollTop;
- renderTracks();renderLocalTracks();
- publicList.scrollTop=publicScroll;list.scrollTop=localScroll;
-
- player.play().catch(()=>{setPlayButtonIcon(false);document.getElementById('playerHint').textContent='برای پخش، دکمه پخش را لمس کن.';});
+ // Avoid rebuilding both large track lists during playback start.
+ // Re-rendering here can recreate observers and row controls on low-memory phones.
+ player.play().catch(error=>{
+  console.warn('Audio playback request failed:',error);
+  setPlayButtonIcon(false);
+  document.getElementById('playerHint').textContent='پخش این فایل شروع نشد؛ فرمت یا دسترسی فایل را بررسی کن.';
+ });
 }
 function setPlayButtonIcon(isPlaying){const button=document.getElementById('playPause');if(!button)return;button.classList.toggle('is-playing',Boolean(isPlaying));button.setAttribute('aria-pressed',String(Boolean(isPlaying)));}
 function syncPlayerView(){
