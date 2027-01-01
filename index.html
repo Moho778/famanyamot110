@@ -1670,6 +1670,25 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
 }
 </style>
 
+
+<script id="mini-player-inline-controls-v1">
+(()=>{
+ const card=document.getElementById('playerCard');
+ if(!card||card.dataset.inlineControlsReady)return;
+ card.dataset.inlineControlsReady='1';
+ const top=card.querySelector('.pro-player-top');
+ const seek=card.querySelector('.seek-area');
+ const controls=card.querySelector('.play-controls');
+ if(!top||!seek||!controls)return;
+ const sync=()=>{
+  const mini=card.classList.contains('player-mini');
+  if(mini&&controls.parentElement!==top)top.appendChild(controls);
+  else if(!mini&&controls.parentElement===top)seek.after(controls);
+ };
+ new MutationObserver(sync).observe(card,{attributes:true,attributeFilter:['class']});
+ sync();
+})();
+</script>
 </body>
 </html>
 
