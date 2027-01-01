@@ -1,19 +1,13 @@
-name: Build Faman Yamat Android APK
+name: Build Faman Yamat Native Android APK
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - integrate-faya-native-player
     paths:
-      - 'index.html'
-      - 'icon.svg'
-      - 'brand-art.webp'
-      - 'manifest.webmanifest'
-      - 'service-worker.js'
-      - 'package.json'
-      - 'media-session-bridge.js'
-      - 'android-native/**'
+      - 'native-player/**'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -30,102 +24,37 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
 
       - name: Install Android SDK packages
         run: |
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Prepare bundled web app and launcher artwork
-        run: |
-          mkdir -p www assets
-          cp index.html icon.svg brand-art.webp manifest.webmanifest service-worker.js www/
-          npx esbuild media-session-bridge.js --bundle --format=iife --outfile=www/media-session-bridge.js
-          python3 -c "from pathlib import Path; p=Path('www/index.html'); s=p.read_text(); s=s.replace('</head>', '<script src=\"./media-session-bridge.js\" defer></script></head>', 1); p.write_text(s)"
-          node --input-type=module -e "import fs from 'node:fs'; import sharp from 'sharp'; const artwork=fs.readFileSync('brand-art.webp'); await sharp(artwork).resize(1024,1024).png().toFile('assets/icon.png');"
-
-      - name: Create Android project
-        run: npx cap add android
-
-      - name: Register native Android audio library
-        run: |
-          mkdir -p android/app/src/main/java/com/moho778/famanyamat
-          cp android-native/LocalAudioPlugin.java android/app/src/main/java/com/moho778/famanyamat/LocalAudioPlugin.java
-          python3 - <<'PY'
-          from pathlib import Path
-          manifest=Path('android/app/src/main/AndroidManifest.xml')
-          text=manifest.read_text()
-          perms='''    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-          '''
-          if 'android.permission.READ_MEDIA_AUDIO' not in text:
-              text=text.replace('<application', perms+'    <application', 1)
-          manifest.write_text(text)
-          activity=Path('android/app/src/main/java/com/moho778/famanyamat/MainActivity.java')
-          source=activity.read_text()
-          if 'LocalAudioPlugin' not in source:
-              source=source.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;')
-              source=source.replace('public class MainActivity extends BridgeActivity {', 'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(LocalAudioPlugin.class);\n        super.onCreate(savedInstanceState);\n    }')
-          activity.write_text(source)
-          PY
-
-      - name: Generate app icon and splash assets
-        run: npx capacitor-assets generate --android
-
-      - name: Sync Capacitor
-        run: npx cap sync android
-
-      - name: Configure stable Android signing (when repository secrets are set)
+      - name: Configure stable signing (when repository secrets are set)
         id: signing
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          BUILD_NUMBER: ${{ github.run_number }}
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/faman-release.jks
-            export ANDROID_KEYSTORE_FILE="$GITHUB_WORKSPACE/android/faman-release.jks"
-            python3 - <<'PY'
-          import os
-          from pathlib import Path
-          p=Path("android/app/build.gradle")
-          s=p.read_text()
-          s=s.replace("versionCode 1", f"versionCode {10000 + int(os.environ['BUILD_NUMBER'])}")
-          s=s.replace('versionName "1.0"', f'versionName "1.0.{os.environ["BUILD_NUMBER"]}"')
-          block = """
-              signingConfigs {
-                  release {
-                      storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
-                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-                  }
-              }
-          """
-          s=s.replace("    buildTypes {", block + "\n    buildTypes {", 1)
-          s=s.replace("        release {", "        release {\n            signingConfig signingConfigs.release", 1)
-          p.write_text(s)
-          PY
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > native-player/faman-release.jks
+            echo "KEYSTORE_PATH=$GITHUB_WORKSPACE/native-player/faman-release.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
             echo "signed=true" >> "$GITHUB_OUTPUT"
-            echo "ANDROID_KEYSTORE_FILE=$ANDROID_KEYSTORE_FILE" >> "$GITHUB_ENV"
-            echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
-            echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
             echo "Stable signing secrets are not configured; building a debug APK."
@@ -133,19 +62,17 @@ jobs:
 
       - name: Build signed update APK
         if: steps.signing.outputs.signed == 'true'
+        working-directory: native-player
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleRelease
+          gradle --no-daemon :app:assembleRelease
           mkdir -p ../dist
           cp app/build/outputs/apk/release/app-release.apk ../dist/faman-yamat-update.apk
 
-      - name: Build debug APK (until stable signing is configured)
+      - name: Build debug APK
         if: steps.signing.outputs.signed != 'true'
+        working-directory: native-player
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle --no-daemon :app:assembleDebug
           mkdir -p ../dist
           cp app/build/outputs/apk/debug/app-debug.apk ../dist/faman-yamat-debug.apk
 
