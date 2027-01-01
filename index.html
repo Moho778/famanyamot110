@@ -1727,14 +1727,19 @@ try{(()=>{
  if(!screen||!enter)return;
  let alreadyEntered=false;
  try{alreadyEntered=sessionStorage.getItem('faman-welcome-seen')==='1';}catch(_){}
+ let autoTimer=null;
  const dismiss=()=>{
   if(screen.classList.contains('is-leaving'))return;
+  if(autoTimer!==null)window.clearTimeout(autoTimer);
   try{sessionStorage.setItem('faman-welcome-seen','1');}catch(_){}
   screen.classList.add('is-leaving');
   window.setTimeout(()=>screen.remove(),320);
  };
  if(alreadyEntered)screen.remove();
- else{enter.addEventListener('click',dismiss);enter.focus({preventScroll:true});}
+ else{
+  enter.addEventListener('click',dismiss);
+  autoTimer=window.setTimeout(dismiss,2000);
+ }
 })();
 </script>
 </body>
