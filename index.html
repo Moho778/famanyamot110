@@ -1008,7 +1008,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   return matches&&(mode!=='favorites'||favorites.has(favoriteKey(item.file)));
  });
  target.innerHTML='';
- if(!visible.length){target.innerHTML='<div class="empty">'+(mode==='favorites'?'هنوز اثری به علاقه‌مندی‌ها اضافه نکرده‌ای.':isLocal?'هنوز مداحی از گوشی به پلی‌لیست شخصی اضافه نشده است.':'اثری در آرشیو عمومی پیدا نشد.')+'</div>';return;}
+ if(!visible.length){target.innerHTML='<div class="empty">'+(mode==='favorites'?'هنوز اثری در ذخیره‌شده‌ها نیست.':isLocal?'هنوز مداحی از گوشی به پلی‌لیست شخصی اضافه نشده است.':'اثری در آرشیو عمومی پیدا نشد.')+'</div>';return;}
  visible.forEach((item,position)=>{
   const key=favoriteKey(item.file),active=currentQueue===queue&&currentIndex===item.index;
   const row=document.createElement('div');row.className='track'+(active?' active':'');
