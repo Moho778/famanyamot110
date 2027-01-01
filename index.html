@@ -2097,3 +2097,73 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
  body.has-player-dock{padding-bottom:calc(158px + env(safe-area-inset-bottom,0px))!important}
 }
 </style>
+
+
+<style id="final-void-navigation-layout">
+@media(max-width:760px){
+ .bottom-nav{
+  position:fixed!important;z-index:3200!important;left:14px!important;right:14px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+  width:auto!important;height:68px!important;min-height:68px!important;box-sizing:border-box!important;
+  display:flex!important;direction:rtl!important;align-items:center!important;justify-content:space-around!important;
+  gap:4px!important;padding:6px 8px!important;margin:0!important;
+  background:#2A1C20!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:24px!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.32)!important;
+ }
+ .bottom-nav .nav-item{
+  position:relative!important;flex:1 1 0!important;width:auto!important;min-width:0!important;height:54px!important;min-height:54px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+  margin:0!important;padding:4px 1px!important;border:0!important;border-radius:17px!important;
+  background:transparent!important;color:#A89A9D!important;font:600 10px/1.2 inherit!important;
+  -webkit-tap-highlight-color:transparent!important;transition:background .18s ease,color .18s ease!important;
+ }
+ .bottom-nav .nav-icon-wrap{display:grid!important;place-items:center!important;width:28px!important;height:27px!important;background:transparent!important;border-radius:9px!important}
+ .bottom-nav .nav-icon-wrap svg{display:block!important;width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+ .bottom-nav .nav-item>span:last-child{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:inherit!important;font-size:10px!important;line-height:13px!important}
+ .bottom-nav .nav-item.active{color:#E0B65C!important;background:rgba(224,182,92,.15)!important;font-weight:800!important}
+ .bottom-nav .nav-item.active .nav-icon-wrap{background:transparent!important}
+ .bottom-nav .nav-item:focus-visible{outline:2px solid #E0B65C!important;outline-offset:1px!important}
+ #playerCard.player-ready.player-mini{bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+ body.has-player-dock{padding-bottom:calc(178px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(min-width:761px){.bottom-nav{display:none!important}}
+</style>
+<script id="reliable-bottom-navigation-routing">
+(()=>{
+ const nav=document.querySelector('.bottom-nav');
+ if(!nav||nav.dataset.routingFixed==='1')return;
+ nav.dataset.routingFixed='1';
+ const ids=['bottomHome','bottomPlaylist','bottomLibrary','bottomSettings'];
+ const activateTab=id=>nav.querySelectorAll('.nav-item').forEach(item=>{
+   const selected=item.id===id;
+   item.classList.toggle('active',selected);
+   if(selected)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');
+ });
+ const showHome=()=>{
+   if(typeof closePlugins==='function')closePlugins();
+   document.querySelectorAll('.plugin-panel').forEach(panel=>{
+     panel.classList.remove('open','active-page');
+     panel.setAttribute('aria-hidden','true');
+   });
+   const home=document.getElementById('homePage');
+   home?.classList.add('active-page');
+   const card=document.getElementById('playerCard'),slot=document.getElementById('homePlayerSlot');
+   if(card&&slot&&card.parentElement!==slot)slot.append(card);
+   if(card){card.classList.add('player-ready');card.classList.remove('player-mini','player-expanded');}
+   document.body.classList.add('home-player');
+   document.body.classList.remove('has-player-dock');
+ };
+ nav.addEventListener('click',event=>{
+   const button=event.target.closest('button.nav-item');
+   if(!button||!ids.includes(button.id))return;
+   event.preventDefault();
+   event.stopPropagation();
+   event.stopImmediatePropagation();
+   if(button.id==='bottomHome')showHome();
+   if(button.id==='bottomPlaylist')document.getElementById('personalToggle')?.click();
+   if(button.id==='bottomLibrary')document.getElementById('publicToggle')?.click();
+   if(button.id==='bottomSettings')document.getElementById('adminToggle')?.click();
+   activateTab(button.id);
+ },true);
+})();
+</script>
