@@ -566,7 +566,7 @@ main{width:100%;max-width:none;margin:0;min-height:calc(100vh - 120px);padding:2
    <div class="section-head"><h2 class="section-title">کتابخانهٔ من</h2><span class="count" id="count">…</span></div>
    <div class="search-wrap"><span class="search-mark">⌕</span><input id="search" type="search" placeholder="جست‌وجو در نام مداحی…" autocomplete="off"></div>
    <div class="filters"><button class="filter active" data-filter="all">همه آثار</button><button class="filter" data-filter="favorites">علاقه‌مندی‌ها</button><button class="filter" id="refresh" type="button">↻ تازه‌سازی</button></div>
-   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="chooseLocalAudio" type="button"><span aria-hidden="true">📁</span> انتخاب مداحی از حافظه گوشی</button><select id="localSort" class="speed-select" aria-label="مرتب‌سازی مداحی‌ها"><option value="manual">ترتیب دلخواه</option><option value="name-asc">نام: الف تا ی</option><option value="name-desc">نام: ی تا الف</option><option value="newest">جدیدترین</option></select><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="chooseLocalAudio" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg> انتخاب مداحی از حافظه گوشی</button><select id="localSort" class="speed-select" aria-label="مرتب‌سازی مداحی‌ها"><option value="manual">ترتیب دلخواه</option><option value="name-asc">نام: الف تا ی</option><option value="name-desc">نام: ی تا الف</option><option value="newest">جدیدترین</option></select><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
@@ -575,7 +575,7 @@ main{width:100%;max-width:none;margin:0;min-height:calc(100vh - 120px);padding:2
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
 <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div><div class="mini-time-row"><span id="miniElapsedTime">0:00</span><span id="miniDurationTime">0:00</span></div></div>
-<div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="تصادفی" title="تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="مداحی قبلی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 6l-9 6 9 6V6Z"/></svg></button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف"><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg></button><button class="control" id="next" type="button" aria-label="مداحی بعدی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 6l9 6-9 6V6Z"/></svg></button><button class="control" id="stopPlayback" type="button" aria-label="توقف کامل پخش" title="توقف"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg></button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار">↻</button></div>
+<div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="تصادفی" title="تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="مداحی قبلی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 6l-9 6 9 6V6Z"/></svg></button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف"><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg></button><button class="control" id="next" type="button" aria-label="مداحی بعدی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 6l9 6-9 6V6Z"/></svg></button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار">↻</button></div>
 <div class="pro-tools"><button class="tool-btn" id="queueToggle" type="button">☷ صف پخش</button><button class="tool-btn" id="sleepToggle" type="button">☾ تایمر خواب</button><button class="tool-btn" id="setAsToggle" type="button">⋯ بیشتر</button></div>
 <div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پایان مداحی</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
 <div class="player-extra" id="queuePanel" hidden><div class="queue-screen-head"><div><div class="queue-screen-kicker">اکنون در حال پخش</div><div class="extra-title">صف پخش <span id="queueCount"></span></div></div><button class="queue-close" id="queueClose" type="button" aria-label="بستن صف">✕</button></div><div class="queue-now" id="queueNow">هنوز مداحی پخش نمی‌شود</div><div class="queue-upnext">مداحی‌های بعدی</div><div id="queueList" class="queue-list"></div></div>
@@ -778,7 +778,7 @@ function renderPlayHistory(){
  });
 }
 document.getElementById('clearHistory')?.addEventListener('click',()=>{playHistory=[];savePlayHistory();renderPlayHistory();});
-const cleanName=name=>String(name).split('/').pop().replace(/^\d+-/,'').replace(/%20/g,' ');
+const cleanName=name=>String(name).split('/').pop().replace(/^\d+-/,'').replace(/%20/g,' ').replace(/\.mp3$/i,'');
 const displayName=file=>file.title||cleanName(file.name);
 const favoriteKey=file=>file.localFile?'local:'+file.localKey:'public:'+(file.path||file.name);
 const metadataCache=new Map();
@@ -954,7 +954,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   const cover=document.createElement('img');cover.className='track-cover';cover.src='./brand-art.webp?v=2';cover.alt='';cover.loading='lazy';cover.decoding='async';
   const info=document.createElement('span');info.className='track-info';
   const name=document.createElement('span');name.className='track-name';name.textContent=displayName(item.file);
-  const meta=document.createElement('span');meta.className='track-meta';meta.textContent=(item.file.name.split('.').pop()||'audio').toUpperCase()+(isLocal?' · فقط این گوشی':' · آرشیو عمومی');
+  const meta=document.createElement('span');meta.className='track-meta';meta.textContent=isLocal?'': 'آرشیو عمومی';
   info.append(name,document.createElement('br'),meta);
   if(!isLocal){
    // نمایش نام واقعی اثر از تگ صوتی؛ اطلاعات اضافی فایل در فهرست نشان داده نمی‌شود.
@@ -975,7 +975,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   row.append(no,cover,info,play,fav);
   if(!isLocal){
    const addLocal=document.createElement('button');addLocal.type='button';addLocal.className='fav add-local-btn';addLocal.innerHTML='<svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg>';addLocal.title='افزودن به پلی‌لیست شخصی';addLocal.setAttribute('aria-label','افزودن به پلی‌لیست شخصی');
-   addLocal.addEventListener('click',async event=>{event.stopPropagation();if(addLocal.disabled)return;if(localTracks.some(track=>track.sourceTrackId===String(item.file.id)||track.name===item.file.name)){showAppToast('این مداحی قبلاً به پلی‌لیست شخصی اضافه شده');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';return;}addLocal.disabled=true;addLocal.classList.add('loading');addLocal.innerHTML='<span class="download-icon">⏳</span>';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key='public-track:'+String(item.file.id||item.file.path||item.file.name);await saveLocalAudio(file,key,String(item.file.id||item.file.path||item.file.name),localTracks.length);localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,sourceTrackId:String(item.file.id||item.file.path||item.file.name),localUrl:URL.createObjectURL(blob),size:file.size,blob,localOrder:localTracks.length});document.getElementById('count').textContent=localTracks.length+' مداحی';document.getElementById('localAudioInfo').textContent=localTracks.length+' مداحی ذخیره‌شده در این گوشی';renderLocalTracks();addLocal.classList.remove('loading');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';showAppToast('به پلی‌لیست شخصی افزوده شد');}catch(error){addLocal.classList.remove('loading');addLocal.innerHTML='<span class="download-icon">!</span>';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
+   addLocal.addEventListener('click',async event=>{event.stopPropagation();if(addLocal.disabled)return;if(localTracks.some(track=>track.sourceTrackId===String(item.file.id)||track.name===item.file.name)){showAppToast('این مداحی قبلاً به پلی‌لیست شخصی اضافه شده');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';return;}addLocal.disabled=true;addLocal.classList.add('loading');addLocal.innerHTML='<span class="download-icon">⏳</span>';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key='public-track:'+String(item.file.id||item.file.path||item.file.name);await saveLocalAudio(file,key,String(item.file.id||item.file.path||item.file.name),localTracks.length);localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,sourceTrackId:String(item.file.id||item.file.path||item.file.name),localUrl:URL.createObjectURL(blob),size:file.size,blob,localOrder:localTracks.length});document.getElementById('count').textContent=localTracks.length+' مداحی';document.getElementById('localAudioInfo').textContent='';renderLocalTracks();addLocal.classList.remove('loading');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';showAppToast('به پلی‌لیست شخصی افزوده شد');}catch(error){addLocal.classList.remove('loading');addLocal.innerHTML='<span class="download-icon">!</span>';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
    row.append(addLocal);
    if(item.file.id){
     const summary=reactionSummary.get(item.file.id)||{like:0,dislike:0};
@@ -1020,7 +1020,7 @@ function playTrack(index,queue=tracks){
  if(file.localFile)player.src=file.localUrl;
  else player.src=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
  if(resume>0){const restorePosition=()=>{if(player.duration&&resume<player.duration-3){player.currentTime=resume;document.getElementById('playerHint').textContent='پخش از آخرین موقعیت ذخیره‌شده ادامه پیدا می‌کند.';}};player.addEventListener('loadedmetadata',restorePosition,{once:true});}
- const playerCardEl=document.getElementById('playerCard');playerCardEl.classList.add('player-ready');if(document.getElementById('homePage').classList.contains('active-page')){if(playerCardEl.parentElement!==homePlayerSlot)homePlayerSlot.append(playerCardEl);playerCardEl.classList.remove('player-mini','player-expanded');document.body.classList.add('home-player');document.body.classList.remove('has-player-dock');}else{if(playerCardEl.parentElement!==document.body)document.body.append(playerCardEl);playerCardEl.classList.add('player-mini');playerCardEl.classList.remove('player-expanded');document.body.classList.remove('home-player');document.body.classList.add('has-player-dock');}
+ const playerCardEl=document.getElementById('playerCard');document.getElementById('miniTrackTitle').textContent=displayName(file).replace(/\.mp3$/i,'');document.getElementById('miniTrackArtist').textContent=file.displayArtist||'';playerCardEl.classList.add('player-ready');if(document.getElementById('homePage').classList.contains('active-page')){if(playerCardEl.parentElement!==homePlayerSlot)homePlayerSlot.append(playerCardEl);playerCardEl.classList.remove('player-mini','player-expanded');document.body.classList.add('home-player');document.body.classList.remove('has-player-dock');}else{if(playerCardEl.parentElement!==document.body)document.body.append(playerCardEl);playerCardEl.classList.add('player-mini');playerCardEl.classList.remove('player-expanded');document.body.classList.remove('home-player');document.body.classList.add('has-player-dock');}
  document.getElementById('miniTrackTitle').textContent=displayName(file);
  document.getElementById('nowPlaying').textContent=displayName(file);
  document.getElementById('trackTags').textContent='در حال خواندن مشخصات و کاور فایل…';
@@ -1995,4 +1995,76 @@ main{padding-top:18px!important;padding-bottom:18px!important}
  .track-cover{width:42px!important;height:42px!important;flex-basis:42px!important}
  .section-title{font-size:14px!important}
 }
+</style>
+
+
+<style id="complete-warm-redesign-v1">
+:root{
+ --bg:#F7F2E9;--card:#FFFDF9;--card2:#F0E8DC;--text:#2B2118;--muted:#7A6A58;
+ --accent:#A87B2F;--on-accent:#FFFDF9;--line:#E4D9C9;--soft:#F1E8DA;
+ --scrim:#2B211866;--player:#FFFDF9;--shadow:0 12px 32px rgba(67,48,25,.10);
+ --accent-wine:#5A1A22;--gold:#A87B2F;
+}
+:root[data-theme="light"]{color-scheme:light;--bg:#F7F2E9;--card:#FFFDF9;--card2:#F0E8DC;--text:#2B2118;--muted:#7A6A58;--accent:#A87B2F;--on-accent:#FFFDF9;--line:#E4D9C9;--soft:#F1E8DA;--player:#FFFDF9;--shadow:0 12px 32px rgba(67,48,25,.10)}
+:root[data-theme="dark"],:root[data-theme="muharram"]{color-scheme:dark;--bg:#17120F;--card:#211A15;--card2:#2B211A;--text:#F4EBDD;--muted:#B7A58F;--accent:#D0A34D;--on-accent:#1B140D;--line:#49392B;--soft:#30241B;--player:#211A15;--shadow:0 16px 38px #0006;--accent-wine:#8B3540}
+:root:not([data-theme]){color-scheme:light}
+body{background:var(--bg)!important;color:var(--text)!important}
+.card,.library,.pro-player,.plugin-panel,.admin-card,.queue-item{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+button,.filter,.side-nav-item{font-family:inherit}
+button svg,.track svg,.bottom-nav svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.control.main,.track-play,.primary,#playPause{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--on-accent)!important}
+.control.main svg,.track-play svg{fill:none!important;stroke:currentColor!important}
+.drawer-head strong{display:none!important}
+#localAudioInfo{display:none!important}
+.pro-player-top{border:0!important;margin-bottom:8px!important}
+.pro-player-top:before{display:none!important}
+#playerCard .seek-area .seek-bar{height:4px!important;min-height:4px!important;accent-color:var(--accent)!important}
+#playerCard .seek-area .seek-bar::-webkit-slider-runnable-track{height:4px!important;border-radius:99px!important;background:var(--line)!important}
+#playerCard .seek-area .seek-bar::-webkit-slider-thumb{margin-top:-4px!important;background:var(--accent)!important}
+#playerCard .seek-area .seek-bar::-moz-range-track,#playerCard .seek-area .seek-bar::-moz-range-progress{height:4px!important;border-radius:99px!important}
+#playerCard .seek-area .seek-bar::-moz-range-track{background:var(--line)!important}
+#playerCard .seek-area .seek-bar::-moz-range-progress{background:var(--accent)!important}
+#playerCard .seek-area .seek-bar::-moz-range-thumb{background:var(--accent)!important}
+#playerCard #repeat,#playerCard .volume-row{color:var(--text)!important;opacity:1!important}
+#playerCard #repeat{background:var(--soft)!important;border:1px solid var(--line)!important}
+.track{width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important;display:flex!important;gap:7px!important;padding:6px!important}
+.track-info{flex:1 1 0!important;min-width:0!important;overflow:hidden!important}
+.track-name{font-size:13px!important}
+.track-meta{font-size:10px!important;color:var(--muted)!important}
+.track-cover{width:44px!important;height:44px!important;flex:0 0 44px!important}
+.track-play,.fav{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;flex:0 0 36px!important;padding:0!important;border-radius:10px!important}
+.reaction-btn{font-size:10px!important;gap:2px!important}
+.add-local-btn svg{width:17px!important;height:17px!important}
+#playerCard.player-mini{background:var(--card)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+#playerCard.player-mini #miniTrackTitle{color:var(--text)!important}
+#playerCard.player-mini #miniTrackArtist{color:var(--muted)!important}
+#playerCard.player-mini .play-controls #playPause{background:var(--accent)!important;color:var(--on-accent)!important;border-color:var(--accent)!important}
+#playerCard.player-mini .play-controls #stopPlayback{display:none!important}
+#playerCard.player-mini .play-controls{order:0!important;flex:0 0 42px!important;height:42px!important;min-height:42px!important;width:auto!important;margin-inline-start:auto!important}
+#playerCard.player-mini .play-controls #shuffle,#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #repeat{display:none!important}
+#playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{display:grid!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important;height:38px!important;min-height:38px!important}
+#playerCard.player-mini .pro-player-top{flex:0 0 48px!important;height:48px!important;min-height:48px!important;order:0!important}
+#playerCard.player-mini .mini-expand-toggle{flex:0 0 30px!important;width:30px!important;min-width:30px!important;height:36px!important;min-height:36px!important;font-size:0!important}
+#playerCard.player-mini .mini-expand-toggle:after{content:"";width:9px;height:9px;border-top:2px solid currentColor;border-left:2px solid currentColor;transform:rotate(45deg);display:block}
+#playerCard.player-mini .seek-area{order:1!important;flex:0 0 14px!important;height:14px!important;min-height:14px!important;padding:0!important;margin:0!important}
+#playerCard.player-mini .seek-area .mini-time-row{display:none!important}
+#playerCard.player-mini .seek-area .seek-bar{left:0!important;right:0!important;width:100%!important;height:14px!important}
+#playerCard.player-mini .mini-cover{width:40px!important;height:40px!important;flex-basis:40px!important;object-fit:cover!important}
+#playerCard.player-mini .mini-track-info{flex:1 1 0!important;min-width:0!important}
+#playerCard.player-mini .play-controls button svg{width:19px!important;height:19px!important}
+@media(max-width:760px){
+ main{padding:9px 9px 14px!important}
+ .track{gap:5px!important;padding:5px!important}
+ .track-cover{width:40px!important;height:40px!important;flex-basis:40px!important}
+ .track-play,.fav{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;flex-basis:34px!important}
+ .track-name{font-size:12px!important}
+ #playerCard.player-mini{min-height:66px!important;height:auto!important;max-height:none!important;padding:6px 8px!important;gap:2px!important}
+ #playerCard.player-mini .pro-player-top{gap:5px!important;flex:0 0 43px!important;height:43px!important;min-height:43px!important}
+ #playerCard.player-mini .mini-cover{width:36px!important;height:36px!important;flex-basis:36px!important}
+ #playerCard.player-mini #miniTrackTitle{font-size:11px!important}
+ #playerCard.player-mini #miniTrackArtist{font-size:9px!important}
+ #playerCard.player-mini .play-controls{flex:0 0 76px!important;width:76px!important;height:38px!important;min-height:38px!important;gap:1px!important}
+ #playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
+}
+@media(min-width:761px){#playerCard.player-mini .seek-area{display:none!important}}
 </style>
