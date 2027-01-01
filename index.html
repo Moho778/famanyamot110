@@ -874,12 +874,22 @@ async function loadTracks(){
  document.getElementById('publicCount').textContent='در حال دریافت…';
  publicList.innerHTML='<div class="empty">در حال بارگذاری…</div>';
  const storage=db.storage.from(PUBLIC_BUCKET);
- const [rootResult,approvedResult,tableResult,reactionResult]=await Promise.all([
-  storage.list('',{limit:500,sortBy:{column:'name',order:'asc'}}),
-  storage.list('approved',{limit:500,sortBy:{column:'name',order:'asc'}}),
-  db.from('tracks').select('id,title,storage_path,channel_key').eq('status','approved').order('created_at',{ascending:false}),
-  db.from('track_reactions').select('track_id,visitor_id,reaction')
- ]);
+ let rootResult,approvedResult,tableResult,reactionResult;
+ try{
+  [rootResult,approvedResult,tableResult,reactionResult]=await Promise.all([
+   storage.list('',{limit:500,sortBy:{column:'name',order:'asc'}}),
+   storage.list('approved',{limit:500,sortBy:{column:'name',order:'asc'}}),
+   db.from('tracks').select('id,title,storage_path,channel_key').eq('status','approved').order('created_at',{ascending:false}),
+   db.from('track_reactions').select('track_id,visitor_id,reaction')
+  ]);
+ }catch(error){
+  console.warn('Public archive unavailable; keeping personal library active:',error);
+  publicList.innerHTML='<div class="empty">اتصال به آرشیو آنلاین برقرار نشد. مداحی‌های شخصی و فایل‌های گوشی همچنان در دسترس‌اند؛ اینترنت را بررسی و دوباره تازه‌سازی کن.</div>';
+  document.getElementById('publicCount').textContent='عدم اتصال';
+  tracks=[];
+  renderTracks();
+  return;
+ }
  if(rootResult.error){publicList.innerHTML='<div class="empty">دریافت آرشیو ناموفق بود.<br>'+escapeHtml(rootResult.error.message)+'</div>';document.getElementById('publicCount').textContent='خطا در دریافت';return;}
  if(tableResult.error){publicList.innerHTML='<div class="empty">دریافت آثار ثبت‌شده ناموفق بود.<br>'+escapeHtml(tableResult.error.message)+'</div>';document.getElementById('publicCount').textContent='خطا در دریافت';return;}
  const byPath=new Map();
