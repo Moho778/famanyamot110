@@ -1858,6 +1858,29 @@ try{(()=>{
 })();
 </script>
 <style id="next-features-style">.custom-playlists,.download-manager{margin:14px 0;padding:13px;border:1px solid color-mix(in srgb,var(--gold) 13%,transparent);border-radius:16px}.custom-playlists .field{min-width:0;flex:1}#playlistItems{margin-top:9px}#playlistItems .queue-item{justify-content:space-between}#resumeLastTrack{width:100%;margin:0 0 12px;border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);background:color-mix(in srgb,var(--gold) 12%,var(--surface));color:var(--gold);border-radius:13px;white-space:normal;text-align:center}#enableNewTrackAlerts{color:var(--gold)}#newTrackAlertStatus{align-self:center}@media(max-width:420px){.custom-playlists .extra-row{gap:6px}.custom-playlists .extra-action{padding:8px 10px}}</style>
+
+<style id="smooth-ui-performance-v1">
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{overscroll-behavior-y:contain}
+.topbar{backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.track-list{display:flex;flex-direction:column;gap:7px;contain:layout style}
+.track{content-visibility:auto;contain-intrinsic-size:auto 78px;min-height:70px;padding:9px 10px;border:1px solid color-mix(in srgb,var(--text) 5%,transparent);background:color-mix(in srgb,var(--surface) 72%,transparent);border-radius:16px;transition:background .14s ease,border-color .14s ease}
+.track:focus-within{border-color:color-mix(in srgb,var(--gold) 38%,transparent);background:var(--surface)}
+.track.active{border-color:color-mix(in srgb,var(--gold) 38%,transparent);background:color-mix(in srgb,var(--gold) 11%,var(--surface))}
+.track-cover{flex-shrink:0;object-fit:cover}
+.track-name,.track-meta{overflow-wrap:anywhere}
+.track-menu-panel{background:color-mix(in srgb,var(--surface-2) 94%,var(--bg));border:1px solid color-mix(in srgb,var(--text) 6%,transparent)}
+.filter,.hero-action,.nav-item,.fav,.track-play,.control,.tool-btn{touch-action:manipulation}
+button,.filter{-webkit-user-select:none;user-select:none}
+.empty{margin:8px 0}
+#playerCard.player-ready{box-shadow:0 10px 28px #00000018}
+#playerCard .pro-cover{box-shadow:0 9px 24px #0003}
+.bottom-nav{backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);box-shadow:0 -4px 16px #00000012}
+@media(hover:hover) and (pointer:fine){.track:hover{background:color-mix(in srgb,var(--surface) 92%,var(--gold));border-color:color-mix(in srgb,var(--gold) 22%,transparent)}}
+@media(hover:none){.track:hover{background:color-mix(in srgb,var(--surface) 72%,transparent);border-color:color-mix(in srgb,var(--text) 5%,transparent)}}
+@media(max-width:600px){.topbar{padding-inline:12px}main{padding-inline:12px}.track{gap:9px;min-height:68px}.track-cover{width:46px;height:46px;flex-basis:46px}.bottom-nav{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track,.bottom-nav,.topbar{transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+</style>
 </body>
 </html>
 
