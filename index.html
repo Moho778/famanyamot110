@@ -524,7 +524,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
    <section class="card admin-card" id="adminCard">
     <details id="adminDetails"><summary><span>پنل مدیریت و بارگذاری اثر</span><span>＋</span></summary>
      <div class="admin-inner">
-      <input class="field" id="adminPassword" type="password" autocomplete="current-password" maxlength="64" placeholder="رمز مدیریت">
       <input class="field" id="audioFile" type="file" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,audio/*">
       <button class="primary" id="uploadButton" type="button">بارگذاری فایل صوتی</button><p class="status" id="status" role="status" aria-live="polite"></p>
      
@@ -695,6 +694,14 @@ const playerCard=document.getElementById('playerCard');
 const list=document.getElementById('trackList');
 const publicList=document.getElementById('publicTrackList');
 let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',publicChannel='famanyamot110',shuffleMode=false,repeatMode='all',localSortMode='manual',localDragIndex=-1;
+window.__famanLocalTracksGetter=()=>localTracks;
+window.__famanReplaceDeviceTracks=scanned=>{
+ const saved=localTracks.filter(file=>!String(file.localKey||'').startsWith('device:'));
+ localTracks=[...saved,...scanned];
+ renderLocalTracks();
+};
+window.__famanRenderLocalTracks=()=>renderLocalTracks();
+
 let currentUserId=null;
 let reactionVisitorId='';
 try{reactionVisitorId=localStorage.getItem('faman-reaction-visitor')||'';}catch(error){console.warn('Reaction storage unavailable:',error);}
@@ -747,7 +754,7 @@ async function getTrackTags(file){
  if(metadataCache.has(cacheKey))return metadataCache.get(cacheKey);
  let source=file.blob||null;
  if(!source){
-  const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
+  const url=file.localFile?file.localUrl:db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
   const response=await fetch(url);
   if(!response.ok)throw new Error('دریافت فایل برای خواندن مشخصات ناموفق بود.');
   source=await response.blob();
@@ -1389,6 +1396,7 @@ drawerBackdrop.addEventListener('click',()=>{document.getElementById('sideNav').
 const authStatus=document.getElementById('authStatus');
 function authMessage(text){authStatus.textContent=text;}
 async function setAccount(session){
+ document.getElementById('adminCard').hidden=true;
  const form=document.getElementById('authForm'),panel=document.getElementById('signedInPanel');
  form.hidden=!!session;panel.hidden=!session;
  document.getElementById('accountState').textContent=session?'وارد شده':'وارد نشده';
