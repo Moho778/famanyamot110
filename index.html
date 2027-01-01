@@ -709,11 +709,13 @@ function openLocalAudioDB(){
 async function saveLocalAudio(file,stableId=null,sourceTrackId=null,order=null){
  const database=await openLocalAudioDB();
  return new Promise((resolve,reject)=>{
-  const transaction=database.transaction('audio','readwrite');
-  transaction.objectStore('audio').put({id:stableId||[file.name,file.size,file.lastModified].join('|'),sourceTrackId:sourceTrackId||null,name:file.name,size:file.size,lastModified:file.lastModified,type:file.type,order,blob:file});
-  transaction.oncomplete=()=>{database.close();resolve();};
-  transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره مداحی ناموفق بود.'));};
-  transaction.onabort=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره مداحی لغو شد.'));};
+  try{
+   const transaction=database.transaction('audio','readwrite');
+   transaction.objectStore('audio').put({id:stableId||[file.name,file.size,file.lastModified].join('|'),sourceTrackId:sourceTrackId||null,name:file.name,size:file.size,lastModified:file.lastModified,type:file.type,order,blob:file});
+   transaction.oncomplete=()=>{database.close();resolve();};
+   transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره مداحی ناموفق بود.'));};
+   transaction.onabort=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره مداحی لغو شد.'));};
+  }catch(error){database.close();reject(error);}
  });
 }
 async function readLocalAudio(){
