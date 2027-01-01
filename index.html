@@ -1254,7 +1254,7 @@ const pageStage=document.getElementById('pageStage');
 const homePlayerSlot=document.getElementById('homePlayerSlot');
 // Keep the player dock attached to body on every tab so it remains fixed and visible.
 document.body.append(playerCard);
-playerCard.classList.add('player-ready');
+playerCard.classList.add('player-ready','player-mini');
 playerCard.classList.remove('player-expanded','player-floating','player-hidden');
 document.body.classList.remove('home-player','mini-player-hidden');
 window.__setPlayerMode?.('normal');
