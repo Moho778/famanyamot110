@@ -980,7 +980,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
    if(item.file.id){
     const summary=reactionSummary.get(item.file.id)||{like:0,dislike:0};
     for(const kind of ['like','dislike']){
-     const vote=document.createElement('button');vote.type='button';vote.className='fav reaction-btn'+(reactionMine.get(item.file.id)===kind?' on':'');vote.innerHTML='<span aria-hidden="true">'+(kind==='like'?'👍':'👎')+'</span><span>'+summary[kind]+'</span>';vote.title=kind==='like'?'پسندیدم':'نپسندیدم';vote.setAttribute('aria-label',vote.title+' '+summary[kind]);
+     const vote=document.createElement('button');vote.type='button';vote.className='fav reaction-btn'+(reactionMine.get(item.file.id)===kind?' on':'');vote.innerHTML='<span aria-hidden="true">'+(kind==='like'?'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg>':'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 5 8c2 0 3-2 2-4l-1-4h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/></svg>')+'</span><span>'+summary[kind]+'</span>';vote.title=kind==='like'?'پسندیدم':'نپسندیدم';vote.setAttribute('aria-label',vote.title+' '+summary[kind]);
      vote.addEventListener('click',async event=>{event.stopPropagation();vote.disabled=true;try{const previous=reactionMine.get(item.file.id);if(previous===kind){const result=await db.from('track_reactions').delete().eq('track_id',item.file.id).eq('visitor_id',reactionVisitorId);if(result.error)throw result.error;}else{const result=await db.from('track_reactions').upsert({track_id:item.file.id,visitor_id:reactionVisitorId,user_id:currentUserId,reaction:kind},{onConflict:'track_id,visitor_id'});if(result.error)throw result.error;}await loadTracks();}catch(error){document.getElementById('playerHint').textContent='ثبت رأی ناموفق بود: '+error.message;}finally{vote.disabled=false;}});
      row.append(vote);
     }
@@ -1004,6 +1004,15 @@ function renderTrackRows(queue,target,query,mode,isLocal){
     }catch(error){document.getElementById('localAudioInfo').textContent='حذف ناموفق بود: '+error.message;}
    });
    row.append(remove);
+  }
+  const actionButtons=[...row.querySelectorAll(':scope > button')].filter(button=>button!==play);
+  if(actionButtons.length){
+   const menu=document.createElement('details');menu.className='track-menu';
+   const trigger=document.createElement('summary');trigger.setAttribute('aria-label','عملیات مداحی');
+   trigger.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
+   const panel=document.createElement('div');panel.className='track-menu-panel';
+   menu.append(trigger,panel);actionButtons.forEach(button=>panel.append(button));
+   menu.addEventListener('click',event=>event.stopPropagation());row.append(menu);
   }
   row.addEventListener('click',()=>playTrack(item.index,queue));target.appendChild(row);
  });
@@ -2067,4 +2076,16 @@ button svg,.track svg,.bottom-nav svg{width:20px;height:20px;stroke:currentColor
  #playerCard.player-mini .play-controls #playPause,#playerCard.player-mini .play-controls #next{flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important}
 }
 @media(min-width:761px){#playerCard.player-mini .seek-area{display:none!important}}
+</style>
+
+<style id="track-overflow-menu-and-icons-v1">
+.track{position:relative!important}
+.track-menu{position:relative!important;flex:0 0 34px!important;width:34px!important;min-width:34px!important}
+.track-menu>summary{list-style:none;display:grid;place-items:center;width:34px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--text);cursor:pointer}
+.track-menu>summary::-webkit-details-marker{display:none}
+.track-menu-panel{position:absolute;z-index:20;inset-block-start:calc(100% + 5px);inset-inline-end:0;display:flex;flex-direction:column;gap:5px;min-width:46px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+.track-menu-panel .fav{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;flex:0 0 36px!important}
+.track-menu-panel .reaction-btn{width:auto!important;min-width:54px!important;padding:0 6px!important;justify-content:center}
+.track-menu-panel .add-local-btn{width:36px!important;min-width:36px!important}
+@media(max-width:380px){.track{gap:4px!important}.track-menu{flex-basis:32px!important;width:32px!important;min-width:32px!important}.track-menu>summary{width:32px!important}}
 </style>
