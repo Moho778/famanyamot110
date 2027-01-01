@@ -65,7 +65,8 @@ public class LocalAudioPlugin extends Plugin {
             MediaStore.Audio.Media.DISPLAY_NAME,
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.SIZE,
-            MediaStore.Audio.Media.MIME_TYPE
+            MediaStore.Audio.Media.MIME_TYPE,
+            MediaStore.Audio.Media.DATE_ADDED
         };
         String selection = null;
         String sort = MediaStore.Audio.Media.TITLE + " COLLATE NOCASE ASC";
@@ -78,6 +79,7 @@ public class LocalAudioPlugin extends Plugin {
                 int durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION);
                 int sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE);
                 int mimeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE);
+                int dateAddedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED);
                 while (cursor.moveToNext()) {
                     long id = cursor.getLong(idCol);
                     JSObject item = new JSObject();
@@ -88,6 +90,7 @@ public class LocalAudioPlugin extends Plugin {
                     item.put("duration", cursor.getLong(durationCol));
                     item.put("size", cursor.getLong(sizeCol));
                     item.put("mimeType", cursor.getString(mimeCol));
+                    item.put("dateAdded", cursor.getLong(dateAddedCol) * 1000L);
                     items.put(item);
                 }
             }
