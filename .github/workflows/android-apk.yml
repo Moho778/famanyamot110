@@ -56,6 +56,12 @@ jobs:
           npx esbuild media-session-bridge.js --bundle --format=iife --outfile=www/media-session-bridge.js
           python3 -c "from pathlib import Path; p=Path('www/index.html'); s=p.read_text(); s=s.replace('</head>', '<script src=\"./media-session-bridge.js\" defer></script></head>', 1); p.write_text(s)"
           node --input-type=module -e "import fs from 'node:fs'; import sharp from 'sharp'; const artwork=fs.readFileSync('brand-art.webp'); await sharp(artwork).resize(1024,1024).png().toFile('assets/icon.png');"
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Register native Android audio library
+        run: |
           mkdir -p android/app/src/main/java/com/moho778/famanyamat
           cp android-native/LocalAudioPlugin.java android/app/src/main/java/com/moho778/famanyamat/LocalAudioPlugin.java
           python3 - <<'PY'
@@ -75,9 +81,6 @@ jobs:
               source=source.replace('public class MainActivity extends BridgeActivity {', 'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(LocalAudioPlugin.class);\n        super.onCreate(savedInstanceState);\n    }')
           activity.write_text(source)
           PY
-
-      - name: Create Android project
-        run: npx cap add android
 
       - name: Generate app icon and splash assets
         run: npx capacitor-assets generate --android
