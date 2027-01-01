@@ -1784,6 +1784,7 @@ try{(()=>{
    card.classList.add('player-hidden');document.body.classList.add('mini-player-hidden');
   }
   document.body.classList.toggle('has-player-dock',next!=='hidden'&&!document.body.classList.contains('home-player'));
+  window.__syncMiniPlayerControls?.();
  }
  function canUseDock(){return !document.body.classList.contains('home-player')&&card.parentElement===document.body;}
  function restoreSavedMode(){
