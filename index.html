@@ -1393,7 +1393,7 @@ publicContent.append(document.getElementById('publicLibrary'),publicPlayerSlot);
 const drawers=[personalDrawer,publicDrawer,pluginDrawer];
 // پلیر به‌صورت فرزند مستقیم body می‌ماند تا position:fixed همیشه نسبت به صفحه باشد؛
  // باز و بسته شدن پنل‌ها جای پلیر شناور را تغییر نمی‌دهد.
-function returnPlayerHome(){if(playerCard.parentElement!==homePlayerSlot)homePlayerSlot.append(playerCard);playerCard.classList.add('player-ready');playerCard.classList.remove('player-mini','player-expanded');document.body.classList.add('home-player');document.body.classList.remove('has-player-dock');}
+
 function setActiveNav(id){
  document.querySelectorAll('.side-nav-item').forEach(item=>item.classList.toggle('active',item.id===id));
 }
