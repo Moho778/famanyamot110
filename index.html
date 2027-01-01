@@ -354,8 +354,8 @@ body.home-player #playerCard .volume-row{flex:0 0 auto;max-width:680px;width:100
 /* Navigation and compact player must remain above secondary-page drawers. */
 .bottom-nav{z-index:1400!important;display:flex!important}
 #sideNav{display:none!important}
-#playerCard.player-ready{z-index:1350!important}
-#playerCard.player-ready.player-mini{z-index:1350!important;display:flex!important}
+#playerCard.player-ready{z-index:1600!important}
+#playerCard.player-ready.player-mini{z-index:1600!important;display:flex!important;position:fixed!important}
 #playerCard.player-ready.player-floating{z-index:1450!important}
 #playerCard.player-ready.player-hidden{display:none!important}
 @media(min-width:761px){
@@ -1237,12 +1237,16 @@ function setActiveNav(id){
  document.querySelectorAll('.side-nav-item').forEach(item=>item.classList.toggle('active',item.id===id));
 }
 function openDrawer(drawer){
- if(playerCard.classList.contains('player-ready')){document.body.append(playerCard);document.body.classList.remove('home-player');}
+ // Every secondary tab must own a docked player directly under body.
+ document.body.append(playerCard);
+ document.body.classList.remove('home-player','mini-player-hidden');
+ playerCard.classList.add('player-ready','player-mini');
+ playerCard.classList.remove('player-expanded','player-floating','player-hidden');
  document.getElementById('homePage').classList.remove('active-page');
- document.body.classList.remove('home-player');
  drawers.forEach(item=>{item.classList.toggle('open',item===drawer);item.classList.toggle('active-page',item===drawer);item.setAttribute('aria-hidden',item===drawer?'false':'true');});
  setActiveNav(drawer===personalDrawer?'personalToggle':drawer===publicDrawer?'publicToggle':'adminToggle');
  window.__setPlayerMode?.('normal');
+ document.body.classList.add('has-player-dock');
  drawerBackdrop.classList.remove('open');document.getElementById('sideNav').classList.remove('mobile-open');
 }
 function closePlugins(){
