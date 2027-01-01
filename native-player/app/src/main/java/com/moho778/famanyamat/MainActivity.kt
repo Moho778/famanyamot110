@@ -1820,16 +1820,26 @@ private fun EmptyCard(title: String, subtitle: String, button: String, onClick: 
 @Composable
 private fun OnlineFeatureScreen() {
     val context = LocalContext.current
+    var canGoBack by remember { mutableStateOf(false) }
     val webView = remember {
         WebView(context).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.loadsImagesAutomatically = true
             settings.mediaPlaybackRequiresUserGesture = false
-            webViewClient = WebViewClient()
+            settings.allowFileAccess = false
+            settings.allowContentAccess = true
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String?) {
+                    canGoBack = view.canGoBack()
+                }
+            }
             setBackgroundColor(android.graphics.Color.BLACK)
             loadUrl("https://moho778.github.io/famanyamot110/")
         }
+    }
+    BackHandler(enabled = canGoBack) {
+        if (webView.canGoBack()) webView.goBack()
     }
     DisposableEffect(webView) {
         onDispose {
@@ -1837,5 +1847,9 @@ private fun OnlineFeatureScreen() {
             runCatching { webView.destroy() }
         }
     }
-    AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize())
+    AndroidView(
+        factory = { webView },
+        update = { if (it.url == null) it.loadUrl("https://moho778.github.io/famanyamot110/") },
+        modifier = Modifier.fillMaxSize()
+    )
 }
