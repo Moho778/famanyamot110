@@ -176,7 +176,7 @@ main{width:min(100%,980px);margin:0 auto;padding:16px 18px 24px}
 #miniTrackArtist{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px}
 .mini-cover{display:none;width:40px;height:40px;flex:0 0 40px;object-fit:cover;border-radius:9px;background:var(--surface-2)}
 .mini-expand-toggle,.mini-float-toggle,.mini-queue-toggle{width:38px;height:38px;min-width:38px;display:grid;place-items:center;border:0;border-radius:11px;background:var(--surface-2);color:var(--text)}
-.mini-expand-toggle{font-size:20px}
+.mini-expand-toggle{color:var(--gold)}.mini-expand-toggle svg{width:21px;height:21px;transform:rotate(180deg);transition:transform .18s ease}
 .mini-float-toggle{display:none;gap:3px;padding:5px;font-size:9px}
 .mini-float-toggle svg{width:17px;height:17px;color:var(--gold)}
 .mini-queue-toggle svg{width:18px;height:18px}
@@ -257,8 +257,7 @@ main{width:min(100%,980px);margin:0 auto;padding:16px 18px 24px}
 #playerCard.player-expanded .pro-player-top{flex:0 0 auto;min-height:34px;margin:0}
 #playerCard.player-expanded .player-source,#playerCard.player-expanded .audio-visualizer{display:none}
 #playerCard.player-expanded .mini-expand-toggle{display:grid!important;order:5;width:36px;height:36px;min-width:36px;background:var(--surface-2);color:var(--text);font-size:18px}
-#playerCard.player-expanded .mini-expand-toggle:after{content:"⌄"}
-#playerCard.player-expanded .mini-expand-toggle{font-size:0}
+#playerCard.player-expanded .mini-expand-toggle svg{transform:rotate(0deg)}
 #playerCard.player-expanded .mini-float-toggle,#playerCard.player-expanded .mini-queue-toggle{display:none!important}
 #playerCard.player-expanded .pro-cover{flex:0 0 auto;width:min(76vw,40dvh,400px);max-width:400px;margin:0 auto;border-radius:22px;box-shadow:0 18px 48px #0005}
 #playerCard.player-expanded .pro-track-info{flex:0 0 auto;width:100%;margin:0 auto;text-align:center}
@@ -499,7 +498,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><div class="mini-track-info" id="miniTrackInfo"><span id="miniTrackTitle"></span><span id="miniTrackArtist"></span></div><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt="کاور مداحی"><button class="mini-expand-toggle" id="miniExpandToggle" type="button" aria-label="باز کردن پخش‌کننده" title="باز کردن پخش‌کننده">⌃</button><button class="mini-float-toggle" id="miniFloatToggle" type="button" aria-label="شناور کردن پخش‌کننده" title="شناور کردن پخش‌کننده"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor" stroke="none"/></svg><span>شناور</span></button><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l3 3-3 3"/></svg></button></div>
+<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><div class="mini-track-info" id="miniTrackInfo"><span id="miniTrackTitle"></span><span id="miniTrackArtist"></span></div><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt="کاور مداحی"><button class="mini-expand-toggle" id="miniExpandToggle" type="button" aria-label="باز کردن پخش‌کننده" title="باز کردن پخش‌کننده"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="mini-float-toggle" id="miniFloatToggle" type="button" aria-label="شناور کردن پخش‌کننده" title="شناور کردن پخش‌کننده"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor" stroke="none"/></svg><span>شناور</span></button><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l3 3-3 3"/></svg></button></div>
 <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./brand-art.webp?v=2" alt="کاور مداحی"></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
@@ -1219,7 +1218,7 @@ document.getElementById('miniCoverArt').addEventListener('click',openFullPlayerF
 }));
 
 document.getElementById('queueClose').addEventListener('click',()=>{document.getElementById('queuePanel').hidden=true;});
-document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel'),open=p.hidden;p.hidden=!open;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;document.getElementById('setAsToggle').setAttribute('aria-expanded',String(open));});
+document.getElementById('setAsToggle').addEventListener('click',()=>{const p=document.getElementById('setAsPanel'),open=p.hidden;p.hidden=!open;document.getElementById('sleepPanel').hidden=true;document.getElementById('queuePanel').hidden=true;const current=currentQueue[currentIndex];document.getElementById('downloadCurrent').hidden=!!current?.localFile;document.getElementById('setAsToggle').setAttribute('aria-expanded',String(open));});
 function renderQueue(){const box=document.getElementById('queueList'),now=document.getElementById('queueNow');document.getElementById('queueCount').textContent=currentQueue.length?'· '+currentQueue.length+' مداحی':'';box.innerHTML='';now.textContent=currentIndex>=0&&currentQueue[currentIndex]?'♫  '+displayName(currentQueue[currentIndex]):'هنوز مداحی پخش نمی‌شود';if(!currentQueue.length){box.textContent='صف پخش خالی است.';return;}currentQueue.forEach((file,index)=>{if(index===currentIndex)return;const b=document.createElement('button');b.type='button';b.className='queue-item';const n=document.createElement('span');n.textContent=String(index>currentIndex?index-currentIndex:index+1);const t=document.createElement('span');t.textContent=displayName(file);b.append(n,t);b.addEventListener('click',()=>playTrack(index,currentQueue));box.append(b);});if(!box.children.length){box.textContent='مداحی دیگری در این فهرست نیست.';}}
 
 document.addEventListener('keydown',event=>{
@@ -1288,7 +1287,7 @@ document.getElementById('saveAudioTags').addEventListener('click',async()=>{
  }catch(error){status.textContent='ذخیره تگ‌ها ناموفق بود: '+error.message;}
  finally{button.disabled=false;}
 });
-document.getElementById('downloadCurrent').addEventListener('click',()=>{if(!player.src||currentIndex<0){document.getElementById('playerHint').textContent='ابتدا یک مداحی انتخاب کن.';return;}const f=currentQueue[currentIndex],url=f.localFile?f.localUrl:db.storage.from(PUBLIC_BUCKET).getPublicUrl(f.path||f.name).data.publicUrl;const a=document.createElement('a');a.href=url;a.download=f.name||'audio.mp3';a.target='_blank';document.body.appendChild(a);a.click();a.remove();document.getElementById('playerHint').textContent='اگر دانلود خودکار انجام نشد، فایل در پنجره جدید باز می‌شود.';});
+document.getElementById('downloadCurrent').addEventListener('click',()=>{if(!player.src||currentIndex<0){document.getElementById('playerHint').textContent='ابتدا یک مداحی انتخاب کن.';return;}const f=currentQueue[currentIndex];if(f.localFile){document.getElementById('playerHint').textContent='این مداحی از قبل در حافظهٔ گوشی یا پلی‌لیست شخصی است.';return;}const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(f.path||f.name).data.publicUrl;const a=document.createElement('a');a.href=url;a.download=f.name||'audio.mp3';a.target='_blank';document.body.appendChild(a);a.click();a.remove();document.getElementById('playerHint').textContent='اگر دانلود خودکار انجام نشد، فایل در پنجره جدید باز می‌شود.';});
 document.getElementById('shareCurrent').addEventListener('click',async()=>{if(!player.src||currentIndex<0){document.getElementById('playerHint').textContent='ابتدا یک مداحی انتخاب کن.';return;}const f=currentQueue[currentIndex],url=f.localFile?f.localUrl:db.storage.from(PUBLIC_BUCKET).getPublicUrl(f.path||f.name).data.publicUrl;try{if(navigator.share&&navigator.canShare){const response=await fetch(url);if(!response.ok)throw new Error('fetch failed');const blob=await response.blob();const file=new File([blob],f.name||'audio.mp3',{type:blob.type||'audio/mpeg'});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:displayName(f)});return;}}if(navigator.share){await navigator.share({title:displayName(f),url});return;}await navigator.clipboard.writeText(url);document.getElementById('playerHint').textContent='لینک مداحی کپی شد.';}catch(error){if(error.name!=='AbortError')document.getElementById('playerHint').textContent='اشتراک‌گذاری در این دستگاه در دسترس نیست.';}});
 
 function previousTrack(){if(!currentQueue.length||currentIndex<0)return;if(player.currentTime>3){player.currentTime=0;player.play().catch(()=>{});return;}if(currentIndex>0)playTrack(currentIndex-1,currentQueue);else if(repeatMode==='all')playTrack(currentQueue.length-1,currentQueue);else{player.currentTime=0;player.play().catch(()=>{});}}
@@ -1692,6 +1691,7 @@ try{(()=>{
   if(persist)try{localStorage.setItem(POS_KEY,JSON.stringify(pos));}catch(_){}
  }
  function setPlayerMode(next,persist=true){
+  const wasExpanded=mode==='expanded';
   const inHome=document.body.classList.contains('home-player')||card.parentElement!==document.body;
   if(inHome||!VALID_MODES.includes(next))next='normal';
   const previous=mode;
@@ -1702,6 +1702,8 @@ try{(()=>{
    clearFloatingStyles();
   }
   mode=next;
+  if(next==='expanded'&&!wasExpanded){try{history.pushState({famanPlayerExpanded:true},'',location.href);expandedHistoryEntry=true;}catch(_){}}
+  else if(next!=='expanded'&&wasExpanded&&expandedHistoryEntry){expandedHistoryEntry=false;try{history.back();}catch(_){}}
   if(persist)saveMode();
   card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');
   document.body.classList.remove('mini-player-hidden');
@@ -1727,6 +1729,8 @@ try{(()=>{
   if(!canUseDock())return;
   if(card.classList.contains('player-mini')||card.classList.contains('player-expanded')||card.classList.contains('player-floating')||card.classList.contains('player-hidden'))setPlayerMode(mode,false);
  }
+ let expandedHistoryEntry=false;
+ window.addEventListener('popstate',()=>{if(mode==='expanded'){expandedHistoryEntry=false;setPlayerMode('normal');}});
  window.__setPlayerMode=setPlayerMode;
  // All player mode changes are routed through setPlayerMode; no DOM observer is needed.
  if(expand)expand.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();setPlayerMode(mode==='expanded'?'normal':'expanded');},true);
