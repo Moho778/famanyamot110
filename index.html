@@ -735,10 +735,13 @@ async function readLocalAudio(){
 async function deleteLocalAudio(id){
  const database=await openLocalAudioDB();
  return new Promise((resolve,reject)=>{
-  const transaction=database.transaction('audio','readwrite');
-  transaction.objectStore('audio').delete(id);
-  transaction.oncomplete=()=>{database.close();resolve();};
-  transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('حذف مداحی ناموفق بود.'));};
+  try{
+   const transaction=database.transaction('audio','readwrite');
+   transaction.objectStore('audio').delete(id);
+   transaction.oncomplete=()=>{database.close();resolve();};
+   transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('حذف مداحی ناموفق بود.'));};
+   transaction.onabort=()=>{const error=transaction.error;database.close();reject(error||new Error('حذف مداحی لغو شد.'));};
+  }catch(error){database.close();reject(error);}
  });
 }
 async function restoreLocalAudio(){
