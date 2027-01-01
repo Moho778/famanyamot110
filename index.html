@@ -907,6 +907,12 @@ function renderTrackRows(queue,target,query,mode,isLocal){
  visible.forEach((item,position)=>{
   const key=favoriteKey(item.file),active=currentQueue===queue&&currentIndex===item.index;
   const row=document.createElement('div');row.className='track'+(active?' active':'');
+  if(isLocal&&bulkSelectMode){
+   const select=document.createElement('input');select.type='checkbox';select.checked=selectedLocalKeys.has(item.file.localKey);select.setAttribute('aria-label','انتخاب '+displayName(item.file));select.style.cssText='width:20px;height:20px;flex:0 0 20px;accent-color:var(--gold)';
+   select.addEventListener('click',event=>event.stopPropagation());
+   select.addEventListener('change',event=>{if(event.target.checked)selectedLocalKeys.add(item.file.localKey);else selectedLocalKeys.delete(item.file.localKey);document.getElementById('localSelectedCount').textContent=selectedLocalKeys.size+' مورد انتخاب شد';document.getElementById('deleteSelectedLocal').textContent='حذف انتخاب‌شده‌ها ('+selectedLocalKeys.size+')';});
+   row.append(select);
+  }
   if(isLocal){
    row.draggable=true;row.title='برای تغییر ترتیب، مداحی را بکش و جابه‌جا کن';
    row.addEventListener('dragstart',event=>{localDragIndex=item.index;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(item.index));});
