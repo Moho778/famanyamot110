@@ -626,7 +626,7 @@ body.has-player-dock{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px)
    <div class="section-head"><h2 class="section-title">کتابخانهٔ من</h2><span class="count" id="count">…</span></div>
    <div class="search-wrap"><span class="search-mark">⌕</span><input id="search" type="search" placeholder="جست‌وجو در نام مداحی…" autocomplete="off"></div>
    <div class="filters"><button class="filter active" data-filter="all">همه آثار</button><button class="filter" data-filter="favorites">علاقه‌مندی‌ها</button><button class="filter" id="refresh" type="button">↻ تازه‌سازی</button></div>
-   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="chooseLocalAudio" type="button">＋ افزودن مداحی</button><select id="localSort" class="speed-select" aria-label="مرتب‌سازی مداحی‌ها"><option value="manual">ترتیب دلخواه</option><option value="name-asc">نام: الف تا ی</option><option value="name-desc">نام: ی تا الف</option><option value="newest">جدیدترین</option></select><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="chooseLocalAudio" type="button"><span aria-hidden="true">📁</span> انتخاب مداحی از حافظه گوشی</button><select id="localSort" class="speed-select" aria-label="مرتب‌سازی مداحی‌ها"><option value="manual">ترتیب دلخواه</option><option value="name-asc">نام: الف تا ی</option><option value="name-desc">نام: ی تا الف</option><option value="newest">جدیدترین</option></select><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
@@ -2042,4 +2042,16 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
  }
  .bottom-nav .nav-item>span:last-child{color:#000!important}
 }
+</style>
+
+<style id="clear-local-storage-picker-v1">
+#chooseLocalAudio{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:9px!important;min-height:44px!important;width:auto!important;max-width:100%!important;
+ padding:10px 16px!important;border:1px solid #E0B65C!important;border-radius:12px!important;
+ background:#E0B65C!important;color:#1E1417!important;font-size:13px!important;font-weight:800!important;
+ white-space:normal!important;box-shadow:0 3px 12px rgba(224,182,92,.18)!important;
+}
+#chooseLocalAudio span{font-size:18px!important;line-height:1!important}
+#localAudioInfo{display:block!important;flex-basis:100%!important;margin-top:3px!important}
 </style>
