@@ -1692,7 +1692,7 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
 </script>
 
 <style id="mini-player-three-modes-v1">
-#playerCard{transition:left .24s ease,top .24s ease,right .24s ease,bottom .24s ease,width .24s ease,height .24s ease,border-radius .24s ease,opacity .2s ease,transform .24s ease}
+#playerCard .mini-float-toggle{display:none!important}\n#playerCard{transition:left .24s ease,top .24s ease,right .24s ease,bottom .24s ease,width .24s ease,height .24s ease,border-radius .24s ease,opacity .2s ease,transform .24s ease}
 #playerCard.player-mini .mini-expand-toggle{display:grid!important;place-items:center;order:6;flex:0 0 34px;width:34px;height:34px;border:0;border-radius:11px;background:#E0B65C;color:#211719;font-size:20px;line-height:1}
 #playerCard.player-mini .mini-float-toggle{display:grid!important;place-items:center;order:7;flex:0 0 30px;width:30px;height:34px;border:0;border-radius:10px;background:#493038;color:#E0B65C;font-size:18px}
 #playerCard.player-mini .mini-queue-toggle{display:none!important}
@@ -1773,7 +1773,7 @@ body.has-player-dock #playerCard.player-mini{bottom:calc(76px + env(safe-area-in
   }else if(next==='floating'){
    card.classList.add('player-floating');if(!pos)pos={x:12,y:Math.max(90,Math.round(innerHeight*.42))};placeFloating(pos.x,pos.y,false);
   }else{
-   card.classList.add('player-hidden','player-mini');document.body.classList.add('mini-player-hidden');
+   card.classList.add('player-hidden');document.body.classList.add('mini-player-hidden');
   }
   document.body.classList.toggle('has-player-dock',next!=='hidden'&&!document.body.classList.contains('home-player'));
  }
@@ -1784,7 +1784,7 @@ body.has-player-dock #playerCard.player-mini{bottom:calc(76px + env(safe-area-in
  }
  // Reapply saved mode when app navigation or a new track moves the player into its dock.
  new MutationObserver(()=>{if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')applyMode(mode,false);}).observe(card,{attributes:true,attributeFilter:['class']});
- new MutationObserver(()=>{if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')applyMode(mode,false);}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(document.body.classList.contains('home-player')){card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');document.body.classList.remove('mini-player-hidden');return;}if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')applyMode(mode,false);}).observe(document.body,{attributes:true,attributeFilter:['class']});
  if(expand){
   expand.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();applyMode(mode==='expanded'?'normal':'expanded');},true);
  }
