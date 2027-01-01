@@ -450,6 +450,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 .playlist-chooser-popup{position:absolute;z-index:20;right:8px;top:calc(100% + 6px);width:min(250px,calc(100vw - 64px));padding:12px;display:grid;gap:9px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 30px #0005}.playlist-chooser-popup .extra-row{display:flex;gap:7px}.playlist-chooser-popup .extra-action{flex:1;min-width:0}.track-row,.track-item{position:relative}
+.playlist-album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.playlist-album-card{min-width:0;min-height:150px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid var(--border);border-radius:16px;background:var(--surface-2);color:var(--text);text-align:center}.playlist-album-art{width:76px;height:76px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,var(--surface),var(--gold));color:var(--on-accent);font-size:38px;box-shadow:0 5px 16px #0003}.playlist-album-card strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.playlist-album-card>span:last-child,.playlist-detail-head .extra-note{font-size:11px;color:var(--muted)}.playlist-detail-view{margin-top:12px}.playlist-detail-head{align-items:center;justify-content:flex-start;gap:12px}.playlist-detail-head>div{min-width:0}.playlist-detail-search{width:100%;margin-top:12px}.playlist-track-item{display:flex;align-items:center;gap:10px}.playlist-track-label{flex:1;min-width:0;text-align:right;overflow-wrap:anywhere}.playlist-detail-view[hidden],.playlist-album-grid[hidden]{display:none!important}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
@@ -498,7 +499,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
    <div class="search-wrap"><span class="search-mark">⌕</span><input id="search" type="search" placeholder="جست‌وجو در نام مداحی…" autocomplete="off"></div>
    <div class="filters"><button class="filter active" data-filter="all">همه آثار</button><button class="filter" id="openPlaylistsTab" type="button">پلی‌لیست‌ها</button><button class="fav" id="playAll" type="button">▶ پخش</button><button class="fav" id="shuffleAll" type="button">🔀 پخش درهم</button></div>
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="scanPhoneAudio" type="button">اسکن خودکار گوشی</button><button class="side-action" id="chooseLocalAudio" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg> انتخاب مداحی از حافظه گوشی</button><select id="localSort" class="speed-select" aria-label="مرتب‌سازی مداحی‌ها"><option value="manual">ترتیب دلخواه</option><option value="name-asc">نام: الف تا ی</option><option value="name-desc">نام: ی تا الف</option><option value="newest">جدیدترین</option><option value="oldest">قدیمی‌ترین</option></select><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div id="localBulkTools" class="extra-row" style="margin:8px 0;flex-wrap:wrap"><button class="side-action" id="toggleLocalSelect" type="button">انتخاب چندتایی</button><button class="primary" id="deleteSelectedLocal" type="button" hidden>حذف انتخاب‌شده‌ها</button><span class="note" id="localSelectedCount"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
-   <section class="player-extra custom-playlists" id="customPlaylistBox"><div class="extra-title">پلی‌لیست‌های دلخواه</div><div class="extra-row"><input class="field" id="playlistNameInput" maxlength="40" placeholder="نام فهرست تازه" style="margin:0"><button class="extra-action" id="createPlaylistButton" type="button">ساخت</button></div><div class="extra-row" style="margin-top:9px"><select class="extra-select" id="playlistSelect" aria-label="انتخاب پلی‌لیست"><option value="">هنوز فهرستی نساخته‌ای</option></select></div><div class="extra-row playlist-play-actions" style="margin-top:9px"><button class="extra-action secondary" id="playPlaylistButton" type="button">▶ پخش</button><button class="extra-action" id="shufflePlaylistButton" type="button" aria-label="پخش درهم پلی‌لیست">🔀 پخش درهم</button></div><div class="extra-note" id="playlistStatus">برای افزودن هر مداحی، از منوی سه‌نقطهٔ آن گزینهٔ افزودن به پلی‌لیست را بزن.</div><div class="queue-list" id="playlistItems"></div></section>
+   <section class="player-extra custom-playlists" id="customPlaylistBox">
+ <div class="extra-title">پلی‌لیست‌های من</div>
+ <div class="extra-row"><input class="field" id="playlistNameInput" maxlength="40" placeholder="نام پلی‌لیست تازه" style="margin:0"><button class="extra-action" id="createPlaylistButton" type="button">＋ ساخت</button></div>
+ <select class="extra-select" id="playlistSelect" aria-label="پلی‌لیست انتخاب‌شده" hidden><option value="">هنوز فهرستی نساخته‌ای</option></select>
+ <div class="playlist-album-grid" id="playlistAlbumGrid"></div>
+ <section class="playlist-detail-view" id="playlistDetailView" hidden>
+  <div class="extra-row playlist-detail-head"><button class="extra-action secondary" id="backToPlaylistAlbums" type="button">→ بازگشت</button><div><strong id="playlistDetailTitle"></strong><div class="extra-note" id="playlistDetailCount"></div></div></div>
+  <input class="field playlist-detail-search" id="playlistDetailSearch" type="search" placeholder="جست‌وجو در این پلی‌لیست…">
+  <div class="extra-row playlist-play-actions"><button class="extra-action secondary" id="playPlaylistButton" type="button">▶ پخش</button><button class="extra-action" id="shufflePlaylistButton" type="button">🔀 پخش درهم</button></div>
+  <div class="extra-note" id="playlistStatus">برای افزودن مداحی، از دکمهٔ + کنار هر اثر استفاده کن.</div>
+  <div class="queue-list" id="playlistItems"></div>
+ </section>
+</section>
    <section class="player-extra download-manager" id="downloadManager"><div class="extra-title">مدیریت دانلودها</div><div class="extra-note" id="downloadSummary">در حال بررسی فایل‌های ذخیره‌شده…</div></section>
   </section>
   <section>
@@ -1650,18 +1663,57 @@ const CUSTOM_LISTS_KEY='faman-custom-playlists-v1';let customPlaylists=[];
 try{const saved=JSON.parse(localStorage.getItem(CUSTOM_LISTS_KEY)||'[]');if(Array.isArray(saved))customPlaylists=saved.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Array.isArray(p.items));}catch(_){}
 const playlistSelect=document.getElementById('playlistSelect');
 function saveCustomPlaylists(){try{localStorage.setItem(CUSTOM_LISTS_KEY,JSON.stringify(customPlaylists));}catch(_){showAppToast('ذخیره پلی‌لیست ممکن نشد؛ فضای مرورگر کافی نیست.');}}
+let activeCustomPlaylistId='';
 function renderCustomPlaylists(){
- if(!playlistSelect)return;const selected=playlistSelect.value||customPlaylists[0]?.id||'';playlistSelect.innerHTML='';
+ if(!playlistSelect)return;
+ const selected=activeCustomPlaylistId||playlistSelect.value||customPlaylists[0]?.id||'';
+ playlistSelect.innerHTML='';
  if(!customPlaylists.length){playlistSelect.add(new Option('هنوز فهرستی نساخته‌ای',''));playlistSelect.disabled=true;}
  else{playlistSelect.disabled=false;customPlaylists.forEach(p=>playlistSelect.add(new Option(p.name+' ('+p.items.length+')',p.id)));playlistSelect.value=customPlaylists.some(p=>p.id===selected)?selected:customPlaylists[0].id;}
- const box=document.getElementById('playlistItems');if(!box)return;box.innerHTML='';const chosen=customPlaylists.find(p=>p.id===playlistSelect.value);
- if(!chosen){box.innerHTML='<div class="empty">برای شروع یک پلی‌لیست بساز.</div>';return;}
- if(!chosen.items.length){box.innerHTML='<div class="empty">این پلی‌لیست هنوز خالی است؛ از منوی سه‌نقطهٔ مداحی‌ها به آن اثر اضافه کن.</div>';return;}
- chosen.items.forEach((key,index)=>{const item=[...localTracks,...tracks].find(file=>favoriteKey(file)===key);const row=document.createElement('div');row.className='queue-item';const label=document.createElement('span');label.textContent=item?displayName(item):'اثر حذف‌شده از آرشیو';const remove=document.createElement('button');remove.type='button';remove.className='fav';remove.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>';remove.title='حذف از این پلی‌لیست';remove.setAttribute('aria-label','حذف از پلی‌لیست');remove.addEventListener('click',()=>{chosen.items.splice(index,1);saveCustomPlaylists();renderCustomPlaylists();});row.append(label,remove);box.append(row);});
+ const grid=document.getElementById('playlistAlbumGrid');if(!grid)return;grid.innerHTML='';
+ customPlaylists.forEach(p=>{
+  const card=document.createElement('button');card.type='button';card.className='playlist-album-card';
+  const art=document.createElement('span');art.className='playlist-album-art';art.textContent='♫';
+  const title=document.createElement('strong');title.textContent=p.name;
+  const count=document.createElement('span');count.textContent=p.items.length+' مداحی';
+  card.append(art,title,count);card.addEventListener('click',()=>openCustomPlaylist(p.id));grid.append(card);
+ });
+ if(!customPlaylists.length){grid.innerHTML='<div class="empty">هنوز پلی‌لیستی نساخته‌ای. نامش را بنویس و «ساخت» را بزن.</div>';}
+ const detail=document.getElementById('playlistDetailView');
+ if(detail&&!detail.hidden)renderCustomPlaylistDetail();
 }
-document.getElementById('createPlaylistButton')?.addEventListener('click',()=>{const input=document.getElementById('playlistNameInput'),name=input.value.trim();if(!name){input.focus();return;}if(customPlaylists.some(p=>p.name.toLocaleLowerCase('fa')===name.toLocaleLowerCase('fa'))){showAppToast('این نام قبلاً استفاده شده است.');return;}customPlaylists.push({id:'pl-'+Date.now().toString(36),name,items:[]});input.value='';saveCustomPlaylists();renderCustomPlaylists();showAppToast('پلی‌لیست ساخته شد.');});
-playlistSelect?.addEventListener('change',renderCustomPlaylists);
-function startCustomPlaylistPlayback(shuffle){const chosen=customPlaylists.find(p=>p.id===playlistSelect.value);if(!chosen)return;const queue=chosen.items.map(key=>[...localTracks,...tracks].find(file=>favoriteKey(file)===key)).filter(Boolean);if(!queue.length){showAppToast('این پلی‌لیست هنوز مداحی قابل پخشی ندارد.');return;}shuffleMode=Boolean(shuffle);repeatMode='all';player.loop=false;const modeBtn=document.getElementById('modeBtn');if(modeBtn){modeBtn.textContent=shuffle?'🔀':'↻';modeBtn.setAttribute('aria-label',shuffle?'پخش تصادفی':'تکرار همه');modeBtn.title=shuffle?'پخش تصادفی':'تکرار همه';modeBtn.classList.toggle('on',Boolean(shuffle));modeBtn.setAttribute('aria-pressed',String(Boolean(shuffle)));}playTrack(shuffle?Math.floor(Math.random()*queue.length):0,queue);}
+function openCustomPlaylist(id){
+ activeCustomPlaylistId=id;playlistSelect.value=id;
+ document.getElementById('playlistAlbumGrid').hidden=true;
+ document.getElementById('playlistDetailView').hidden=false;
+ document.getElementById('playlistDetailSearch').value='';
+ renderCustomPlaylistDetail();
+}
+function renderCustomPlaylistDetail(){
+ const chosen=customPlaylists.find(p=>p.id===activeCustomPlaylistId);
+ if(!chosen){document.getElementById('playlistDetailView').hidden=true;document.getElementById('playlistAlbumGrid').hidden=false;return;}
+ document.getElementById('playlistDetailTitle').textContent=chosen.name;
+ document.getElementById('playlistDetailCount').textContent=chosen.items.length+' مداحی';
+ const box=document.getElementById('playlistItems');box.innerHTML='';
+ const query=(document.getElementById('playlistDetailSearch')?.value||'').trim().toLocaleLowerCase('fa');
+ const all=[...localTracks,...tracks];
+ const entries=chosen.items.map((key,index)=>({key,index,file:all.find(file=>favoriteKey(file)===key)})).filter(item=>item.file&&displayName(item.file).toLocaleLowerCase('fa').includes(query));
+ if(!entries.length){box.innerHTML='<div class="empty">'+(chosen.items.length?'نتیجه‌ای در این پلی‌لیست پیدا نشد.':'این آلبوم هنوز خالی است؛ از دکمهٔ + کنار مداحی‌ها آن را اضافه کن.')+'</div>';return;}
+ entries.forEach(({key,index,file})=>{
+  const row=document.createElement('div');row.className='queue-item playlist-track-item';
+  const play=document.createElement('button');play.type='button';play.className='track-play';play.textContent='▶';play.setAttribute('aria-label','پخش '+displayName(file));
+  play.addEventListener('click',()=>{const queue=chosen.items.map(k=>all.find(f=>favoriteKey(f)===k)).filter(Boolean);const qIndex=queue.findIndex(f=>favoriteKey(f)===key);if(qIndex>=0)playTrack(qIndex,queue);});
+  const label=document.createElement('span');label.className='playlist-track-label';label.textContent=displayName(file);
+  const remove=document.createElement('button');remove.type='button';remove.className='fav';remove.title='حذف از این پلی‌لیست';remove.setAttribute('aria-label','حذف از پلی‌لیست');remove.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 2-1 14H6L5 6m4 4v6m6-6v6"/></svg>';
+  remove.addEventListener('click',()=>{chosen.items.splice(index,1);saveCustomPlaylists();renderCustomPlaylists();});
+  row.append(play,label,remove);box.append(row);
+ });
+}
+document.getElementById('backToPlaylistAlbums')?.addEventListener('click',()=>{document.getElementById('playlistDetailView').hidden=true;document.getElementById('playlistAlbumGrid').hidden=false;activeCustomPlaylistId='';});
+document.getElementById('playlistDetailSearch')?.addEventListener('input',renderCustomPlaylistDetail);
+document.getElementById('createPlaylistButton')?.addEventListener('click',()=>{const input=document.getElementById('playlistNameInput'),name=input.value.trim();if(!name){input.focus();return;}if(customPlaylists.some(p=>p.name.toLocaleLowerCase('fa')===name.toLocaleLowerCase('fa'))){showAppToast('این نام قبلاً استفاده شده است.');return;}const created={id:'pl-'+Date.now().toString(36),name,items:[]};customPlaylists.push(created);input.value='';saveCustomPlaylists();renderCustomPlaylists();openCustomPlaylist(created.id);showAppToast('آلبوم پلی‌لیست ساخته شد.');});
+playlistSelect?.addEventListener('change',()=>{activeCustomPlaylistId=playlistSelect.value;renderCustomPlaylists();});
+function startCustomPlaylistPlayback(shuffle){const chosen=customPlaylists.find(p=>p.id===activeCustomPlaylistId)||customPlaylists.find(p=>p.id===playlistSelect.value);if(!chosen)return;const queue=chosen.items.map(key=>[...localTracks,...tracks].find(file=>favoriteKey(file)===key)).filter(Boolean);if(!queue.length){showAppToast('این پلی‌لیست هنوز مداحی قابل پخشی ندارد.');return;}shuffleMode=Boolean(shuffle);repeatMode='all';player.loop=false;const modeBtn=document.getElementById('modeBtn');if(modeBtn){modeBtn.textContent=shuffle?'🔀':'↻';modeBtn.setAttribute('aria-label',shuffle?'پخش تصادفی':'تکرار همه');modeBtn.title=shuffle?'پخش تصادفی':'تکرار همه';modeBtn.classList.toggle('on',Boolean(shuffle));modeBtn.setAttribute('aria-pressed',String(Boolean(shuffle)));}playTrack(shuffle?Math.floor(Math.random()*queue.length):0,queue);}
 document.getElementById('openPlaylistsTab')?.addEventListener('click',()=>{
  document.querySelectorAll('.filters .filter').forEach(button=>button.classList.toggle('active',button.id==='openPlaylistsTab'));
  document.getElementById('customPlaylistBox')?.scrollIntoView({behavior:'smooth',block:'nearest'});
