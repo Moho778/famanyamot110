@@ -1320,12 +1320,12 @@ document.getElementById('uploadButton').addEventListener('click',async()=>{
   const {data:profile,error:profileError}=await db.from('profiles').select('role').eq('id',user.id).maybeSingle();
   if(profileError)throw new Error('تأیید دسترسی مدیر ناموفق بود: '+profileError.message);
   if(profile?.role!=='admin')throw new Error('این حساب دسترسی مدیر ندارد.');
-  const safeName=file.name.replace(/[^\\w.\\-\\u0600-\\u06FF]/g,'_');
+  const safeName=file.name.replace(/[^\w.\-\u0600-\u06FF]/g,'_');
   const path=user.id+'/'+Date.now()+'-'+safeName;
   message('در حال بارگذاری… ۰٪');
   const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type||'audio/mpeg',upsert:false});
   if(uploadError)throw uploadError;
-  const {error:rowError}=await db.from('tracks').insert({title:file.name.replace(/\\.[^.]+$/,''),storage_path:path,submitted_by:user.id,status:'pending'});
+  const {error:rowError}=await db.from('tracks').insert({title:file.name.replace(/\.[^.]+$/,''),storage_path:path,submitted_by:user.id,status:'pending'});
   if(rowError){await db.storage.from(BUCKET).remove([path]);throw rowError;}
   message('فایل با موفقیت برای بررسی و انتشار ثبت شد.');
   document.getElementById('audioFile').value='';
