@@ -667,7 +667,7 @@ function reportAppIssue(error){
  retry.addEventListener('click',()=>window.location.reload());
  panel.append(message,retry);document.body.append(panel);
 }
-window.addEventListener('error',event=>reportAppIssue(event.error||event.message));
+window.addEventListener('error',event=>{if(event.target&&event.target!==window)return;if(!event.error&&!event.message)return;reportAppIssue(event.error||event.message);});
 window.addEventListener('unhandledrejection',event=>reportAppIssue(event.reason));
 (async()=>{
  if(!window.supabase){
