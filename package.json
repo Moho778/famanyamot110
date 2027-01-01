@@ -9,11 +9,13 @@
   },
   "dependencies": {
     "@capacitor/android": "6.2.1",
-    "@capacitor/core": "6.2.1"
+    "@capacitor/core": "6.2.1",
+    "@jofr/capacitor-media-session": "^4.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "3.0.5",
     "@capacitor/cli": "6.2.1",
-    "sharp": "0.33.5"
+    "sharp": "0.33.5",
+    "esbuild": "^0.24.2"
   }
 }
