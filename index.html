@@ -983,6 +983,11 @@ function renderLocalTracks(){renderTrackRows(localTracks,list,document.getElemen
 function playTrack(index,queue=tracks){
  if(index<0||index>=queue.length){document.getElementById('playerHint').textContent='به انتهای این فهرست رسیدی.';return;}
  currentQueue=queue;currentIndex=index;const file=queue[index];
+ if(file.deviceMediaId&&!file.localUrl){
+  document.getElementById('playerHint').textContent='در حال آماده‌سازی فایل از حافظه گوشی…';
+  window.famanPrepareDeviceAudio?.(file).then(()=>playTrack(index,queue)).catch(error=>{document.getElementById('playerHint').textContent='خواندن فایل از گوشی ناموفق بود: '+error.message;});
+  return;
+ }
  recordPlay(file);
  const resume=lastPlayback&&lastPlayback.key===favoriteKey(file)&&Number.isFinite(lastPlayback.position)&&lastPlayback.position>5?lastPlayback.position:0;
  // Keep the player in the section where playback was started.
