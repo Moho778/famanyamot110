@@ -493,7 +493,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
    <div class="section-head"><h2 class="section-title">کتابخانهٔ من</h2><span class="count" id="count">…</span></div>
    <div class="search-wrap"><span class="search-mark">⌕</span><input id="search" type="search" placeholder="جست‌وجو در نام مداحی…" autocomplete="off"></div>
    <div class="filters"><button class="filter active" data-filter="all">همه آثار</button><button class="filter" data-filter="favorites">علاقه‌مندی‌ها</button><button class="filter" id="refresh" type="button">↻ تازه‌سازی</button></div>
-   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="chooseLocalAudio" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg> انتخاب مداحی از حافظه گوشی</button><select id="localSort" class="speed-select" aria-label="مرتب‌سازی مداحی‌ها"><option value="manual">ترتیب دلخواه</option><option value="name-asc">نام: الف تا ی</option><option value="name-desc">نام: ی تا الف</option><option value="newest">جدیدترین</option></select><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="scanPhoneAudio" type="button">اسکن خودکار گوشی</button><button class="side-action" id="chooseLocalAudio" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg> انتخاب مداحی از حافظه گوشی</button><select id="localSort" class="speed-select" aria-label="مرتب‌سازی مداحی‌ها"><option value="manual">ترتیب دلخواه</option><option value="name-asc">نام: الف تا ی</option><option value="name-desc">نام: ی تا الف</option><option value="newest">جدیدترین</option></select><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
    <section class="player-extra custom-playlists" id="customPlaylistBox"><div class="extra-title">پلی‌لیست‌های دلخواه</div><div class="extra-row"><input class="field" id="playlistNameInput" maxlength="40" placeholder="نام فهرست تازه" style="margin:0"><button class="extra-action" id="createPlaylistButton" type="button">ساخت</button></div><div class="extra-row" style="margin-top:9px"><select class="extra-select" id="playlistSelect" aria-label="انتخاب پلی‌لیست"><option value="">هنوز فهرستی نساخته‌ای</option></select><button class="extra-action secondary" id="playPlaylistButton" type="button">پخش</button></div><div class="extra-note" id="playlistStatus">برای افزودن هر مداحی، از منوی سه‌نقطهٔ آن گزینهٔ افزودن به پلی‌لیست را بزن.</div><div class="queue-list" id="playlistItems"></div></section>
    <section class="player-extra download-manager" id="downloadManager"><div class="extra-title">مدیریت دانلودها</div><div class="extra-note" id="downloadSummary">در حال بررسی فایل‌های ذخیره‌شده…</div></section>
   </section>
@@ -1298,27 +1298,29 @@ modeBtn.addEventListener('click',()=>{
  document.getElementById('playerHint').textContent=mode.label+' فعال شد.';
 });
 document.getElementById('uploadButton').addEventListener('click',async()=>{
- const password=document.getElementById('adminPassword').value,file=document.getElementById('audioFile').files[0],button=document.getElementById('uploadButton');
- if(password.length<8||password.length>64){message('رمز باید بین ۸ تا ۶۴ نویسه باشد.');return;}
+ const file=document.getElementById('audioFile').files[0],button=document.getElementById('uploadButton');
  if(!file){message('ابتدا فایل صوتی را انتخاب کن.');return;}
  if(file.size>50*1024*1024){message('حجم فایل نباید بیشتر از ۵۰ مگابایت باشد.');return;}
- button.disabled=true;message('در حال بارگذاری… ۰٪');
- const request=new XMLHttpRequest(),timeout=setTimeout(()=>request.abort(),120000),form=new FormData();
- form.append('password',password);form.append('file',file);
+ button.disabled=true;message('در حال بررسی دسترسی مدیر…');
  try{
-  await new Promise((resolve,reject)=>{
-   request.open('POST',FUNCTION_URL);request.setRequestHeader('apikey',PUBLIC_KEY);
-   request.upload.addEventListener('progress',event=>{message(event.lengthComputable?'در حال بارگذاری… '+Math.round(event.loaded/event.total*100)+'٪':'در حال بارگذاری فایل…');});
-   request.addEventListener('load',()=>{let result={};try{result=JSON.parse(request.responseText||'{}');}catch(_){}if(request.status>=200&&request.status<300)resolve(result);else reject(new Error(result.error||('خطای سرور ('+request.status+')')));});
-   request.addEventListener('error',()=>reject(new Error('ارتباط با سرور ناموفق بود.')));
-   request.addEventListener('abort',()=>reject(new Error('زمان بارگذاری تمام شد یا درخواست لغو شد.')));
-   request.send(form);
-  });
-  message('فایل با موفقیت بارگذاری شد.');document.getElementById('audioFile').value='';/* Keep password only in this page session. */await loadTracks();
+  const {data:{user},error:userError}=await db.auth.getUser();
+  if(userError||!user)throw new Error('ابتدا با حساب مدیر وارد شو.');
+  const {data:profile,error:profileError}=await db.from('profiles').select('role').eq('id',user.id).maybeSingle();
+  if(profileError)throw new Error('تأیید دسترسی مدیر ناموفق بود: '+profileError.message);
+  if(profile?.role!=='admin')throw new Error('این حساب دسترسی مدیر ندارد.');
+  const safeName=file.name.replace(/[^\\w.\\-\\u0600-\\u06FF]/g,'_');
+  const path=user.id+'/'+Date.now()+'-'+safeName;
+  message('در حال بارگذاری… ۰٪');
+  const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type||'audio/mpeg',upsert:false});
+  if(uploadError)throw uploadError;
+  const {error:rowError}=await db.from('tracks').insert({title:file.name.replace(/\\.[^.]+$/,''),storage_path:path,submitted_by:user.id,status:'pending'});
+  if(rowError){await db.storage.from(BUCKET).remove([path]);throw rowError;}
+  message('فایل با موفقیت برای بررسی و انتشار ثبت شد.');
+  document.getElementById('audioFile').value='';
+  await loadPendingTracks();
  }catch(error){message('خطا: '+error.message);}
- finally{clearTimeout(timeout);button.disabled=false;}
+ finally{button.disabled=false;}
 });
-
 
 const drawerBackdrop=document.getElementById('drawerBackdrop');
 const pluginDrawer=document.getElementById('pluginDrawer');
@@ -1394,9 +1396,9 @@ async function setAccount(session){
  currentUserId=session?.user?.id||null;
  if(session){
   document.getElementById('welcomeUser').textContent='خوش آمدی؛ '+(session.user.user_metadata?.username||session.user.email||'کاربر');
-  // مدیر اصلی برنامه؛ این شرط فقط نمایش پنل را کنترل می‌کند.
-  // مجوز واقعی حذف/ویرایش باید همچنان با RLS در Supabase محافظت شود.
-  const isAdmin = session.user.id === '9e3557d6-2fa7-49fd-ac2c-1cc8b5fe7b07';
+  const {data:profile,error:profileError}=await db.from('profiles').select('role').eq('id',session.user.id).maybeSingle();
+  const isAdmin=!profileError&&profile?.role==='admin';
+  document.getElementById('adminCard').hidden=!isAdmin;
   if(isAdmin){
    document.getElementById('adminModeration').hidden=false;
    await loadPendingTracks();
