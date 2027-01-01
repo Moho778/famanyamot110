@@ -31,8 +31,14 @@ Deno.serve(async (req) => {
   try {
     const update = await req.json();
     const message = update.channel_post;
-    if (!message?.chat || message.chat.username?.toLowerCase() !== "famanyamot110") {
-      return Response.json({ ok: true, ignored: "not target channel" });
+    const channelUsername = message?.chat?.username?.toLowerCase();
+    const channelKeys: Record<string, string> = {
+      "famanyamot110": "famanyamot110",
+      "famanyamot128": "famanyamot128",
+    };
+    const channelKey = channelUsername ? channelKeys[channelUsername] : undefined;
+    if (!message?.chat || !channelKey) {
+      return Response.json({ ok: true, ignored: "not a configured channel" });
     }
 
     const media = message.audio ?? message.voice ??
@@ -82,6 +88,7 @@ Deno.serve(async (req) => {
     const title = (message.caption || media.title || rawName.replace(/\.[^.]+$/, "") || `مداحی تلگرام ${messageId}`).slice(0, 200);
     const { data: track, error: trackError } = await db.from("tracks").insert({
       title, storage_path: storagePath, submitted_by: null, status: "approved",
+      channel_key: channelKey,
     }).select("id").single();
     if (trackError) {
       await db.storage.from("tracks").remove([storagePath]);
