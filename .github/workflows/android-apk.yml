@@ -46,6 +46,11 @@ jobs:
         working-directory: native-player
         run: gradle --no-daemon :app:testDebugUnitTest
 
+      - name: Prepare original app artwork for Android resources
+        run: |
+          mkdir -p native-player/app/src/main/res/drawable-nodpi
+          base64 --decode native-player/app/src/main/assets/brand-art.webp.b64 > native-player/app/src/main/res/drawable-nodpi/brand_art.webp
+
       - name: Configure stable signing (when repository secrets are set)
         id: signing
         env:
