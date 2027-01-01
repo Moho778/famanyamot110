@@ -97,6 +97,7 @@ main{width:min(100%,980px);margin:0 auto;padding:16px 18px 24px}
 .filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 .filter{min-height:32px;padding:5px 12px;border:0;border-radius:999px;background:var(--surface);color:var(--muted);font-size:11px;font-weight:600}
 .filter.active{background:color-mix(in srgb,var(--gold) 18%,var(--surface));color:var(--gold)}
+.channel-filters{margin-top:12px;margin-bottom:8px}.channel-filters .filter{flex:1;min-height:38px}
 .track-list{display:grid;gap:2px;max-height:min(68vh,720px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--surface-3) transparent;padding-bottom:12px}
 .track{width:100%;min-width:0;min-height:64px;padding:7px 4px;display:flex;align-items:center;gap:12px;text-align:right;background:transparent;border:0;border-radius:13px;color:var(--text);cursor:pointer;transition:background .16s ease}
 .track:hover{background:var(--surface)}
@@ -451,6 +452,7 @@ body.has-player-dock .plugin-panel{padding-bottom:calc(170px + env(safe-area-ins
    <section class="card library" id="publicLibrary" style="margin-top:16px">
     <div class="section-head"><h2 class="section-title">آرشیو عمومی</h2><span class="count" id="publicCount">در حال دریافت…</span></div>
     <div class="search-wrap"><span class="search-mark">⌕</span><input id="publicSearch" type="search" placeholder="جست‌وجو در آرشیو عمومی…" autocomplete="off"></div>
+    <div class="filters channel-filters" role="group" aria-label="بخش‌های پلی‌لیست عمومی"><button class="filter active" data-public-channel="famanyamot110" type="button">کانال اول</button><button class="filter" data-public-channel="famanyamot128" type="button">کانال دوم</button></div>
     <div class="filters"><button class="filter active" data-public-filter="all" type="button">همه آثار</button><button class="filter" data-public-filter="favorites" type="button">علاقه‌مندی‌ها</button><button class="filter" id="refreshPublic" type="button">↻ تازه‌سازی</button></div>
     
     <div class="track-list" id="publicTrackList"><div class="empty">در حال بارگذاری…</div></div>
@@ -628,7 +630,7 @@ const player=document.getElementById('player');
 const playerCard=document.getElementById('playerCard');
 const list=document.getElementById('trackList');
 const publicList=document.getElementById('publicTrackList');
-let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',shuffleMode=false,repeatMode='all',localSortMode='manual',localDragIndex=-1;
+let tracks=[],localTracks=[],currentQueue=[],currentIndex=-1,filterMode='all',publicFilterMode='all',publicChannel='famanyamot110',shuffleMode=false,repeatMode='all',localSortMode='manual',localDragIndex=-1;
 let currentUserId=null;
 let reactionVisitorId='';
 try{reactionVisitorId=localStorage.getItem('faman-reaction-visitor')||'';}catch(error){console.warn('Reaction storage unavailable:',error);}
@@ -779,7 +781,7 @@ async function loadTracks(){
  const [rootResult,approvedResult,tableResult,reactionResult]=await Promise.all([
   storage.list('',{limit:500,sortBy:{column:'name',order:'asc'}}),
   storage.list('approved',{limit:500,sortBy:{column:'name',order:'asc'}}),
-  db.from('tracks').select('id,title,storage_path').eq('status','approved').order('created_at',{ascending:false}),
+  db.from('tracks').select('id,title,storage_path,channel_key').eq('status','approved').order('created_at',{ascending:false}),
   db.from('track_reactions').select('track_id,visitor_id,reaction')
  ]);
  if(rootResult.error){publicList.innerHTML='<div class="empty">دریافت آرشیو ناموفق بود.<br>'+escapeHtml(rootResult.error.message)+'</div>';document.getElementById('publicCount').textContent='خطا در دریافت';return;}
@@ -787,14 +789,14 @@ async function loadTracks(){
  const byPath=new Map();
  for(const track of (tableResult.data||[])){
   if(!track.storage_path)continue;
-  byPath.set(track.storage_path,{name:track.storage_path.split('/').pop(),title:track.title,path:track.storage_path,id:track.id});
+  byPath.set(track.storage_path,{name:track.storage_path.split('/').pop(),title:track.title,path:track.storage_path,id:track.id,channel_key:track.channel_key||'famanyamot110'});
  }
  for(const file of (rootResult.data||[]).filter(file=>/\\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name))){
-  if(!byPath.has(file.name))byPath.set(file.name,{...file,path:file.name});
+  if(!byPath.has(file.name))byPath.set(file.name,{...file,path:file.name,channel_key:'famanyamot110'});
  }
  for(const file of (approvedResult.error?[]:(approvedResult.data||[])).filter(file=>/\\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name))){
   const path='approved/'+file.name;
-  if(!byPath.has(path))byPath.set(path,{...file,path});
+  if(!byPath.has(path))byPath.set(path,{...file,path,channel_key:'famanyamot110'});
  }
  tracks=[...byPath.values()];
  reactionSummary=new Map();reactionMine=new Map();
@@ -904,7 +906,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   row.addEventListener('click',()=>playTrack(item.index,queue));target.appendChild(row);
  });
 }
-function renderTracks(){renderTrackRows(tracks,publicList,document.getElementById('publicSearch').value,publicFilterMode,false);}
+function renderTracks(){const channelTracks=tracks.filter(file=>(file.channel_key||'famanyamot110')===publicChannel);document.getElementById('publicCount').textContent=channelTracks.length+' اثر';renderTrackRows(channelTracks,publicList,document.getElementById('publicSearch').value,publicFilterMode,false);}
 function renderLocalTracks(){renderTrackRows(localTracks,list,document.getElementById('search').value,filterMode,true);document.getElementById('count').textContent=localTracks.length+' مداحی';}
 function playTrack(index,queue=tracks){
  if(index<0||index>=queue.length){document.getElementById('playerHint').textContent='به انتهای این فهرست رسیدی.';return;}
@@ -970,6 +972,11 @@ document.getElementById('search').addEventListener('input',renderLocalTracks);
 document.getElementById('publicSearch').addEventListener('input',renderTracks);
 document.querySelectorAll('.filter[data-filter]').forEach(button=>button.addEventListener('click',()=>{
  filterMode=button.dataset.filter;document.querySelectorAll('.filter[data-filter]').forEach(b=>b.classList.toggle('active',b===button));renderLocalTracks();
+}));
+document.querySelectorAll('.filter[data-public-channel]').forEach(button=>button.addEventListener('click',()=>{
+ publicChannel=button.dataset.publicChannel;
+ document.querySelectorAll('.filter[data-public-channel]').forEach(b=>b.classList.toggle('active',b===button));
+ renderTracks();
 }));
 document.querySelectorAll('.filter[data-public-filter]').forEach(button=>button.addEventListener('click',()=>{
  publicFilterMode=button.dataset.publicFilter;document.querySelectorAll('.filter[data-public-filter]').forEach(b=>b.classList.toggle('active',b===button));renderTracks();
