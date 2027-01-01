@@ -1,92 +1,97 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { MediaSession } from '@jofr/capacitor-media-session';
+
+const NativeAudio = registerPlugin('LocalAudioLibrary');
 
 const start = () => {
   const audio = document.getElementById('player');
   if (!audio || window.__famanMediaSessionReady) return;
   window.__famanMediaSessionReady = true;
 
-  let stopped = true;
-  const call = (promise) => Promise.resolve(promise).catch((error) => {
-    console.warn('Native media session:', error);
-  });
+  const call = (promise) => Promise.resolve(promise).catch((error) => console.warn('Native media session:', error));
   const title = () => document.getElementById('nowPlaying')?.textContent?.trim() || 'مداحی';
   const artist = () => document.getElementById('playerSubtitle')?.textContent?.trim() || 'فمن یمت';
-  const artwork = () => {
-    const src = document.getElementById('coverArt')?.src;
-    return src || new URL('./brand-art.webp', document.baseURI).href;
-  };
+  const artwork = () => document.getElementById('coverArt')?.src || new URL('./brand-art.webp', document.baseURI).href;
   const updateMetadata = () => call(MediaSession.setMetadata({
-    title: title(),
-    artist: artist(),
-    album: 'فمن یمت',
+    title: title(), artist: artist(), album: 'فمن یمت',
     artwork: [{ src: artwork(), sizes: '512x512', type: artwork().endsWith('.svg') ? 'image/svg+xml' : 'image/webp' }]
   }));
   const updatePosition = () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
-      call(MediaSession.setPositionState({
-        position: Math.min(audio.currentTime || 0, audio.duration),
-        duration: audio.duration,
-        playbackRate: audio.playbackRate || 1
-      }));
+      call(MediaSession.setPositionState({ position: Math.min(audio.currentTime || 0, audio.duration), duration: audio.duration, playbackRate: audio.playbackRate || 1 }));
     }
   };
-  const updateState = () => call(MediaSession.setPlaybackState({
-    playbackState: stopped ? 'none' : (audio.paused ? 'paused' : 'playing')
-  }));
+  const updateState = (state) => call(MediaSession.setPlaybackState({ playbackState: state }));
+  audio.addEventListener('play', () => { updateMetadata(); updateState('playing'); updatePosition(); });
+  audio.addEventListener('playing', () => { updateMetadata(); updateState('playing'); });
+  audio.addEventListener('pause', () => { updateState('paused'); updatePosition(); });
+  audio.addEventListener('ended', () => updateState('none'));
+  ['loadedmetadata','durationchange','seeked','ratechange','timeupdate'].forEach(event => audio.addEventListener(event, updatePosition));
 
-  audio.addEventListener('play', () => {
-    stopped = false;
-    updateMetadata();
-    updateState();
-    updatePosition();
-  });
-  audio.addEventListener('playing', () => { updateMetadata(); updateState(); });
-  audio.addEventListener('pause', () => { updateState(); updatePosition(); });
-  audio.addEventListener('ended', () => {
-    stopped = true;
-    updateState();
-  });
-  ['loadedmetadata', 'durationchange', 'seeked', 'ratechange', 'timeupdate'].forEach((event) => {
-    audio.addEventListener(event, updatePosition);
-  });
-
-  const setAction = (action, handler) => {
-    call(MediaSession.setActionHandler({ action }, handler));
-  };
-  setAction('play', () => {
-    stopped = false;
-    if (audio.src) audio.play().catch(() => {});
-    else if (typeof window.playTrack === 'function') window.playTrack(0);
-    updateState();
-  });
+  const setAction = (action, handler) => call(MediaSession.setActionHandler({ action }, handler));
+  setAction('play', () => { if (audio.src) audio.play().catch(() => {}); });
   setAction('pause', () => audio.pause());
-  setAction('previoustrack', () => {
-    if (typeof window.previousTrack === 'function') window.previousTrack();
-  });
-  setAction('nexttrack', () => {
-    if (typeof window.nextTrack === 'function') window.nextTrack();
-  });
-  setAction('seekto', (details) => {
-    if (Number.isFinite(details?.seekTime) && Number.isFinite(audio.duration)) {
-      audio.currentTime = Math.max(0, Math.min(audio.duration, details.seekTime));
+  setAction('previoustrack', () => window.previousTrack?.());
+  setAction('nexttrack', () => window.nextTrack?.());
+  setAction('seekto', details => { if (Number.isFinite(details?.seekTime) && Number.isFinite(audio.duration)) audio.currentTime = Math.max(0, Math.min(audio.duration, details.seekTime)); });
+  setAction('seekforward', details => { audio.currentTime = Math.min(audio.duration || Infinity, audio.currentTime + (details?.seekOffset || 15)); });
+  setAction('seekbackward', details => { audio.currentTime = Math.max(0, audio.currentTime - (details?.seekOffset || 15)); });
+  setAction('stop', () => { audio.pause(); audio.currentTime = 0; updateState('none'); });
+
+  let scanning = false;
+  window.famanScanPhoneAudio = async () => {
+    if (scanning) return;
+    const button = document.getElementById('scanPhoneAudio');
+    const info = document.getElementById('localAudioInfo');
+    if (!Capacitor.isNativePlatform()) {
+      if (info) info.textContent = 'اسکن خودکار حافظه فقط در نسخهٔ APK اندروید فعال است.';
+      return;
     }
-  });
-  setAction('seekforward', (details) => {
-    audio.currentTime = Math.min(audio.duration || Infinity, audio.currentTime + (details?.seekOffset || 15));
-  });
-  setAction('seekbackward', (details) => {
-    audio.currentTime = Math.max(0, audio.currentTime - (details?.seekOffset || 15));
-  });
-  setAction('stop', () => {
-    stopped = true;
-    audio.pause();
-    audio.currentTime = 0;
-    updateState();
-  });
+    scanning = true;
+    if (button) { button.disabled = true; button.textContent = 'در حال اسکن…'; }
+    try {
+      const result = await NativeAudio.scan();
+      const items = result.items || [];
+      const scanned = [];
+      for (const item of items) {
+        try {
+          const cached = await NativeAudio.copyToCache({ id: String(item.id), name: item.name || item.title || 'audio' });
+          const webUrl = Capacitor.convertFileSrc(cached.path);
+          scanned.push({
+            name: item.name || item.title || 'مداحی',
+            title: item.title || item.name || 'مداحی',
+            artist: item.artist || '',
+            path: null,
+            localFile: true,
+            localKey: 'device:' + item.id,
+            localUrl: webUrl,
+            size: Number(item.size) || 0,
+            duration: Number(item.duration) || 0,
+            blob: null,
+            localOrder: scanned.length
+          });
+        } catch (error) {
+          console.warn('Audio file skipped:', item.name, error);
+        }
+      }
+      const previous = (window.__famanLocalTracksGetter?.() || []);
+      for (const file of previous) if (file.localKey?.startsWith('device:') && file.localUrl?.startsWith('blob:')) URL.revokeObjectURL(file.localUrl);
+      window.__famanReplaceDeviceTracks?.(scanned);
+      if (info) info.textContent = scanned.length + ' فایل صوتی از حافظهٔ گوشی پیدا شد.';
+      document.getElementById('count').textContent = (window.__famanLocalTracksGetter?.().length || scanned.length) + ' مداحی';
+      window.__famanRenderLocalTracks?.();
+    } catch (error) {
+      if (info) info.textContent = error?.message || 'اسکن فایل‌های صوتی ناموفق بود.';
+    } finally {
+      scanning = false;
+      if (button) { button.disabled = false; button.textContent = 'اسکن دوبارهٔ گوشی'; }
+    }
+  };
+  document.getElementById('scanPhoneAudio')?.addEventListener('click', () => window.famanScanPhoneAudio());
+  window.addEventListener('load', () => {
+    if (Capacitor.isNativePlatform()) setTimeout(() => window.famanScanPhoneAudio?.(), 900);
+  }, { once: true });
 };
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', start, { once: true });
-} else {
-  start();
-}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+else start();
