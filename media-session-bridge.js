@@ -11,11 +11,18 @@ const start = () => {
   const call = (promise) => Promise.resolve(promise).catch((error) => console.warn('Native media session:', error));
   const title = () => document.getElementById('nowPlaying')?.textContent?.trim() || 'مداحی';
   const artist = () => document.getElementById('playerSubtitle')?.textContent?.trim() || 'فمن یمت';
-  const artwork = () => document.getElementById('coverArt')?.src || new URL('./brand-art.webp', document.baseURI).href;
-  const updateMetadata = () => call(MediaSession.setMetadata({
-    title: title(), artist: artist(), album: 'فمن یمت',
-    artwork: [{ src: artwork(), sizes: '512x512', type: artwork().endsWith('.svg') ? 'image/svg+xml' : 'image/webp' }]
-  }));
+  // Only pass embedded data images to the native plugin. WebView URLs such as
+  // https://localhost/... are not fetchable by the plugin's native downloader.
+  const artwork = () => {
+    const src = document.getElementById('coverArt')?.src || '';
+    return src.startsWith('data:image/') ? [{ src, sizes: '512x512', type: src.slice(5, src.indexOf(';')) || 'image/jpeg' }] : undefined;
+  };
+  const updateMetadata = () => {
+    const metadata = { title: title(), artist: artist(), album: 'فمن یمت' };
+    const images = artwork();
+    if (images?.length) metadata.artwork = images;
+    return call(MediaSession.setMetadata(metadata));
+  };
   window.famanUpdateMediaSessionMetadata = updateMetadata;
   const updatePosition = () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
