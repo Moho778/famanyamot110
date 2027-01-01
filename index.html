@@ -2049,3 +2049,13 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
 @media(max-width:600px){#playerCard.player-ready.player-mini{left:50%!important;right:auto!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;width:calc(100vw - 16px)!important;height:88px!important;min-height:88px!important;max-height:88px!important;border-radius:18px!important;padding-left:8px!important;padding-right:8px!important}body.has-player-dock{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))!important}}
 @media(max-width:370px){#playerCard.player-mini .pro-player-top{gap:2px!important}#playerCard.player-mini .mini-cover{flex-basis:38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}#playerCard.player-mini .mini-expand-toggle{flex-basis:27px!important;width:27px!important;min-width:27px!important}#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #next{flex-basis:26px!important;width:26px!important;min-width:26px!important}#playerCard.player-mini .play-controls #playPause{flex-basis:34px!important;width:34px!important;min-width:34px!important;height:36px!important}#playerCard.player-mini .seek-area{padding-left:27px!important;padding-right:27px!important}}
 </style>
+
+<style id="mini-player-control-alignment-v1">
+/* Align all mini-player transport icons to one optical center line. */
+#playerCard.player-mini .pro-player-top{align-items:center!important}
+#playerCard.player-mini .mini-expand-toggle{align-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;transform:none!important}
+#playerCard.player-mini .play-controls{align-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;height:40px!important;line-height:0!important}
+#playerCard.player-mini .play-controls #previous,#playerCard.player-mini .play-controls #next,#playerCard.player-mini .play-controls #playPause{align-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;line-height:0!important;vertical-align:middle!important}
+#playerCard.player-mini .play-controls button svg{display:block!important;flex:0 0 auto!important;width:20px!important;height:20px!important;margin:0!important;position:static!important;top:auto!important;transform:none!important}
+#playerCard.player-mini .play-controls #playPause svg{width:21px!important;height:21px!important}
+</style>
