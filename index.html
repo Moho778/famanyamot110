@@ -654,7 +654,8 @@ main{width:100%;max-width:none;margin:0;min-height:calc(100vh - 120px);padding:2
 <script>
 let appIssueShown=false;
 function reportAppIssue(error){
- console.error('Faman app issue:',error);
+ const detail=error instanceof Error?{name:error.name,message:error.message,stack:error.stack}:error;
+ console.error('[فمن یمت] خطای واقعی اجرای برنامه:',detail);
  if(appIssueShown)return;
  appIssueShown=true;
  const panel=document.createElement('div');
@@ -751,9 +752,9 @@ let reactionSummary=new Map();
 let reactionMine=new Map();
 let sleepTimerId=null,sleepEndsAt=0;
 let favorites=new Set();
-try{favorites=new Set(JSON.parse(localStorage.getItem('faman-favorites')||'[]'));}catch(_){}
+try{const savedFavorites=JSON.parse(localStorage.getItem('faman-favorites')||'[]');if(Array.isArray(savedFavorites))favorites=new Set(savedFavorites.filter(item=>typeof item==='string'));}catch(_){}
 let playHistory=[];
-try{playHistory=JSON.parse(localStorage.getItem('faman-play-history')||'[]').filter(item=>item&&typeof item.key==='string').slice(0,20);}catch(_){}
+try{const savedHistory=JSON.parse(localStorage.getItem('faman-play-history')||'[]');if(Array.isArray(savedHistory))playHistory=savedHistory.filter(item=>item&&typeof item.key==='string').slice(0,20);}catch(_){}
 let lastPlayback=null,lastPositionWrite=0;
 try{lastPlayback=JSON.parse(localStorage.getItem('faman-last-playback')||'null');}catch(_){}
 function savePlayHistory(){try{localStorage.setItem('faman-play-history',JSON.stringify(playHistory.slice(0,20)));}catch(_){}}
@@ -1279,7 +1280,7 @@ document.getElementById('shareCurrent').addEventListener('click',async()=>{if(!p
 function previousTrack(){if(!currentQueue.length||currentIndex<0)return;if(player.currentTime>3){player.currentTime=0;player.play().catch(()=>{});return;}if(currentIndex>0)playTrack(currentIndex-1,currentQueue);else if(repeatMode==='all')playTrack(currentQueue.length-1,currentQueue);else{player.currentTime=0;player.play().catch(()=>{});}}
 document.getElementById('previous').addEventListener('click',previousTrack);
 document.getElementById('next').addEventListener('click',nextTrack);
-document.getElementById('stopPlayback').addEventListener('click',()=>{player.pause();player.currentTime=0;updatePlayerProgress();document.getElementById('playPause').textContent='▶';document.getElementById('playerHint').textContent='پخش متوقف شد.';});
+document.getElementById('stopPlayback')?.addEventListener('click',()=>{player.pause();player.currentTime=0;updatePlayerProgress();document.getElementById('playPause').textContent='▶';document.getElementById('playerHint').textContent='پخش متوقف شد.';});
 document.getElementById('playPause').addEventListener('click',()=>{
  if(!player.src){if(currentQueue.length)playTrack(0,currentQueue);else if(localTracks.length)playTrack(0,localTracks);else if(tracks.length)playTrack(0,tracks);return;}
  if(player.paused)player.play().catch(()=>{});else player.pause();
