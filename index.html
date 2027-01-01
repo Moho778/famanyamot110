@@ -1949,3 +1949,35 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
 #playerCard .play-controls #playPause svg,
 #playerCard .play-controls #playPause i{color:#1E1417!important;fill:currentColor!important}
 </style>
+
+
+<style id="player-one-gold-palette-v1">
+/* One palette for the mini and full player: gold controls, white titles, muted track. */
+#playerCard{--player-gold:#E0B65C;--player-ink:#1E1417;--player-muted:#A89A9D;--player-rail:#7D7175}
+#playerCard .play-controls .control,
+#playerCard .play-controls #previous,
+#playerCard .play-controls #next,
+#playerCard .play-controls #stopPlayback,
+#playerCard .play-controls #shuffle,
+#playerCard .play-controls #repeat{color:var(--player-gold)!important}
+#playerCard .play-controls .control svg,
+#playerCard .play-controls button svg{color:currentColor!important;fill:currentColor!important}
+#playerCard .play-controls #playPause{background:var(--player-gold)!important;color:var(--player-ink)!important}
+#playerCard .play-controls #playPause svg{color:var(--player-ink)!important;fill:currentColor!important}
+#playerCard .pro-track-info .now-title,
+#playerCard #miniTrackTitle{color:#fff!important}
+#playerCard .pro-subtitle,
+#playerCard #miniTrackArtist,
+#playerCard .mini-time-row{color:var(--player-muted)!important}
+#playerCard .seek-bar{accent-color:var(--player-gold)!important}
+#playerCard .seek-bar::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--player-gold) 0%,var(--player-gold) var(--progress,0%),var(--player-rail) var(--progress,0%),var(--player-rail) 100%)!important}
+#playerCard .seek-bar::-webkit-slider-thumb{background:var(--player-gold)!important;border-color:var(--player-gold)!important}
+#playerCard .seek-bar::-moz-range-progress{background:var(--player-gold)!important}
+#playerCard .seek-bar::-moz-range-thumb{background:var(--player-gold)!important;border-color:var(--player-gold)!important}
+#playerCard.player-mini .play-controls #previous,
+#playerCard.player-mini .play-controls #next{color:var(--player-gold)!important;background:transparent!important}
+#playerCard.player-mini .play-controls #playPause{color:var(--player-ink)!important;background:var(--player-gold)!important}
+#playerCard.player-mini .seek-area .seek-bar{accent-color:var(--player-gold)!important}
+#playerCard.player-mini .seek-area .seek-bar::-webkit-slider-thumb{background:var(--player-gold)!important}
+#playerCard.player-mini .seek-area .seek-bar::-moz-range-thumb{background:var(--player-gold)!important}
+</style>
