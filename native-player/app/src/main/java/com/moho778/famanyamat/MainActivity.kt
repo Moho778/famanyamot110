@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.media3.common.Player
@@ -153,6 +154,15 @@ private fun FayaApp(player: MediaController?, resumeTick: Int) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("فمن یمت_library", Context.MODE_PRIVATE) }
+    var welcomeVisible by remember { mutableStateOf(!prefs.getBoolean("native_welcome_seen_v1", false)) }
+
+    LaunchedEffect(welcomeVisible) {
+        if (welcomeVisible) {
+            delay(2_000)
+            prefs.edit().putBoolean("native_welcome_seen_v1", true).apply()
+            welcomeVisible = false
+        }
+    }
 
     var tracks by remember { mutableStateOf(loadTracks(prefs)) }
     var playlists by remember { mutableStateOf(loadPlaylists(prefs)) }
@@ -798,6 +808,38 @@ private fun FayaApp(player: MediaController?, resumeTick: Int) {
                 editingTrack = null
             }
         )
+    }
+
+    if (welcomeVisible) {
+        Dialog(onDismissRequest = { }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFFF2E8D5), RoundedCornerShape(28.dp))
+                    .padding(horizontal = 28.dp, vertical = 38.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_logo),
+                    contentDescription = "نشان فمن یمت",
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(112.dp)
+                )
+                Spacer(Modifier.height(18.dp))
+                Text(
+                    "خوش آمدید",
+                    color = Color(0xFF23442D),
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    "فمن یمت",
+                    color = Color(0xFF536B42),
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+        }
     }
 }
 
