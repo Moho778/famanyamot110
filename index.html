@@ -1043,7 +1043,7 @@ function playTrack(index,queue=tracks){
  if(file.localFile)player.src=file.localUrl;
  else player.src=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
  if(resume>0){const restorePosition=()=>{if(player.duration&&resume<player.duration-3){player.currentTime=resume;document.getElementById('playerHint').textContent='پخش از آخرین موقعیت ذخیره‌شده ادامه پیدا می‌کند.';}};player.addEventListener('loadedmetadata',restorePosition,{once:true});}
- const playerCardEl=document.getElementById('playerCard');document.getElementById('miniTrackTitle').textContent=displayName(file).replace(/\.mp3$/i,'');document.getElementById('miniTrackArtist').textContent=file.displayArtist||'';playerCardEl.classList.add('player-ready');if(document.getElementById('homePage').classList.contains('active-page')){if(playerCardEl.parentElement!==homePlayerSlot)homePlayerSlot.append(playerCardEl);playerCardEl.classList.remove('player-mini','player-expanded');document.body.classList.add('home-player');document.body.classList.remove('has-player-dock');}else{if(playerCardEl.parentElement!==document.body)document.body.append(playerCardEl);playerCardEl.classList.add('player-mini');playerCardEl.classList.remove('player-expanded');document.body.classList.remove('home-player');document.body.classList.add('has-player-dock');}
+ const playerCardEl=document.getElementById('playerCard');document.getElementById('miniTrackTitle').textContent=displayName(file).replace(/\.mp3$/i,'');document.getElementById('miniTrackArtist').textContent=file.displayArtist||'';playerCardEl.classList.add('player-ready');if(document.getElementById('homePage').classList.contains('active-page')){if(playerCardEl.parentElement!==homePlayerSlot)homePlayerSlot.append(playerCardEl);document.body.classList.add('home-player');window.__setPlayerMode?.('normal');}else{if(playerCardEl.parentElement!==document.body)document.body.append(playerCardEl);document.body.classList.remove('home-player');window.__setPlayerMode?.('normal');}
  document.getElementById('miniTrackTitle').textContent=displayName(file);
  document.getElementById('nowPlaying').textContent=displayName(file);
  document.getElementById('trackTags').textContent='در حال خواندن مشخصات و کاور فایل…';
@@ -1821,7 +1821,8 @@ try{(()=>{
   if(persist)try{localStorage.setItem(POS_KEY,JSON.stringify(pos));}catch(_){}
  }
  function setPlayerMode(next,persist=true){
-  if(!VALID_MODES.includes(next))next='normal';
+  const inHome=document.body.classList.contains('home-player')||card.parentElement!==document.body;
+  if(inHome||!VALID_MODES.includes(next))next='normal';
   const previous=mode;
   if(previous==='floating'&&next!=='floating'){
    const pointerId=drag?.id;resetDrag(pointerId);
@@ -1834,7 +1835,7 @@ try{(()=>{
   card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');
   document.body.classList.remove('mini-player-hidden');
   if(next==='normal'){
-   card.classList.add('player-mini');
+   if(!inHome)card.classList.add('player-mini');
    if(expand){expand.textContent='⌃';expand.setAttribute('aria-label','بزرگ کردن پخش‌کننده');}
   }else if(next==='expanded'){
    card.classList.add('player-expanded');
@@ -1847,7 +1848,7 @@ try{(()=>{
    card.classList.add('player-hidden');
    document.body.classList.add('mini-player-hidden');
   }
-  document.body.classList.toggle('has-player-dock',next!=='hidden'&&!document.body.classList.contains('home-player'));
+  document.body.classList.toggle('has-player-dock',!inHome&&next!=='hidden');
   window.__syncMiniPlayerControls?.();
  }
  function canUseDock(){return !document.body.classList.contains('home-player')&&card.parentElement===document.body;}
@@ -1856,19 +1857,7 @@ try{(()=>{
   if(card.classList.contains('player-mini')||card.classList.contains('player-expanded')||card.classList.contains('player-floating')||card.classList.contains('player-hidden'))setPlayerMode(mode,false);
  }
  window.__setPlayerMode=setPlayerMode;
- // Observe only the page mode. Observing the player class as well caused this
- // observer to react to the class changes it performs itself.
- const modeObserver=new MutationObserver(()=>{
-  if(document.body.classList.contains('home-player')){
-   if(mode!=='normal'){mode='normal';saveMode();}
-   resetDrag(drag?.id);clearFloatingStyles();
-   card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');
-   document.body.classList.remove('mini-player-hidden');
-   return;
-  }
-  if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')setPlayerMode(mode,false);
- });
- modeObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+ // All player mode changes are routed through setPlayerMode; no DOM observer is needed.
  if(expand)expand.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();setPlayerMode(mode==='expanded'?'normal':'expanded');},true);
  if(floatButton)floatButton.addEventListener('click',e=>{
   e.preventDefault();e.stopPropagation();
