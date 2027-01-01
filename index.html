@@ -1832,8 +1832,8 @@ body.has-player-dock #playerCard.player-mini{bottom:calc(76px + env(safe-area-in
  card.addEventListener('pointercancel',endDrag);
  const audio=document.getElementById('player');
  audio?.addEventListener('timeupdate',()=>{
-  const duration=Number.isFinite(player.duration)&&player.duration>0?player.duration:0;
-  const current=Number.isFinite(player.currentTime)?player.currentTime:0;
+  const duration=Number.isFinite(audio?.duration)&&audio.duration>0?audio.duration:0;
+  const current=Number.isFinite(audio?.currentTime)?audio.currentTime:0;
   card.style.setProperty('--mini-progress',(duration?current/duration*100:0)+'%');
  });
  window.addEventListener('resize',()=>{if(mode==='floating'&&pos)placeFloating(pos.x,pos.y,false);});
