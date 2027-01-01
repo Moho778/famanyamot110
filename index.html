@@ -2090,6 +2090,48 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
  body.home-player #playerCard .pro-cover{width:min(31vw,125px)!important;margin:1px auto 4px!important}
  body.home-player #playerCard .pro-track-info .now-title{font-size:13px!important}
  body.home-player #playerCard .pro-controls{margin:2px 0 4px!important}
- body.home-player #playerCard .pro-tools{display:none!important}
+ body.home-player #playerCard .pro-tools{display:flex!important}
 }
+</style>
+
+
+<style id="professional-player-tools-and-mini-dock-v1">
+/* Keep the professional controls available on the home player, even on short screens. */
+@media(max-width:760px){
+ body.home-player #playerCard.player-ready .pro-tools{
+  display:flex!important;flex-wrap:wrap!important;justify-content:center!important;
+  align-items:center!important;gap:6px!important;padding-top:7px!important;margin:4px 0!important;
+ }
+ body.home-player #playerCard.player-ready .tool-btn{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-height:34px!important;padding:6px 11px!important;border:1px solid rgba(224,182,92,.35)!important;
+  border-radius:10px!important;background:#2A1C20!important;color:#E0B65C!important;
+  font-size:11px!important;font-weight:700!important;line-height:1.2!important;
+ }
+ body.home-player #playerCard.player-ready .player-extra:not([hidden]){
+  display:block!important;max-height:24svh!important;overflow-y:auto!important;
+  margin:6px 0!important;padding:10px!important;border:1px solid rgba(224,182,92,.28)!important;
+  border-radius:12px!important;background:#1E1417!important;
+ }
+}
+/* One consistent frame and palette for the floating mini-player. */
+#playerCard.player-mini{
+ background:#1E1417!important;border:1px solid rgba(224,182,92,.48)!important;
+ border-radius:16px!important;box-shadow:0 8px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+#playerCard.player-mini .mini-cover{border:1px solid rgba(224,182,92,.42)!important;border-radius:10px!important}
+#playerCard.player-mini #miniTrackTitle{color:#F7F1E6!important}
+#playerCard.player-mini #miniTrackArtist{color:#A89A9D!important}
+#playerCard.player-mini .mini-expand-toggle,
+#playerCard.player-mini .play-controls #previous,
+#playerCard.player-mini .play-controls #next{color:#E0B65C!important}
+#playerCard.player-mini .play-controls #playPause{
+ background:#E0B65C!important;color:#1E1417!important;border:1px solid #E0B65C!important;
+ border-radius:10px!important;
+}
+#playerCard.player-mini .seek-area{border-top:1px solid rgba(224,182,92,.13)!important}
+#playerCard.player-mini .seek-area .seek-bar::-webkit-slider-runnable-track{background:linear-gradient(to right,#E0B65C 0%,#E0B65C var(--progress,0%),#65575A var(--progress,0%),#65575A 100%)!important}
+#playerCard.player-mini .seek-area .seek-bar::-moz-range-track{background:#65575A!important}
+#playerCard.player-mini .seek-area .seek-bar::-moz-range-progress{background:#E0B65C!important}
+#playerCard.player-mini .mini-time-row{color:#C1B5B7!important}
 </style>
