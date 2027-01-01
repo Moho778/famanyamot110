@@ -350,6 +350,21 @@ body.home-player #playerCard .volume-row{flex:0 0 auto;max-width:680px;width:100
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Navigation and compact player must remain above secondary-page drawers. */
+.bottom-nav{z-index:1400!important;display:flex!important}
+#sideNav{display:none!important}
+#playerCard.player-ready{z-index:1350!important}
+#playerCard.player-ready.player-mini{z-index:1350!important;display:flex!important}
+#playerCard.player-ready.player-floating{z-index:1450!important}
+#playerCard.player-ready.player-hidden{display:none!important}
+@media(min-width:761px){
+ .bottom-nav{display:flex!important}
+ body{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+ #playerCard.player-ready{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+ #playerCard.player-ready.player-mini{left:12px;right:12px;transform:none;width:min(680px,calc(100vw - 24px))}
+}
+
 </style>
 </head>
 <body>
