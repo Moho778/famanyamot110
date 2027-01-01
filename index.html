@@ -1830,7 +1830,8 @@ body.has-player-dock #playerCard.player-mini{bottom:calc(76px + env(safe-area-in
  card.addEventListener('pointermove',moveDrag);
  card.addEventListener('pointerup',endDrag);
  card.addEventListener('pointercancel',endDrag);
- player.addEventListener('timeupdate',()=>{
+ const audio=document.getElementById('player');
+ audio?.addEventListener('timeupdate',()=>{
   const duration=Number.isFinite(player.duration)&&player.duration>0?player.duration:0;
   const current=Number.isFinite(player.currentTime)?player.currentTime:0;
   card.style.setProperty('--mini-progress',(duration?current/duration*100:0)+'%');
