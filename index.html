@@ -958,46 +958,6 @@ document.getElementById('localSort')?.addEventListener('change',async event=>{
   renderLocalTracks();
  }
 });
-const rowCoverCache=new Map();
-function loadTrackRowCover(img,file){
- const key=favoriteKey(file);
- if(rowCoverCache.has(key)){
-  const cached=rowCoverCache.get(key);
-  if(cached)img.src=cached;
-  return;
- }
- const applyCover=data=>{
-  const value=data||'';
-  rowCoverCache.set(key,value);
-  if(value&&img.isConnected)img.src=value;
- };
- if(file.deviceMediaId&&window.famanGetDeviceAudioCover){
-  window.famanGetDeviceAudioCover(file.deviceMediaId).then(applyCover).catch(()=>applyCover(''));
-  return;
- }
- const tagsPromise=file.deviceMediaId&&!file.localUrl&&window.famanPrepareDeviceAudio
-  ?window.famanPrepareDeviceAudio(file).then(()=>getTrackTags(file))
-  :getTrackTags(file);
- tagsPromise.then(tags=>{
-  const blob=audioCoverBlob(tags);
-  if(blob)applyCover(URL.createObjectURL(blob));
-  else applyCover('');
- }).catch(()=>applyCover(''));
-}
-const rowCoverObserver=typeof IntersectionObserver!=='undefined'
- ?new IntersectionObserver(entries=>{
-   entries.forEach(entry=>{
-    if(!entry.isIntersecting)return;
-    rowCoverObserver.unobserve(entry.target);
-    loadTrackRowCover(entry.target,entry.target._famanCoverFile);
-   });
-  },{rootMargin:'180px 0px'})
- :null;
-function observeTrackRowCover(img,file){
- img._famanCoverFile=file;
- if(rowCoverObserver)rowCoverObserver.observe(img);
- else loadTrackRowCover(img,file);
-}
 function renderTrackRows(queue,target,query,mode,isLocal){
  const normalized=query.trim().toLocaleLowerCase('fa');
  const visible=queue.map((file,index)=>({file,index})).filter(item=>{
@@ -1033,7 +993,6 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   const playlistAdd=document.createElement('button');playlistAdd.type='button';playlistAdd.className='fav';playlistAdd.textContent='＋';playlistAdd.title='افزودن به پلی‌لیست دلخواه';playlistAdd.setAttribute('aria-label','افزودن به پلی‌لیست دلخواه');playlistAdd.addEventListener('click',event=>{event.stopPropagation();addToCustomPlaylist(item.file);});
   const play=document.createElement('button');play.type='button';play.className='track-play';play.setAttribute('aria-label','پخش '+displayName(item.file));play.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.1 5.2a1 1 0 0 1 0 1.8l-9.1 5.2c-.7.4-1.6-.1-1.6-.9z"/></svg>';play.addEventListener('click',event=>{event.stopPropagation();playTrack(item.index,queue);});
   row.append(no,cover,info,play,fav,playlistAdd);
-  observeTrackRowCover(cover,item.file);
   if(!isLocal){
    const addLocal=document.createElement('button');addLocal.type='button';addLocal.className='fav add-local-btn';addLocal.innerHTML='<svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg>';addLocal.title='افزودن به پلی‌لیست شخصی';addLocal.setAttribute('aria-label','افزودن به پلی‌لیست شخصی');
    addLocal.addEventListener('click',async event=>{event.stopPropagation();if(addLocal.disabled)return;if(localTracks.some(track=>track.sourceTrackId===String(item.file.id)||track.name===item.file.name)){showAppToast('این مداحی قبلاً به پلی‌لیست شخصی اضافه شده');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';return;}addLocal.disabled=true;addLocal.classList.add('loading');addLocal.innerHTML='<span class="download-icon">⏳</span>';try{const url=db.storage.from(PUBLIC_BUCKET).getPublicUrl(item.file.path||item.file.name).data.publicUrl;const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل ناموفق بود.');const blob=await response.blob();const file=new File([blob],item.file.name||'audio.mp3',{type:blob.type||'audio/mpeg',lastModified:Date.now()});const key='public-track:'+String(item.file.id||item.file.path||item.file.name);await saveLocalAudio(file,key,String(item.file.id||item.file.path||item.file.name),localTracks.length);localTracks.push({name:file.name,title:item.file.title||file.name,path:null,localFile:true,localKey:key,sourceTrackId:String(item.file.id||item.file.path||item.file.name),localUrl:URL.createObjectURL(blob),size:file.size,blob,localOrder:localTracks.length});document.getElementById('count').textContent=localTracks.length+' مداحی';document.getElementById('localAudioInfo').textContent='';renderLocalTracks();addLocal.classList.remove('loading');addLocal.classList.add('done');addLocal.innerHTML='<span class="download-icon">✓</span>';showAppToast('به پلی‌لیست شخصی افزوده شد');}catch(error){addLocal.classList.remove('loading');addLocal.innerHTML='<span class="download-icon">!</span>';document.getElementById('playerHint').textContent='افزودن ناموفق بود: '+error.message;}finally{addLocal.disabled=false;}});
