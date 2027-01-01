@@ -4,8 +4,6 @@ import android.Manifest;
 import android.content.ContentUris;
 import android.database.Cursor;
 import android.net.Uri;
-import android.media.MediaMetadataRetriever;
-import android.util.Base64;
 import android.os.Build;
 import android.provider.MediaStore;
 import android.webkit.MimeTypeMap;
@@ -106,42 +104,6 @@ public class LocalAudioPlugin extends Plugin {
         result.put("items", items);
         result.put("count", items.length());
         return result;
-    }
-
-    @PluginMethod
-    public void getCover(PluginCall call) {
-        String idValue = call.getString("id");
-        JSObject result = new JSObject();
-        if (idValue == null) {
-            result.put("dataUrl", "");
-            call.resolve(result);
-            return;
-        }
-        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
-        try {
-            long id = Long.parseLong(idValue);
-            Uri source = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
-            retriever.setDataSource(getContext(), source);
-            byte[] picture = retriever.getEmbeddedPicture();
-            String dataUrl = "";
-            if (picture != null && picture.length > 0) {
-                String mime = "image/jpeg";
-                if (picture.length >= 8 && (picture[0] & 0xff) == 0x89 && picture[1] == 0x50 && picture[2] == 0x4e && picture[3] == 0x47) {
-                    mime = "image/png";
-                } else if (picture.length >= 12 && picture[0] == 0x52 && picture[1] == 0x49 && picture[2] == 0x46 && picture[8] == 0x57 && picture[9] == 0x45 && picture[10] == 0x42 && picture[11] == 0x50) {
-                    mime = "image/webp";
-                } else if (picture.length >= 3 && picture[0] == 0x47 && picture[1] == 0x49 && picture[2] == 0x46) {
-                    mime = "image/gif";
-                }
-                dataUrl = "data:" + mime + ";base64," + Base64.encodeToString(picture, Base64.NO_WRAP);
-            }
-            result.put("dataUrl", dataUrl);
-        } catch (Exception error) {
-            result.put("dataUrl", "");
-        } finally {
-            try { retriever.release(); } catch (Exception ignored) {}
-        }
-        call.resolve(result);
     }
 
     @PluginMethod
