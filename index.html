@@ -351,6 +351,11 @@ body.home-player #playerCard .volume-row{flex:0 0 auto;max-width:680px;width:100
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+/* Keep the compact player dock and section tabs visible on every page. */
+body.has-player-dock main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))!important}
+body.has-player-dock .plugin-panel{padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))!important}
+.bottom-nav{position:fixed!important;inset:auto 0 0!important;z-index:1400!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#playerCard.player-ready.player-mini{position:fixed!important;z-index:1600!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 /* Navigation and compact player must remain above secondary-page drawers. */
 .bottom-nav{z-index:1400!important;display:flex!important}
 #sideNav{display:none!important}
@@ -908,7 +913,7 @@ function playTrack(index,queue=tracks){
  if(file.localFile)player.src=file.localUrl;
  else player.src=db.storage.from(PUBLIC_BUCKET).getPublicUrl(file.path||file.name).data.publicUrl;
  if(resume>0){const restorePosition=()=>{if(player.duration&&resume<player.duration-3){player.currentTime=resume;document.getElementById('playerHint').textContent='پخش از آخرین موقعیت ذخیره‌شده ادامه پیدا می‌کند.';}};player.addEventListener('loadedmetadata',restorePosition,{once:true});}
- const playerCardEl=document.getElementById('playerCard');document.getElementById('miniTrackTitle').textContent=displayName(file).replace(/\.mp3$/i,'');document.getElementById('miniTrackArtist').textContent=file.displayArtist||'';playerCardEl.classList.add('player-ready');if(document.getElementById('homePage').classList.contains('active-page')){if(playerCardEl.parentElement!==homePlayerSlot)homePlayerSlot.append(playerCardEl);document.body.classList.add('home-player');window.__setPlayerMode?.('normal');}else{if(playerCardEl.parentElement!==document.body)document.body.append(playerCardEl);document.body.classList.remove('home-player');window.__setPlayerMode?.('normal');}
+ const playerCardEl=document.getElementById('playerCard');document.getElementById('miniTrackTitle').textContent=displayName(file).replace(/\.mp3$/i,'');document.getElementById('miniTrackArtist').textContent=file.displayArtist||'';playerCardEl.classList.add('player-ready');if(playerCardEl.parentElement!==document.body)document.body.append(playerCardEl);document.body.classList.remove('home-player','mini-player-hidden');window.__setPlayerMode?.('normal');
  document.getElementById('miniTrackTitle').textContent=displayName(file);
  document.getElementById('nowPlaying').textContent=displayName(file);
  document.getElementById('trackTags').textContent='در حال خواندن مشخصات و کاور فایل…';
@@ -1247,12 +1252,12 @@ const publicDrawer=document.getElementById('publicDrawer');
 const pluginContent=document.getElementById('pluginContent');
 const pageStage=document.getElementById('pageStage');
 const homePlayerSlot=document.getElementById('homePlayerSlot');
-// The home page owns the full player; compact dock is used only inside secondary panels.
-homePlayerSlot.append(playerCard);
+// Keep the player dock attached to body on every tab so it remains fixed and visible.
+document.body.append(playerCard);
 playerCard.classList.add('player-ready');
-playerCard.classList.remove('player-mini','player-expanded');
-document.body.classList.add('home-player');
-document.body.classList.remove('has-player-dock');
+playerCard.classList.remove('player-expanded','player-floating','player-hidden');
+document.body.classList.remove('home-player','mini-player-hidden');
+window.__setPlayerMode?.('normal');
 pageStage.append(personalDrawer,publicDrawer,pluginDrawer);
 const personalContent=document.getElementById('personalContent');
 const publicContent=document.getElementById('publicContent');
@@ -1285,11 +1290,11 @@ function openDrawer(drawer){
 }
 function closePlugins(){
  drawers.forEach(item=>{item.classList.remove('open','active-page');item.setAttribute('aria-hidden','true');});
- if(playerCard.parentElement!==homePlayerSlot)homePlayerSlot.append(playerCard);
+ if(playerCard.parentElement!==document.body)document.body.append(playerCard);
  playerCard.classList.add('player-ready');
- document.body.classList.add('home-player');
+ document.body.classList.remove('home-player','mini-player-hidden');
  window.__setPlayerMode?.('normal');
- document.body.classList.remove('has-player-dock','mini-player-hidden');
+ document.body.classList.add('has-player-dock');
  document.getElementById('homePage').classList.add('active-page');
  setActiveNav('sideHome');
  drawerBackdrop.classList.remove('open');document.getElementById('sideNav').classList.remove('mobile-open');
@@ -1492,7 +1497,7 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 restoreLocalAudio().then(()=>{renderLocalTracks();renderPlayHistory();return loadTracks();}).then(()=>renderPlayHistory()).catch(reportAppIssue);
 })().catch(reportAppIssue);
 </script>
-<script>(function(){const themes=['night','light','muharram'],labels={night:'شب',light:'روشن',muharram:'محرم'},meta=document.querySelector('meta[name="theme-color"]'),button=document.getElementById('themeToggle');function applyTheme(theme){if(!themes.includes(theme))theme='night';document.documentElement.dataset.theme=theme;if(meta)meta.setAttribute('content',theme==='light'?'#F7F4EF':'#121011');if(button){button.title='پوسته: '+labels[theme];button.setAttribute('aria-label','پوسته فعلی '+labels[theme]+'؛ برای تغییر لمس کن');}try{localStorage.setItem('faman-theme',theme);}catch(_){}}let saved='night';try{saved=localStorage.getItem('faman-theme')||'night';}catch(_){}applyTheme(saved);button?.addEventListener('click',()=>{const current=document.documentElement.dataset.theme||'night';applyTheme(themes[(themes.indexOf(current)+1)%themes.length]);});const activate=id=>document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.id===id));const homeSearch=document.getElementById('homeSearch');homeSearch?.addEventListener('input',()=>{const value=homeSearch.value;const local=document.getElementById('search'),publicInput=document.getElementById('publicSearch');if(local){local.value=value;local.dispatchEvent(new Event('input',{bubbles:true}));}if(publicInput){publicInput.value=value;publicInput.dispatchEvent(new Event('input',{bubbles:true}));}});homeSearch?.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('publicToggle').click();});document.getElementById('homePersonalAction')?.addEventListener('click',()=>document.getElementById('personalToggle').click());document.getElementById('homePublicAction')?.addEventListener('click',()=>document.getElementById('publicToggle').click());document.getElementById('bottomHome')?.addEventListener('click',()=>{const playerCard=document.getElementById('playerCard'),homeSlot=document.getElementById('homePlayerSlot');document.querySelectorAll('.plugin-panel').forEach(panel=>{panel.classList.remove('open','active-page');panel.setAttribute('aria-hidden','true');});if(playerCard&&homeSlot&&playerCard.parentElement!==homeSlot)homeSlot.append(playerCard);if(playerCard)playerCard.classList.add('player-ready');document.getElementById('homePage')?.classList.add('active-page');document.body.classList.add('home-player');window.__setPlayerMode?.('normal');document.body.classList.remove('has-player-dock');document.getElementById('drawerBackdrop')?.classList.remove('open');document.getElementById('sideNav')?.classList.remove('mobile-open');window.scrollTo({top:0,behavior:'auto'});activate('bottomHome');});document.getElementById('bottomSaved')?.addEventListener('click',()=>{activate('bottomSaved');document.getElementById('personalToggle').click();document.querySelector('.filter[data-filter="favorites"]')?.click();});document.getElementById('bottomSend')?.addEventListener('click',()=>{activate('bottomSend');document.getElementById('adminToggle').click();const signedInPanel=document.getElementById('signedInPanel'),target=signedInPanel?.hidden?document.getElementById('authEmail'):document.getElementById('submissionTitle');target?.focus({preventScroll:true});target?.scrollIntoView({block:'center',behavior:'smooth'});});document.getElementById('personalToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('publicToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('adminToggle')?.addEventListener('click',()=>activate('bottomSend'));document.getElementById('bottomPlaylist')?.addEventListener('click',()=>{document.getElementById('personalToggle')?.click();activate('bottomPlaylist');});
+<script>(function(){const themes=['night','light','muharram'],labels={night:'شب',light:'روشن',muharram:'محرم'},meta=document.querySelector('meta[name="theme-color"]'),button=document.getElementById('themeToggle');function applyTheme(theme){if(!themes.includes(theme))theme='night';document.documentElement.dataset.theme=theme;if(meta)meta.setAttribute('content',theme==='light'?'#F7F4EF':'#121011');if(button){button.title='پوسته: '+labels[theme];button.setAttribute('aria-label','پوسته فعلی '+labels[theme]+'؛ برای تغییر لمس کن');}try{localStorage.setItem('faman-theme',theme);}catch(_){}}let saved='night';try{saved=localStorage.getItem('faman-theme')||'night';}catch(_){}applyTheme(saved);button?.addEventListener('click',()=>{const current=document.documentElement.dataset.theme||'night';applyTheme(themes[(themes.indexOf(current)+1)%themes.length]);});const activate=id=>document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('active',item.id===id));const homeSearch=document.getElementById('homeSearch');homeSearch?.addEventListener('input',()=>{const value=homeSearch.value;const local=document.getElementById('search'),publicInput=document.getElementById('publicSearch');if(local){local.value=value;local.dispatchEvent(new Event('input',{bubbles:true}));}if(publicInput){publicInput.value=value;publicInput.dispatchEvent(new Event('input',{bubbles:true}));}});homeSearch?.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('publicToggle').click();});document.getElementById('homePersonalAction')?.addEventListener('click',()=>document.getElementById('personalToggle').click());document.getElementById('homePublicAction')?.addEventListener('click',()=>document.getElementById('publicToggle').click());document.getElementById('bottomHome')?.addEventListener('click',()=>{const playerCard=document.getElementById('playerCard'),homeSlot=document.getElementById('homePlayerSlot');document.querySelectorAll('.plugin-panel').forEach(panel=>{panel.classList.remove('open','active-page');panel.setAttribute('aria-hidden','true');});if(playerCard&&playerCard.parentElement!==document.body)document.body.append(playerCard);if(playerCard)playerCard.classList.add('player-ready');document.getElementById('homePage')?.classList.add('active-page');document.body.classList.remove('home-player','mini-player-hidden');window.__setPlayerMode?.('normal');document.body.classList.add('has-player-dock');document.getElementById('drawerBackdrop')?.classList.remove('open');document.getElementById('sideNav')?.classList.remove('mobile-open');window.scrollTo({top:0,behavior:'auto'});activate('bottomHome');});document.getElementById('bottomSaved')?.addEventListener('click',()=>{activate('bottomSaved');document.getElementById('personalToggle').click();document.querySelector('.filter[data-filter="favorites"]')?.click();});document.getElementById('bottomSend')?.addEventListener('click',()=>{activate('bottomSend');document.getElementById('adminToggle').click();const signedInPanel=document.getElementById('signedInPanel'),target=signedInPanel?.hidden?document.getElementById('authEmail'):document.getElementById('submissionTitle');target?.focus({preventScroll:true});target?.scrollIntoView({block:'center',behavior:'smooth'});});document.getElementById('personalToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('publicToggle')?.addEventListener('click',()=>activate('bottomHome'));document.getElementById('adminToggle')?.addEventListener('click',()=>activate('bottomSend'));document.getElementById('bottomPlaylist')?.addEventListener('click',()=>{document.getElementById('personalToggle')?.click();activate('bottomPlaylist');});
 document.getElementById('bottomLibrary')?.addEventListener('click',()=>{document.getElementById('publicToggle')?.click();activate('bottomLibrary');});
 document.getElementById('bottomSettings')?.addEventListener('click',()=>{document.getElementById('adminToggle')?.click();activate('bottomSettings');});
 })();</script>
@@ -1673,18 +1678,18 @@ try{(()=>{
  const personal=$('personalDrawer'),publicPage=$('publicDrawer'),account=$('pluginDrawer');
  const drawers=[personal,publicPage,account].filter(Boolean);
  if(stage){drawers.forEach(node=>stage.append(node));}
- if(player&&slot){slot.append(player);player.classList.add('player-ready');player.classList.remove('player-mini','player-expanded','player-floating','player-hidden');}
+ if(player){document.body.append(player);player.classList.add('player-ready');player.classList.remove('player-expanded','player-floating','player-hidden');}
  if(document.querySelector('.layout > .library')&&$('personalContent'))$('personalContent').append(document.querySelector('.layout > .library'));
  if($('publicLibrary')&&$('publicContent'))$('publicContent').append($('publicLibrary'));
  if($('adminCard')&&$('pluginContent'))$('pluginContent').append($('adminCard'));
  if($('accountCard')&&$('pluginContent'))$('pluginContent').append($('accountCard'));
- document.body.classList.add('home-player');
+ document.body.classList.remove('home-player');
  function show(target){
   if(home)home.classList.toggle('active-page',target==='home');
   drawers.forEach(node=>{const active=node===target;node.classList.toggle('open',active);node.classList.toggle('active-page',active);node.setAttribute('aria-hidden',active?'false':'true');});
   const activeId=target==='home'?'sideHome':target===personal?'personalToggle':target===publicPage?'publicToggle':'adminToggle';
   document.querySelectorAll('.side-nav-item').forEach(node=>node.classList.toggle('active',node.id===activeId));
-  if(player){if(target==='home'){slot.append(player);document.body.classList.add('home-player');window.__setPlayerMode?.('normal');document.body.classList.remove('has-player-dock');}else{document.body.append(player);document.body.classList.remove('home-player');window.__setPlayerMode?.('normal');}}
+  if(player){document.body.append(player);document.body.classList.remove('home-player','mini-player-hidden');window.__setPlayerMode?.('normal');document.body.classList.add('has-player-dock');}
   $('sideNav')?.classList.remove('mobile-open');$('drawerBackdrop')?.classList.remove('open');
  }
  $('sideHome')?.addEventListener('click',()=>show('home'));
