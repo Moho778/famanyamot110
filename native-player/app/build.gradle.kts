@@ -10,8 +10,8 @@ android {
         applicationId = "com.moho778.famanyamat"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "1.0.0"
+        versionCode = 10000 + (System.getenv("BUILD_NUMBER")?.toIntOrNull() ?: 13)
+        versionName = "1.0.${System.getenv("BUILD_NUMBER") ?: "13"}"
     }
     // امضای نسخه‌ی release فقط وقتی فعال می‌شود که متغیرهای محیطی کلید (keystore) تنظیم شده باشند
     signingConfigs {
