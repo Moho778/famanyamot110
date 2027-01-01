@@ -1324,9 +1324,9 @@ player.addEventListener('ended',()=>{if(sleepEndsAt===-1){stopSleepTimer('تای
 player.addEventListener('error',()=>{if(player.currentSrc)document.getElementById('playerHint').textContent='پخش این فایل با خطا روبه‌رو شد؛ اتصال یا دسترسی فایل را بررسی کن.';});
 player.addEventListener('waiting',()=>{if(player.currentSrc)document.getElementById('playerHint').textContent='در حال بارگذاری صدا…';});
 player.addEventListener('playing',()=>{document.getElementById('playerHint').textContent='در حال پخش';});
-document.getElementById('shuffle').addEventListener('click',event=>{shuffleMode=!shuffleMode;event.currentTarget.classList.toggle('on',shuffleMode);document.getElementById('playerHint').textContent=shuffleMode?'پخش تصادفی فعال شد.':'پخش تصادفی خاموش شد.';});
+document.getElementById('shuffle').addEventListener('click',event=>{shuffleMode=!shuffleMode;event.currentTarget.classList.toggle('on',shuffleMode);event.currentTarget.setAttribute('aria-pressed',String(shuffleMode));document.getElementById('playerHint').textContent=shuffleMode?'پخش تصادفی فعال شد.':'پخش تصادفی خاموش شد.';});
 document.getElementById('repeat').classList.add('on');
-document.getElementById('repeat').addEventListener('click',event=>{repeatMode=repeatMode==='off'?'all':repeatMode==='all'?'one':'off';event.currentTarget.classList.toggle('on',repeatMode!=='off');event.currentTarget.textContent=repeatMode==='one'?'↻¹':'↻';event.currentTarget.title=repeatMode==='one'?'تکرار همین مداحی':repeatMode==='all'?'تکرار فهرست':'بدون تکرار';document.getElementById('playerHint').textContent=repeatMode==='one'?'تکرار همین مداحی فعال شد.':repeatMode==='all'?'تکرار فهرست فعال شد.':'تکرار خاموش شد.';});
+document.getElementById('repeat').addEventListener('click',event=>{repeatMode=repeatMode==='off'?'all':repeatMode==='all'?'one':'off';event.currentTarget.classList.toggle('on',repeatMode!=='off');event.currentTarget.setAttribute('aria-pressed',String(repeatMode!=='off'));event.currentTarget.setAttribute('aria-label',repeatMode==='one'?'تکرار همین مداحی':repeatMode==='all'?'تکرار فهرست':'تکرار خاموش');event.currentTarget.title=repeatMode==='one'?'تکرار همین مداحی':repeatMode==='all'?'تکرار فهرست':'بدون تکرار';document.getElementById('playerHint').textContent=repeatMode==='one'?'تکرار همین مداحی فعال شد.':repeatMode==='all'?'تکرار فهرست فعال شد.':'تکرار خاموش شد.';});
 document.getElementById('uploadButton').addEventListener('click',async()=>{
  const password=document.getElementById('adminPassword').value,file=document.getElementById('audioFile').files[0],button=document.getElementById('uploadButton');
  if(password.length<8||password.length>64){message('رمز باید بین ۸ تا ۶۴ نویسه باشد.');return;}
@@ -2356,6 +2356,8 @@ button svg,.track svg,.bottom-nav svg{width:20px;height:20px;stroke:currentColor
 <style id="full-player-layout-refresh-v2">
 /* Full player fills the available viewport between the app header and navigation. */
 body.home-player{--full-player-header:54px;--full-player-nav:80px}
+@media(min-width:761px){body.home-player{--full-player-header:64px;--full-player-nav:0px}}
+@media(max-width:760px){body.home-player{--full-player-header:54px;--full-player-nav:calc(80px + env(safe-area-inset-bottom,0px))}}
 body.home-player main{height:calc(100dvh - var(--full-player-header) - var(--full-player-nav) - env(safe-area-inset-bottom,0px));min-height:0!important;display:flex!important;flex-direction:column!important;padding:4px 12px!important;overflow:hidden!important}
 body.home-player #pageStage,body.home-player #homePage{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;width:100%!important}
 body.home-player .home-page-heading{flex:0 0 auto!important;margin:0 0 3px!important}
@@ -2407,5 +2409,11 @@ body.home-player #playerCard .volume-row{flex:0 0 auto!important;display:flex!im
  body.home-player #playerCard .tool-btn{font-size:10px!important;padding-inline:6px!important}
  body.home-player #playerCard #shuffle,body.home-player #playerCard #repeat{width:38px!important;height:38px!important;min-width:38px!important}
 }
+#playerCard.player-expanded{top:var(--full-player-header,64px)!important;bottom:var(--full-player-nav,0px)!important;height:auto!important;min-height:calc(100dvh - var(--full-player-header,64px) - var(--full-player-nav,0px))!important;max-height:none!important;inset-inline:0!important;padding:clamp(8px,1.4dvh,18px)!important;justify-content:space-evenly!important;gap:clamp(3px,1dvh,12px)!important;overflow-y:auto!important}
+#playerCard.player-expanded .pro-cover{width:min(82vw,42dvh,440px)!important;max-width:440px!important;margin:0 auto!important;flex:0 0 auto!important}
+#playerCard.player-expanded .pro-track-info{margin:0!important}
+#playerCard.player-expanded .pro-tools{justify-content:center!important;margin:0!important;padding-top:5px!important}
+#playerCard.player-expanded .volume-row{margin:0!important}
+@media(min-width:761px){#playerCard .speed-panel{bottom:14px}}
 @media(prefers-reduced-motion:reduce){#playerCard .speed-panel{transition:none!important}}
 </style>
