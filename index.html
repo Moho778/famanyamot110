@@ -380,9 +380,7 @@ body.has-player-dock .plugin-panel{padding-bottom:calc(170px + env(safe-area-ins
 .welcome-title{margin:0;color:#23442d;font-family:"Noto Nastaliq Urdu",serif;font-size:34px;line-height:2.1;font-weight:500;letter-spacing:0}
 .welcome-subtitle,.welcome-mark{display:none}
 .welcome-channel{margin:4px 0 0;color:#536b42;font-family:Arial,sans-serif;font-size:15px;font-weight:700;direction:ltr;letter-spacing:.3px}
-.welcome-enter{width:min(100%,260px);min-height:50px;margin-top:24px;border:0;border-radius:15px;background:#536b42;color:#fffaf0;font-size:14px;font-weight:800;box-shadow:0 8px 24px #536b4228;transition:transform .16s ease,filter .16s ease}
-.welcome-enter:active{transform:scale(.98);filter:brightness(.94)}
-@media(prefers-reduced-motion:reduce){#welcomeScreen,.welcome-enter{transition:none}}
+@media(prefers-reduced-motion:reduce){#welcomeScreen{transition:none}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
@@ -392,7 +390,6 @@ body.has-player-dock .plugin-panel{padding-bottom:calc(170px + env(safe-area-ins
   <img class="welcome-art" src="./brand-art.webp?v=2" alt="نشان برنامه فمن یمت">
   <h1 class="welcome-title" id="welcomeTitle">خوش آمدید</h1>
   <p class="welcome-channel">@famanyamot110</p>
-  <button class="welcome-enter" id="welcomeEnter" type="button">ورود</button>
  </div>
 </section>
 <header class="topbar">
@@ -1719,23 +1716,17 @@ try{(()=>{
 <script id="welcome-screen-controller-v1">
 (()=>{
  const screen=document.getElementById('welcomeScreen');
- const enter=document.getElementById('welcomeEnter');
- if(!screen||!enter)return;
+ if(!screen)return;
  let alreadyEntered=false;
  try{alreadyEntered=sessionStorage.getItem('faman-welcome-seen')==='1';}catch(_){}
- let autoTimer=null;
  const dismiss=()=>{
   if(screen.classList.contains('is-leaving'))return;
-  if(autoTimer!==null)window.clearTimeout(autoTimer);
   try{sessionStorage.setItem('faman-welcome-seen','1');}catch(_){}
   screen.classList.add('is-leaving');
   window.setTimeout(()=>screen.remove(),320);
  };
  if(alreadyEntered)screen.remove();
- else{
-  enter.addEventListener('click',dismiss);
-  autoTimer=window.setTimeout(dismiss,2000);
- }
+ else window.setTimeout(dismiss,2000);
 })();
 </script>
 </body>
