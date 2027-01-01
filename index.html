@@ -373,26 +373,30 @@ body.has-player-dock .plugin-panel{padding-bottom:calc(170px + env(safe-area-ins
 
 
 /* First-launch welcome screen */
-#welcomeScreen{position:fixed;z-index:6000;inset:0;display:grid;place-items:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 35%,#34271b 0%,#1b1517 42%,#121011 78%);color:#F5EFE6;transition:opacity .28s ease,visibility .28s ease}
+#welcomeScreen{position:fixed;z-index:6000;inset:0;display:grid;place-items:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 35%,#fffaf0 0%,#f2e8d5 58%,#e8dcc5 100%);color:#35452c;transition:opacity .28s ease,visibility .28s ease}
 #welcomeScreen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-.welcome-inner{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;text-align:center}
-.welcome-logo{width:116px;height:116px;object-fit:contain;border-radius:30px;margin-bottom:26px;filter:drop-shadow(0 12px 28px #0008)}
-.welcome-title{margin:0;color:#F5EFE6;font-size:30px;line-height:1.5;font-weight:800;letter-spacing:-.5px}
-.welcome-subtitle{margin:8px 0 34px;color:#B9AA98;font-size:13px;line-height:2}
-.welcome-enter{width:min(100%,260px);min-height:50px;border:0;border-radius:15px;background:#D4A853;color:#21190D;font-size:14px;font-weight:800;box-shadow:0 8px 24px #D4A85330;transition:transform .16s ease,filter .16s ease}
+.welcome-inner{width:min(100%,390px);display:flex;flex-direction:column;align-items:center;text-align:center}
+.welcome-art{width:min(82vw,330px);height:auto;margin:0 auto 22px;filter:drop-shadow(0 12px 24px #78674422)}
+.welcome-title{margin:0;color:#35452c;font-size:30px;line-height:1.5;font-weight:800;letter-spacing:-.5px}
+.welcome-subtitle,.welcome-mark{display:none}
+.welcome-enter{width:min(100%,260px);min-height:50px;margin-top:24px;border:0;border-radius:15px;background:#536b42;color:#fffaf0;font-size:14px;font-weight:800;box-shadow:0 8px 24px #536b4228;transition:transform .16s ease,filter .16s ease}
 .welcome-enter:active{transform:scale(.98);filter:brightness(.94)}
-.welcome-mark{width:42px;height:3px;margin:0 0 22px;border-radius:9px;background:#D4A853}
 @media(prefers-reduced-motion:reduce){#welcomeScreen,.welcome-enter{transition:none}}
 </style>
 </head>
 <body>
 <section id="welcomeScreen" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
  <div class="welcome-inner">
-  <img class="welcome-logo" src="./brand-art.webp?v=2" alt="نشان فمن یمت">
-  <span class="welcome-mark" aria-hidden="true"></span>
-  <h1 class="welcome-title" id="welcomeTitle">فمن یمت</h1>
-  <p class="welcome-subtitle">به محفل صوتی فمن یمت خوش آمدی</p>
-  <button class="welcome-enter" id="welcomeEnter" type="button">ورود به برنامه</button>
+  <svg class="welcome-art" viewBox="0 0 360 430" role="img" aria-label="تصویر نمادین اهل‌بیت بدون نمایش چهره" xmlns="http://www.w3.org/2000/svg">
+   <defs><linearGradient id="welcomeGlow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf7"/><stop offset="1" stop-color="#e7d8b8"/></linearGradient><linearGradient id="welcomeRobe" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#82916a"/><stop offset="1" stop-color="#3e5637"/></linearGradient></defs>
+   <path d="M180 18 194 43 223 47 202 66 207 94 180 80 153 94 158 66 137 47 166 43Z" fill="#c59b4e" opacity=".8"/>
+   <path d="M180 102C85 102 30 170 30 258v144h300V258c0-88-55-156-150-156Z" fill="url(#welcomeGlow)" stroke="#d7bd85" stroke-width="2"/><path d="M180 126c-72 0-119 53-119 126v150h238V252c0-73-47-126-119-126Z" fill="none" stroke="#e2d0aa" stroke-width="2"/>
+   <g><path d="M63 402c4-80 27-131 73-157l26 22 18 135Z" fill="#b9a477"/><path d="M197 402l18-135 26-22c46 26 69 77 73 157Z" fill="url(#welcomeRobe)"/><path d="M136 245q44-42 88 0l-10 33h-68Z" fill="#6e8055"/><path d="M148 270q32-23 64 0l20 132h-104Z" fill="#f1e7d2"/><path d="M165 218q15-24 30 0l-2 22h-26Z" fill="#d8c6a0"/><path d="M150 215q30-42 60 0l-8 22h-44Z" fill="#65794c"/></g>
+   <g fill="#fffdf7" opacity=".95"><path d="M25 214q-20-26-12-43 15 12 19 29 3-20 18-27 4 25-16 43l-5 18Z"/><path d="M335 214q20-26 12-43-15 12-19 29-3-20-18-27-4 25 16 43l5 18Z"/></g>
+   <g stroke="#9b9d70" stroke-width="2" fill="none"><path d="M20 390q15-32 8-65m8 39-16-12m17-2 12-17M340 390q-15-32-8-65m-8 39 16-12m-17-2-12-17"/></g>
+  </svg>
+  <h1 class="welcome-title" id="welcomeTitle">خوش آمدید</h1>
+  <button class="welcome-enter" id="welcomeEnter" type="button">ورود</button>
  </div>
 </section>
 <header class="topbar">
