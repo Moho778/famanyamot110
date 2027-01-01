@@ -126,3 +126,5 @@ Deno.serve(async (req) => {
     return Response.json({ ok: false, error: "Import failed" }, { status: 500 });
   }
 });
+
+// Trigger automated deployment with the confirmed Supabase CLI --yes flag.
