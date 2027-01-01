@@ -48,6 +48,16 @@ const start = () => {
     file.localUrl = Capacitor.convertFileSrc(cached.path);
     if (!file.localUrl) throw new Error('مسیر فایل برای پخش آماده نشد.');
   };
+  const artworkCache = new Map();
+  window.famanGetDeviceArtwork = async (file) => {
+    if (!file?.deviceMediaId || !Capacitor.isNativePlatform()) return '';
+    const key = String(file.deviceMediaId);
+    if (artworkCache.has(key)) return artworkCache.get(key);
+    const result = await NativeAudio.getArtwork({ id: key });
+    const url = result?.path ? Capacitor.convertFileSrc(result.path) : '';
+    artworkCache.set(key, url);
+    return url;
+  };
   window.famanScanPhoneAudio = async () => {
     if (scanning) return;
     const button = document.getElementById('scanPhoneAudio');
