@@ -1789,7 +1789,7 @@ function showPlaylistChooser(file,anchor){
  document.getElementById('playlistChooserBackdrop')?.remove();
  document.getElementById('playlistChooserSheet')?.remove();
  if(!customPlaylists.length){
-  document.getElementById('customPlaylistBox')?.scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('openPlaylistsTab')?.click();
   document.getElementById('playlistNameInput')?.focus();
   showAppToast('ابتدا یک پلی‌لیست بساز، سپس مداحی را به آن اضافه کن.');
   return;
