@@ -1,5 +1,12 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { MediaSession } from '@jofr/capacitor-media-session';
+// Temporary isolation: keep audio playback independent from the native MediaSession service.
+// This avoids starting the Android foreground media service while diagnosing playback crashes.
+const MediaSession = {
+  setMetadata: async () => {},
+  setPositionState: async () => {},
+  setPlaybackState: async () => {},
+  setActionHandler: async () => {}
+};
 
 const NativeAudio = registerPlugin('LocalAudioLibrary');
 
