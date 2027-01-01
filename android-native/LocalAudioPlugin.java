@@ -1,6 +1,8 @@
 package com.moho778.famanyamat;
 
 import android.Manifest;
+import android.media.MediaMetadataRetriever;
+import android.os.ParcelFileDescriptor;
 import android.content.ContentUris;
 import android.database.Cursor;
 import android.net.Uri;
@@ -104,6 +106,45 @@ public class LocalAudioPlugin extends Plugin {
         result.put("items", items);
         result.put("count", items.length());
         return result;
+    }
+
+
+    @PluginMethod
+    public void getArtwork(PluginCall call) {
+        String idValue = call.getString("id");
+        if (idValue == null) {
+            call.reject("شناسهٔ فایل صوتی ارسال نشده است.");
+            return;
+        }
+        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+        try {
+            long id = Long.parseLong(idValue);
+            Uri source = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
+            try (ParcelFileDescriptor descriptor = getContext().getContentResolver().openFileDescriptor(source, "r")) {
+                if (descriptor == null) throw new IllegalStateException("فایل صوتی قابل خواندن نیست.");
+                retriever.setDataSource(descriptor.getFileDescriptor());
+                byte[] picture = retriever.getEmbeddedPicture();
+                if (picture == null || picture.length == 0) {
+                    JSObject empty = new JSObject();
+                    empty.put("path", "");
+                    call.resolve(empty);
+                    return;
+                }
+                String extension = "jpg";
+                if (picture.length > 8 && (picture[0] & 0xff) == 0x89 && picture[1] == 0x50 && picture[2] == 0x4e && picture[3] == 0x47) extension = "png";
+                File target = File.createTempFile("faman-cover-", "." + extension, getContext().getCacheDir());
+                try (FileOutputStream output = new FileOutputStream(target)) {
+                    output.write(picture);
+                }
+                JSObject result = new JSObject();
+                result.put("path", Uri.fromFile(target).toString());
+                call.resolve(result);
+            }
+        } catch (Exception error) {
+            call.reject("خواندن کاور فایل ناموفق بود: " + error.getMessage(), error);
+        } finally {
+            try { retriever.release(); } catch (Exception ignored) {}
+        }
     }
 
     @PluginMethod
