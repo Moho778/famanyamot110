@@ -47,8 +47,11 @@ const start = () => {
   };
   window.famanPrepareDeviceAudio = async (file) => {
     if (!file?.deviceMediaId || file.localUrl) return;
-    const cached = await NativeAudio.copyToCache({ id: file.deviceMediaId, name: file.name || 'audio' });
+    if (!Capacitor.isNativePlatform()) throw new Error('آماده‌سازی فایل گوشی فقط در نسخهٔ اندروید امکان‌پذیر است.');
+    const cached = await NativeAudio.copyToCache({ id: String(file.deviceMediaId), name: file.name || 'audio' });
+    if (!cached?.path) throw new Error('فایل از حافظهٔ گوشی خوانده نشد.');
     file.localUrl = Capacitor.convertFileSrc(cached.path);
+    if (!file.localUrl) throw new Error('مسیر فایل برای پخش آماده نشد.');
   };
   window.famanScanPhoneAudio = async () => {
     if (scanning) return;
