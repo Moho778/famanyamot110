@@ -376,7 +376,7 @@ body.has-player-dock .plugin-panel{padding-bottom:calc(170px + env(safe-area-ins
 #welcomeScreen{position:fixed;z-index:6000;inset:0;display:grid;place-items:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 35%,#fffaf0 0%,#f2e8d5 58%,#e8dcc5 100%);color:#35452c;transition:opacity .28s ease,visibility .28s ease}
 #welcomeScreen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
 .welcome-inner{width:min(100%,390px);display:flex;flex-direction:column;align-items:center;text-align:center}
-.welcome-art{width:min(82vw,330px);height:auto;margin:0 auto 22px;filter:drop-shadow(0 12px 24px #78674422)}
+.welcome-art{display:block;width:min(72vw,280px);height:auto;max-height:300px;object-fit:contain;margin:0 auto 22px;filter:drop-shadow(0 12px 24px #0005);border-radius:24px}
 .welcome-title{margin:0;color:#23442d;font-family:"Noto Nastaliq Urdu",serif;font-size:34px;line-height:2.1;font-weight:500;letter-spacing:0}
 .welcome-subtitle,.welcome-mark{display:none}
 .welcome-channel{margin:4px 0 0;color:#536b42;font-family:Arial,sans-serif;font-size:15px;font-weight:700;direction:ltr;letter-spacing:.3px}
@@ -389,22 +389,7 @@ body.has-player-dock .plugin-panel{padding-bottom:calc(170px + env(safe-area-ins
 <body>
 <section id="welcomeScreen" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
  <div class="welcome-inner">
-  <svg class="welcome-art" viewBox="0 0 360 300" role="img" aria-label="قاب اسلیمی سبز و طلایی" xmlns="http://www.w3.org/2000/svg">
-<defs>
- <linearGradient id="waGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2dfa6"/><stop offset=".5" stop-color="#b58a3d"/><stop offset="1" stop-color="#80602c"/></linearGradient>
- <g id="waLeaf" fill="none" stroke="url(#waGold)" stroke-width="2.5" stroke-linecap="round"><path d="M0 75C4 35 25 9 70 4C45 22 40 43 51 57C63 72 83 65 96 48C89 83 59 103 20 99C42 82 43 67 31 60C18 53 7 64 0 75Z"/><path d="M10 65Q39 29 70 15M24 89Q52 67 83 63M44 43Q38 22 54 4"/></g>
-</defs>
-<rect x="7" y="7" width="346" height="286" rx="28" fill="#f7f0df"/>
-<rect x="13" y="13" width="334" height="274" rx="24" fill="none" stroke="url(#waGold)" stroke-width="2"/>
-<rect x="21" y="21" width="318" height="258" rx="20" fill="none" stroke="#66784c" stroke-width="1.2" stroke-dasharray="2 5"/>
-<use href="#waLeaf" x="20" y="20"/><use href="#waLeaf" transform="translate(340 20) scale(-1 1)"/>
-<use href="#waLeaf" transform="translate(20 280) scale(1 -1)"/><use href="#waLeaf" transform="translate(340 280) scale(-1 -1)"/>
-<path d="M180 33C205 59 231 63 254 43C245 77 219 93 180 106C141 93 115 77 106 43C129 63 155 59 180 33Z" fill="none" stroke="url(#waGold)" stroke-width="2.5"/>
-<path d="M180 267C155 241 129 237 106 257C115 223 141 207 180 194C219 207 245 223 254 257C231 237 205 241 180 267Z" fill="none" stroke="url(#waGold)" stroke-width="2.5"/>
-<g fill="#64784b"><path d="M180 48q18 17 0 34q-18-17 0-34M180 218q18 17 0 34q-18-17 0-34"/></g>
-<g fill="url(#waGold)"><circle cx="180" cy="93" r="4"/><circle cx="180" cy="207" r="4"/><circle cx="76" cy="150" r="3"/><circle cx="284" cy="150" r="3"/></g>
-<path d="M65 150Q100 119 130 150T195 150T260 150T295 150" fill="none" stroke="#c6a45e" stroke-width="1.4" opacity=".8"/>
-</svg>
+  <img class="welcome-art" src="./brand-art.webp?v=2" alt="نشان برنامه فمن یمت">
   <h1 class="welcome-title" id="welcomeTitle">خوش آمدید</h1>
   <p class="welcome-channel">@famanyamot110</p>
   <button class="welcome-enter" id="welcomeEnter" type="button">ورود</button>
