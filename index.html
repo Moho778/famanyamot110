@@ -497,7 +497,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
    <div class="search-wrap"><span class="search-mark">⌕</span><input id="search" type="search" placeholder="جست‌وجو در نام مداحی…" autocomplete="off"></div>
    <div class="filters"><button class="filter active" data-filter="all">همه آثار</button><button class="filter" data-filter="favorites">علاقه‌مندی‌ها</button><button class="filter" id="refresh" type="button">↻ تازه‌سازی</button></div>
    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px"><button class="side-action" id="scanPhoneAudio" type="button">اسکن خودکار گوشی</button><button class="side-action" id="chooseLocalAudio" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg> انتخاب مداحی از حافظه گوشی</button><select id="localSort" class="speed-select" aria-label="مرتب‌سازی مداحی‌ها"><option value="manual">ترتیب دلخواه</option><option value="name-asc">نام: الف تا ی</option><option value="name-desc">نام: ی تا الف</option><option value="newest">جدیدترین</option><option value="oldest">قدیمی‌ترین</option></select><input id="localAudioPicker" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple hidden><span class="note" id="localAudioInfo"></span></div><div id="localBulkTools" class="extra-row" style="margin:8px 0;flex-wrap:wrap"><button class="side-action" id="toggleLocalSelect" type="button">انتخاب چندتایی</button><button class="primary" id="deleteSelectedLocal" type="button" hidden>حذف انتخاب‌شده‌ها</button><span class="note" id="localSelectedCount"></span></div><div class="track-list" id="trackList"><div class="empty">پلی‌لیست خالی است</div></div>
-   <section class="player-extra custom-playlists" id="customPlaylistBox"><div class="extra-title">پلی‌لیست‌های دلخواه</div><div class="extra-row"><input class="field" id="playlistNameInput" maxlength="40" placeholder="نام فهرست تازه" style="margin:0"><button class="extra-action" id="createPlaylistButton" type="button">ساخت</button></div><div class="extra-row" style="margin-top:9px"><select class="extra-select" id="playlistSelect" aria-label="انتخاب پلی‌لیست"><option value="">هنوز فهرستی نساخته‌ای</option></select><button class="extra-action secondary" id="playPlaylistButton" type="button">پخش</button></div><div class="extra-note" id="playlistStatus">برای افزودن هر مداحی، از منوی سه‌نقطهٔ آن گزینهٔ افزودن به پلی‌لیست را بزن.</div><div class="queue-list" id="playlistItems"></div></section>
+   <section class="player-extra custom-playlists" id="customPlaylistBox"><div class="extra-title">پلی‌لیست‌های دلخواه</div><div class="extra-row"><input class="field" id="playlistNameInput" maxlength="40" placeholder="نام فهرست تازه" style="margin:0"><button class="extra-action" id="createPlaylistButton" type="button">ساخت</button></div><div class="extra-row" style="margin-top:9px"><select class="extra-select" id="playlistSelect" aria-label="انتخاب پلی‌لیست"><option value="">هنوز فهرستی نساخته‌ای</option></select><button class="extra-action secondary" id="playPlaylistButton" type="button">پخش</button><button class="extra-action" id="shufflePlaylistButton" type="button" aria-label="پخش درهم پلی‌لیست">🔀 پخش درهم</button></div><div class="extra-note" id="playlistStatus">برای افزودن هر مداحی، از منوی سه‌نقطهٔ آن گزینهٔ افزودن به پلی‌لیست را بزن.</div><div class="queue-list" id="playlistItems"></div></section>
    <section class="player-extra download-manager" id="downloadManager"><div class="extra-title">مدیریت دانلودها</div><div class="extra-note" id="downloadSummary">در حال بررسی فایل‌های ذخیره‌شده…</div></section>
   </section>
   <section>
@@ -766,7 +766,12 @@ async function getTrackTags(file){
   if(!response.ok)throw new Error('دریافت فایل برای خواندن مشخصات ناموفق بود.');
   source=await response.blob();
  }
- const tags=await readAudioTags(source);
+ let tags;
+ try{tags=await readAudioTags(source);}
+ catch(firstError){
+  if(file.localFile&&file.localUrl){try{tags=await readAudioTags(file.localUrl);}catch(_){throw firstError;}}
+  else throw firstError;
+ }
  metadataCache.set(cacheKey,tags);
  file.tags=tags;
  return tags;
@@ -805,7 +810,7 @@ function audioCoverBlob(tags){
 }
 
 function updateSystemMediaMetadata(file=currentQueue[currentIndex]){
- if(!('mediaSession'in navigator)||!file)return;
+ if(!file)return;
  const title=document.getElementById('nowPlaying')?.textContent||displayName(file);
  const artist=document.getElementById('playerSubtitle')?.textContent||'فمن یمت';
  const artwork=document.getElementById('coverArt')?.src||new URL('./brand-art.webp?v=2',location.href).href;
@@ -815,6 +820,7 @@ function updateSystemMediaMetadata(file=currentQueue[currentIndex]){
    artwork:[{src:artwork,sizes:'512x512',type:artwork.endsWith('.svg')?'image/svg+xml':'image/jpeg'}]
   });
  }catch(error){console.warn('Media metadata:',error);}
+ try{window.famanUpdateMediaSessionMetadata?.();}catch(error){console.warn('Native media metadata:',error);}
 }
 function syncSystemPlaybackState(){
  if(!('mediaSession'in navigator))return;
@@ -1626,6 +1632,7 @@ function renderCustomPlaylists(){
 document.getElementById('createPlaylistButton')?.addEventListener('click',()=>{const input=document.getElementById('playlistNameInput'),name=input.value.trim();if(!name){input.focus();return;}if(customPlaylists.some(p=>p.name.toLocaleLowerCase('fa')===name.toLocaleLowerCase('fa'))){showAppToast('این نام قبلاً استفاده شده است.');return;}customPlaylists.push({id:'pl-'+Date.now().toString(36),name,items:[]});input.value='';saveCustomPlaylists();renderCustomPlaylists();showAppToast('پلی‌لیست ساخته شد.');});
 playlistSelect?.addEventListener('change',renderCustomPlaylists);
 document.getElementById('playPlaylistButton')?.addEventListener('click',()=>{const chosen=customPlaylists.find(p=>p.id===playlistSelect.value);if(!chosen)return;const queue=chosen.items.map(key=>[...localTracks,...tracks].find(file=>favoriteKey(file)===key)).filter(Boolean);if(!queue.length){showAppToast('این پلی‌لیست هنوز مداحی قابل پخشی ندارد.');return;}playTrack(0,queue);});
+document.getElementById('shufflePlaylistButton')?.addEventListener('click',()=>{const chosen=customPlaylists.find(p=>p.id===playlistSelect.value);if(!chosen)return;const queue=chosen.items.map(key=>[...localTracks,...tracks].find(file=>favoriteKey(file)===key)).filter(Boolean);if(!queue.length){showAppToast('این پلی‌لیست هنوز مداحی قابل پخشی ندارد.');return;}shuffleMode=true;repeatMode='all';player.loop=false;const modeBtn=document.getElementById('modeBtn');modeBtn.textContent='🔀';modeBtn.setAttribute('aria-label','پخش تصادفی');modeBtn.title='پخش تصادفی';modeBtn.classList.add('on');modeBtn.setAttribute('aria-pressed','true');playTrack(Math.floor(Math.random()*queue.length),queue);});
 function addToCustomPlaylist(file){if(!customPlaylists.length){showAppToast('ابتدا در بخش پلی‌لیست‌های دلخواه یک فهرست بساز.');return;}const chosen=customPlaylists.find(p=>p.id===playlistSelect.value)||customPlaylists[0],key=favoriteKey(file);if(!chosen.items.includes(key))chosen.items.push(key);saveCustomPlaylists();renderCustomPlaylists();showAppToast('به «'+chosen.name+'» اضافه شد.');}
 function updateDownloadSummary(){const el=document.getElementById('downloadSummary');if(!el)return;const bytes=localTracks.reduce((sum,file)=>sum+(Number(file.size)||0),0);el.textContent=localTracks.length+' مداحی ذخیره‌شده · '+(bytes/1048576).toLocaleString('fa-IR',{maximumFractionDigits:1})+' مگابایت. برای حذف هر فایل، از منوی سه‌نقطهٔ همان مداحی گزینهٔ حذف را بزن.';}
 function offerResumeShortcut(){document.getElementById('resumeLastTrack')?.remove();if(!lastPlayback||!lastPlayback.key||!Number.isFinite(lastPlayback.position)||lastPlayback.position<5)return;const file=[...localTracks,...tracks].find(item=>favoriteKey(item)===lastPlayback.key);if(!file)return;const button=document.createElement('button');button.id='resumeLastTrack';button.type='button';button.className='hero-action';const mins=Math.floor(lastPlayback.position/60),secs=Math.floor(lastPlayback.position%60).toString().padStart(2,'0');button.textContent='▶ ادامهٔ پخش: '+(lastPlayback.title||displayName(file))+' · '+mins+':'+secs;button.addEventListener('click',()=>{const queue=file.localFile?localTracks:tracks,index=queue.findIndex(item=>favoriteKey(item)===lastPlayback.key);if(index>=0)playTrack(index,queue);});document.querySelector('.hero-actions')?.append(button);}
