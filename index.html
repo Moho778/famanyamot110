@@ -1962,7 +1962,8 @@ try{(()=>{
  function show(target){
   if(home)home.classList.toggle('active-page',target==='home');
   drawers.forEach(node=>{const active=node===target;node.classList.toggle('open',active);node.classList.toggle('active-page',active);node.setAttribute('aria-hidden',active?'false':'true');});
-  document.querySelectorAll('.side-nav-item').forEach(node=>node.classList.toggle('active',node.id===({home:'sideHome',[personal?'personal':'']: 'personalToggle',[publicPage?'public':'']:'publicToggle',[account?'account':'']:'adminToggle'}[target===home?'home':target===personal?'personal':target===publicPage?'public':'account'])));
+  const activeId=target==='home'?'sideHome':target===personal?'personalToggle':target===publicPage?'publicToggle':'adminToggle';
+  document.querySelectorAll('.side-nav-item').forEach(node=>node.classList.toggle('active',node.id===activeId));
   if(player){if(target==='home'){slot.append(player);player.classList.remove('player-mini');document.body.classList.add('home-player');document.body.classList.remove('has-player-dock');}else{document.body.append(player);player.classList.add('player-mini');document.body.classList.remove('home-player');document.body.classList.add('has-player-dock');}}
   $('sideNav')?.classList.remove('mobile-open');$('drawerBackdrop')?.classList.remove('open');
  }
