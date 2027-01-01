@@ -635,7 +635,7 @@ body.has-player-dock{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px)
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
 <div class="seek-area"><input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" aria-label="موقعیت پخش"><div class="time-row"><span id="totalTime">مدت کل: ۰:۰۰</span><span id="remainingTime">مانده: ۰:۰۰</span></div><div class="mini-time-row"><span id="miniElapsedTime">0:00</span><span id="miniDurationTime">0:00</span></div></div>
-<div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="تصادفی" title="تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="مداحی قبلی">⏮</button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف">▶</button><button class="control" id="next" type="button" aria-label="مداحی بعدی">⏭</button><button class="control" id="stopPlayback" type="button" aria-label="توقف کامل پخش" title="توقف">■</button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار">↻</button></div>
+<div class="play-controls pro-controls"><button class="control" id="shuffle" type="button" aria-label="تصادفی" title="تصادفی">⤨</button><button class="control" id="previous" type="button" aria-label="مداحی قبلی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 6l-9 6 9 6V6Z"/></svg></button><button class="control main" id="playPause" type="button" aria-label="پخش یا توقف"><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg></button><button class="control" id="next" type="button" aria-label="مداحی بعدی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 6l9 6-9 6V6Z"/></svg></button><button class="control" id="stopPlayback" type="button" aria-label="توقف کامل پخش" title="توقف"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg></button><button class="control" id="repeat" type="button" aria-label="تکرار" title="تکرار">↻</button></div>
 <div class="pro-tools"><button class="tool-btn" id="queueToggle" type="button">☷ صف پخش</button><button class="tool-btn" id="sleepToggle" type="button">☾ تایمر خواب</button><button class="tool-btn" id="setAsToggle" type="button">⋯ بیشتر</button></div>
 <div class="player-extra" id="sleepPanel" hidden><div class="extra-title">توقف خودکار پخش</div><div class="extra-row"><select id="sleepSelect" class="extra-select"><option value="0">خاموش</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option><option value="45">۴۵ دقیقه</option><option value="60">۱ ساعت</option><option value="90">۹۰ دقیقه</option><option value="end">پایان مداحی</option></select><button class="extra-action" id="startSleep" type="button">فعال‌سازی</button></div><p class="extra-note" id="sleepStatus">تایمر خواب خاموش است.</p></div>
 <div class="player-extra" id="queuePanel" hidden><div class="queue-screen-head"><div><div class="queue-screen-kicker">اکنون در حال پخش</div><div class="extra-title">صف پخش <span id="queueCount"></span></div></div><button class="queue-close" id="queueClose" type="button" aria-label="بستن صف">✕</button></div><div class="queue-now" id="queueNow">هنوز مداحی پخش نمی‌شود</div><div class="queue-upnext">مداحی‌های بعدی</div><div id="queueList" class="queue-list"></div></div>
@@ -1095,13 +1095,14 @@ function playTrack(index,queue=tracks){
  updatePlayerProgress();
  document.getElementById('playerHint').textContent=(file.localFile?'پلی‌لیست شخصی':'آرشیو عمومی')+' · اثر '+(index+1)+' از '+queue.length;
  renderQueue();
- document.getElementById('playPause').textContent='Ⅱ';
+ setPlayButtonIcon(true);
  const publicScroll=publicList.scrollTop,localScroll=list.scrollTop;
  renderTracks();renderLocalTracks();
  publicList.scrollTop=publicScroll;list.scrollTop=localScroll;
 
- player.play().catch(()=>{document.getElementById('playPause').textContent='▶';document.getElementById('playerHint').textContent='برای پخش، دکمه پخش را لمس کن.';});
+ player.play().catch(()=>{setPlayButtonIcon(false);document.getElementById('playerHint').textContent='برای پخش، دکمه پخش را لمس کن.';});
 }
+function setPlayButtonIcon(isPlaying){const button=document.getElementById('playPause');if(!button)return;button.innerHTML=isPlaying?'<svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13"/></svg>':'<svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg>';}
 function nextTrack(){
  if(!currentQueue.length||currentIndex<0)return;
  if(repeatMode==='one'){player.currentTime=0;player.play().catch(()=>{});return;}
@@ -1980,4 +1981,12 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
 #playerCard.player-mini .seek-area .seek-bar{accent-color:var(--player-gold)!important}
 #playerCard.player-mini .seek-area .seek-bar::-webkit-slider-thumb{background:var(--player-gold)!important}
 #playerCard.player-mini .seek-area .seek-bar::-moz-range-thumb{background:var(--player-gold)!important}
+</style>
+<style id="player-control-vector-icons-v1">
+#playerCard .play-controls .control{display:grid!important;place-items:center!important}
+#playerCard .play-controls .control svg{display:block!important;width:25px!important;height:25px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.1!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#playerCard .play-controls #playPause svg{width:27px!important;height:27px!important;stroke-width:2.3!important}
+#playerCard.player-mini .play-controls .control svg{width:22px!important;height:22px!important}
+#playerCard.player-mini .play-controls #playPause svg{width:23px!important;height:23px!important}
+#playerCard .play-controls #stopPlayback svg{width:21px!important;height:21px!important}
 </style>
