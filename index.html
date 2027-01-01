@@ -1776,7 +1776,7 @@ document.getElementById('openPlaylistsTab')?.addEventListener('click',()=>{
  const box=document.getElementById('customPlaylistBox'),list=document.getElementById('trackList'),bulk=document.getElementById('localBulkTools');
  if(!box||!list)return;
  box.hidden=false;list.hidden=true;if(bulk)bulk.hidden=true;
- document.querySelectorAll('.filters .filter').forEach(button=>button.classList.toggle('active',button.id==='openPlaylistsTab'));
+ document.querySelectorAll('.library .filters .filter').forEach(button=>button.classList.toggle('active',button.id==='openPlaylistsTab'));
  box.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
 document.querySelector('.filters [data-filter="all"]')?.addEventListener('click',()=>{
