@@ -1980,6 +1980,15 @@ try{(()=>{
  $('sideNavToggle')?.addEventListener('click',()=>{$('sideNav')?.classList.toggle('mobile-open');$('drawerBackdrop')?.classList.toggle('open');});
 })();
 </script>
+
+<style id="navigation-layer-fix-v2">
+/* Keep the compact player below navigation and open library panels. */
+#playerCard.player-mini,#playerCard.player-ready.player-mini{z-index:900!important}
+#drawerBackdrop{z-index:1400!important}
+.plugin-panel,.plugin-panel.open{z-index:1500!important}
+#sideNav,.bottom-nav{z-index:1600!important}
+#playerCard.player-expanded{z-index:2200!important}
+</style>
 </body>
 </html>
 
