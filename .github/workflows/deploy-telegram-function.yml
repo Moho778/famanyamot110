@@ -1,5 +1,6 @@
 name: Deploy Telegram Edge Function
 
+# Deploys the Edge Function whenever its source or this workflow changes.
 on:
   push:
     branches: [main]
