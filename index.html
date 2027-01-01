@@ -1054,7 +1054,24 @@ function playTrack(index,queue=tracks){
  document.getElementById('trackTags').textContent='در حال خواندن مشخصات و کاور فایل…';
  document.getElementById('coverArt').src='./brand-art.webp?v=2';
  document.getElementById('miniCoverArt').src='./brand-art.webp?v=2';
- if(file.deviceMediaId){document.getElementById('trackTags').textContent=file.artist||'فایل از حافظهٔ گوشی';}else{getTrackTags(file).then(tags=>{if(currentQueue===queue&&currentIndex===index)showTrackTags(tags,file);}).catch(error=>{if(currentQueue===queue&&currentIndex===index)document.getElementById('trackTags').textContent='تگ یا کاور قابل‌خواندن نبود؛ ممکن است فایل فاقد اطلاعات داخلی باشد.';console.warn('Audio tags:',error);});}
+ getTrackTags(file).then(tags=>{
+  if(currentQueue===queue&&currentIndex===index){
+   showTrackTags(tags,file);
+   if(file.deviceMediaId&&!file.displayArtist&&file.artist){
+    document.getElementById('playerSubtitle').textContent=file.artist;
+    document.getElementById('miniTrackArtist').textContent=file.artist;
+   }
+  }
+ }).catch(error=>{
+  if(currentQueue===queue&&currentIndex===index){
+   document.getElementById('trackTags').textContent=file.deviceMediaId?(file.artist||'اطلاعات کاور این فایل قابل‌خواندن نبود.'):'تگ یا کاور قابل‌خواندن نبود؛ ممکن است فایل فاقد اطلاعات داخلی باشد.';
+   if(file.deviceMediaId&&file.artist){
+    document.getElementById('playerSubtitle').textContent=file.artist;
+    document.getElementById('miniTrackArtist').textContent=file.artist;
+   }
+  }
+  console.warn('Audio tags:',error);
+ });
  document.getElementById('playerSource').textContent=file.localFile?'مداحی شخصی':'آرشیو عمومی';
  updateSystemMediaMetadata(file);
  // توضیح منبع جداگانه در playerSource نمایش داده می‌شود.
