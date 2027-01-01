@@ -40,11 +40,6 @@ const start = () => {
   setAction('stop', () => { audio.pause(); audio.currentTime = 0; updateState('none'); });
 
   let scanning = false;
-  window.famanGetDeviceAudioCover = async (id) => {
-    if (!Capacitor.isNativePlatform() || id == null) return '';
-    const result = await NativeAudio.getCover({ id: String(id) });
-    return result?.dataUrl || '';
-  };
   window.famanPrepareDeviceAudio = async (file) => {
     if (!file?.deviceMediaId || file.localUrl) return;
     if (!Capacitor.isNativePlatform()) throw new Error('آماده‌سازی فایل گوشی فقط در نسخهٔ اندروید امکان‌پذیر است.');
