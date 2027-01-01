@@ -2355,7 +2355,7 @@ button svg,.track svg,.bottom-nav svg{width:20px;height:20px;stroke:currentColor
 
 <style id="full-player-layout-refresh-v2">
 /* Full player fills the available viewport between the app header and navigation. */
-body.home-player{--full-player-header:54px;--full-player-nav:80px}
+body.home-player{--full-player-header:54px;--full-player-nav:80px;height:100dvh!important;min-height:100dvh!important;overflow:hidden!important;padding-bottom:0!important}
 @media(min-width:761px){body.home-player{--full-player-header:64px;--full-player-nav:0px}}
 @media(max-width:760px){body.home-player{--full-player-header:54px;--full-player-nav:calc(80px + env(safe-area-inset-bottom,0px))}}
 body.home-player main{height:calc(100dvh - var(--full-player-header) - var(--full-player-nav) - env(safe-area-inset-bottom,0px));min-height:0!important;display:flex!important;flex-direction:column!important;padding:4px 12px!important;overflow:hidden!important}
