@@ -570,7 +570,7 @@ main{width:100%;max-width:none;margin:0;min-height:calc(100vh - 120px);padding:2
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><div class="mini-track-info" id="miniTrackInfo"><span id="miniTrackTitle"></span><span id="miniTrackArtist"></span></div><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt="کاور مداحی"><button class="mini-expand-toggle" id="miniExpandToggle" type="button" aria-label="باز کردن پخش‌کننده" title="باز کردن پخش‌کننده">⌃</button><button class="mini-float-toggle" id="miniFloatToggle" type="button" aria-label="حالت شناور" title="حالت شناور">◉</button><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button></div>
+<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><div class="mini-track-info" id="miniTrackInfo"><span id="miniTrackTitle"></span><span id="miniTrackArtist"></span></div><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt="کاور مداحی"><button class="mini-expand-toggle" id="miniExpandToggle" type="button" aria-label="باز کردن پخش‌کننده" title="باز کردن پخش‌کننده">⌃</button><button class="mini-float-toggle" id="miniFloatToggle" type="button" aria-label="شناور کردن پخش‌کننده" title="شناور کردن پخش‌کننده"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor" stroke="none"/></svg><span>شناور</span></button><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button></div>
 <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./brand-art.webp?v=2" alt="کاور مداحی"></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
@@ -1113,20 +1113,25 @@ function updatePlayerProgress(){
 seekBar.addEventListener('input',()=>{
  if(player.duration){player.currentTime=(Number(seekBar.value)/1000)*player.duration;updatePlayerProgress();}
 });
-player.addEventListener('timeupdate',updatePlayerProgress);
 player.addEventListener('timeupdate',()=>{
- if(currentIndex<0||!currentQueue[currentIndex]||!Number.isFinite(player.currentTime))return;
- const now=Date.now();if(now-lastPositionWrite<5000)return;lastPositionWrite=now;
- try{lastPlayback={key:favoriteKey(currentQueue[currentIndex]),position:player.currentTime,title:displayName(currentQueue[currentIndex])};localStorage.setItem('faman-last-playback',JSON.stringify(lastPlayback));}catch(_){}
+ updatePlayerProgress();
+ const duration=Number.isFinite(player.duration)&&player.duration>0?player.duration:0;
+ const current=Number.isFinite(player.currentTime)?player.currentTime:0;
+ playerCard.style.setProperty('--mini-progress',(duration?current/duration*100:0)+'%');
 });
-player.addEventListener('ended',()=>{try{if(lastPlayback&&currentQueue[currentIndex]&&lastPlayback.key===favoriteKey(currentQueue[currentIndex])){localStorage.removeItem('faman-last-playback');lastPlayback=null;}}catch(_){}});
+
 player.addEventListener('loadedmetadata',updatePlayerProgress);
 player.addEventListener('durationchange',updatePlayerProgress);
-player.addEventListener('timeupdate',syncSystemPlaybackState);
+// Avoid media-session work on every audio timeupdate.
 player.addEventListener('play',()=>{updateSystemMediaMetadata();syncSystemPlaybackState();});
 player.addEventListener('loadedmetadata',syncSystemPlaybackState);
 player.addEventListener('playing',()=>{updateSystemMediaMetadata();syncSystemPlaybackState();});
-player.addEventListener('pause',syncSystemPlaybackState);
+player.addEventListener('pause',()=>{
+ syncSystemPlaybackState();
+ if(currentIndex>=0&&currentQueue[currentIndex]&&Number.isFinite(player.currentTime)){
+  try{lastPlayback={key:favoriteKey(currentQueue[currentIndex]),position:player.currentTime,title:displayName(currentQueue[currentIndex])};localStorage.setItem('faman-last-playback',JSON.stringify(lastPlayback));}catch(_){}
+ }
+});
 player.addEventListener('ended',syncSystemPlaybackState);
 player.addEventListener('ratechange',syncSystemPlaybackState);
 
@@ -1687,7 +1692,7 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
   if(mini&&controls.parentElement!==top)top.appendChild(controls);
   else if(!mini&&controls.parentElement===top)seek.after(controls);
  };
- new MutationObserver(sync).observe(card,{attributes:true,attributeFilter:['class']});
+ window.__syncMiniPlayerControls=sync;
  sync();
 })();
 </script>
@@ -1749,16 +1754,18 @@ try{(()=>{
  const MODE_KEY='faman-mini-player-mode-v1',POS_KEY='faman-mini-player-position-v1';
  const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:JSON.parse(v);}catch(_){return fallback;}};
  let mode=read(MODE_KEY,'normal');if(!['normal','expanded','floating','hidden'].includes(mode))mode='normal';
- let pos=read(POS_KEY,null),drag=null,suppressClick=false;
+ let pos=read(POS_KEY,null),drag=null,suppressClick=false,rafId=0,pendingPoint=null,dragBase=null,guideShown=read('faman-floating-guide-v1',false);
  const saveMode=()=>{try{localStorage.setItem(MODE_KEY,JSON.stringify(mode));}catch(_){}};
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  const bounds=()=>({minY:Math.max(8,(header?.getBoundingClientRect().bottom||0)+8),maxY:Math.max(8,window.innerHeight-(nav?.getBoundingClientRect().height||70)-72-8)});
- function placeFloating(x,y,snap=false){
+ function placeFloating(x,y,snap=false,persist=true){
   const maxX=Math.max(8,window.innerWidth-72),b=bounds();
   x=clamp(x,8,maxX);y=clamp(y,b.minY,b.maxY);
   if(snap)x=x+32<window.innerWidth/2?8:maxX;
-  card.style.left=x+'px';card.style.top=y+'px';card.style.right='auto';card.style.bottom='auto';
-  pos={x,y};try{localStorage.setItem(POS_KEY,JSON.stringify(pos));}catch(_){}
+  card.style.left='0px';card.style.top='0px';card.style.right='auto';card.style.bottom='auto';
+  card.style.transform='translate3d('+x+'px,'+y+'px,0)';
+  pos={x,y};
+  if(persist)try{localStorage.setItem(POS_KEY,JSON.stringify(pos));}catch(_){}
  }
  function applyMode(next,persist=true){
   if(!['normal','expanded','floating','hidden'].includes(next))next='normal';
@@ -1766,7 +1773,7 @@ try{(()=>{
   card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');
   document.body.classList.remove('mini-player-hidden');
   if(next==='normal'){
-   card.classList.add('player-mini');card.style.left='';card.style.top='';card.style.right='';card.style.bottom='';
+   card.classList.add('player-mini');card.style.left='';card.style.top='';card.style.right='';card.style.bottom='';card.style.transform='';
    if(expand){expand.textContent='⌃';expand.setAttribute('aria-label','بزرگ کردن پخش‌کننده');}
   }else if(next==='expanded'){
    card.classList.add('player-expanded');
@@ -1784,12 +1791,23 @@ try{(()=>{
   if(card.classList.contains('player-mini')||card.classList.contains('player-expanded')||card.classList.contains('player-floating')||card.classList.contains('player-hidden'))applyMode(mode,false);
  }
  // Reapply saved mode when app navigation or a new track moves the player into its dock.
- new MutationObserver(()=>{if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')applyMode(mode,false);}).observe(card,{attributes:true,attributeFilter:['class']});
- new MutationObserver(()=>{if(document.body.classList.contains('home-player')){card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');document.body.classList.remove('mini-player-hidden');return;}if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')applyMode(mode,false);}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ const modeObserver=new MutationObserver(()=>{
+  if(document.body.classList.contains('home-player')){card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');document.body.classList.remove('mini-player-hidden');return;}
+  if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')applyMode(mode,false);
+ });
+ modeObserver.observe(card,{attributes:true,attributeFilter:['class']});
+ modeObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
  if(expand){
   expand.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();applyMode(mode==='expanded'?'normal':'expanded');},true);
  }
- if(floatButton)floatButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();applyMode('floating');});
+ if(floatButton)floatButton.addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(!guideShown){
+   guideShown=true;try{localStorage.setItem('faman-floating-guide-v1','true');}catch(_){}
+   if(typeof showAppToast==='function')showAppToast('برای کوچک و شناور کردن پخش‌کننده، اینجا بزنید');
+  }
+  applyMode('floating');
+ });
  restore.addEventListener('click',()=>applyMode('normal'));
  card.addEventListener('click',e=>{
   if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;return;}
@@ -1802,6 +1820,7 @@ try{(()=>{
   if(expanded&&!e.target.closest('.pro-player-top'))return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,floating,expanded,mini,moved:false};
+  if(floating)dragBase={x:pos?.x??12,y:pos?.y??120};
   try{card.setPointerCapture(e.pointerId);}catch(_){}
  }
  function moveDrag(e){
@@ -1809,17 +1828,24 @@ try{(()=>{
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(Math.abs(dx)>7||Math.abs(dy)>7)drag.moved=true;
   if(drag.floating){
-   placeFloating((pos?.x??12)+(e.clientX-drag.lastX),(pos?.y??120)+(e.clientY-drag.lastY),false);
+   pendingPoint={x:(dragBase?.x??12)+dx,y:(dragBase?.y??120)+dy};
+   if(!rafId)rafId=requestAnimationFrame(()=>{
+    rafId=0;if(!pendingPoint)return;
+    const point=pendingPoint;pendingPoint=null;
+    placeFloating(point.x,point.y,false,false);
+   });
   }
   drag.lastX=e.clientX;drag.lastY=e.clientY;
  }
  function endDrag(e){
   if(!drag||drag.id!==e.pointerId)return;
   const d=drag;drag=null;
+  if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+  if(pendingPoint){placeFloating(pendingPoint.x,pendingPoint.y,false,false);pendingPoint=null;}
   if(d.moved){suppressClick=true;setTimeout(()=>{suppressClick=false;},350);}
   const dx=e.clientX-d.x,dy=e.clientY-d.y;
   if(d.floating){
-   if(d.moved)placeFloating(pos?.x??12,pos?.y??120,true);
+   if(d.moved)placeFloating(pos?.x??12,pos?.y??120,true,true);
    else applyMode('normal');
   }else if(d.expanded&&dy>55){applyMode('normal');}
   else if(d.mini){
@@ -1832,17 +1858,29 @@ try{(()=>{
  card.addEventListener('pointerup',endDrag);
  card.addEventListener('pointercancel',endDrag);
  const audio=document.getElementById('player');
- audio?.addEventListener('timeupdate',()=>{
-  const duration=Number.isFinite(audio?.duration)&&audio.duration>0?audio.duration:0;
-  const current=Number.isFinite(audio?.currentTime)?audio.currentTime:0;
-  card.style.setProperty('--mini-progress',(duration?current/duration*100:0)+'%');
- });
  window.addEventListener('resize',()=>{if(mode==='floating'&&pos)placeFloating(pos.x,pos.y,false);});
  if(mode==='floating'&&pos)placeFloating(pos.x,pos.y,false);
  restoreSavedMode();
 })();}catch(error){console.error("Mini player modes disabled:",error);}
 </script>
 
+
+<style id="mini-player-spacing-performance-v1">
+#playerCard.player-mini{height:auto!important;min-height:0!important;max-height:none!important;padding:6px 9px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 2px 8px #0002!important;transition:none!important}
+#playerCard.player-mini .pro-player-top{height:auto!important;min-height:0!important;max-height:none!important;grid-template-rows:none!important;grid-auto-rows:auto!important;padding:0!important;margin:0!important}
+#playerCard.player-mini .seek-area{height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
+#playerCard.player-mini .seek-area .time-row{display:none!important}
+#playerCard.player-mini .seek-area .mini-time-row{display:flex!important}
+#playerCard.player-mini .pro-player-bottom{display:none!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important}
+#playerCard.player-mini .play-controls{height:auto!important;min-height:0!important;padding:0!important;margin:0!important}
+#playerCard.player-mini .mini-float-toggle{display:flex!important;flex:0 0 42px!important;width:42px!important;height:38px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;padding:2px 0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--player-gold,#E0B65C)!important;font:inherit!important;box-shadow:none!important}
+#playerCard.player-mini .mini-float-toggle svg{display:block!important;width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important}
+#playerCard.player-mini .mini-float-toggle span{display:block!important;font-size:9px!important;line-height:11px!important;color:inherit!important}
+#playerCard.player-ready{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 3px 12px #0003!important}
+#playerCard.player-floating{box-shadow:0 3px 10px #0004!important;transition:none!important}
+#playerCard .cover-glow{display:none!important}
+.track-list{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+</style>
 </body>
 </html>
 
