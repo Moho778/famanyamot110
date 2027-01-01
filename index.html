@@ -109,12 +109,12 @@ main{width:min(100%,980px);margin:0 auto;padding:16px 18px 24px}
 .track-info br{display:none}
 .track-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:13px;font-weight:700}
 .track-meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11px}
-.track-menu{position:relative;flex:0 0 36px;width:36px;min-width:36px}
-.track-menu>summary{width:36px;height:38px;display:grid;place-items:center;list-style:none;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+.track-menu{display:contents}
+.track-menu>summary{width:36px;height:38px;flex:0 0 36px;display:grid;place-items:center;list-style:none;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
 .track-menu>summary::-webkit-details-marker{display:none}
 .track-menu>summary svg{width:20px;height:20px}
 .track-menu[open]>summary,.track-menu>summary:active{background:var(--surface-2);color:var(--gold)}
-.track-menu-panel{position:absolute;z-index:40;top:calc(100% + 4px);inset-inline-end:0;min-width:48px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;border-radius:13px;background:var(--surface-2);box-shadow:var(--shadow)}
+.track-menu-panel{position:static;z-index:1;flex:1 0 100%;width:100%;min-width:0;padding:7px 4px;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:7px;border:0;border-radius:12px;background:var(--surface-2);box-shadow:none}
 .track-menu-panel .fav{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:0!important;border-radius:10px!important;background:var(--surface-3)!important}
 .fav{min-width:38px;min-height:38px;padding:6px;border:0;border-radius:10px;background:var(--surface-2);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .fav.on{background:color-mix(in srgb,var(--gold) 18%,var(--surface));color:var(--gold)}
@@ -387,13 +387,24 @@ body.has-player-dock .plugin-panel{padding-bottom:calc(170px + env(safe-area-ins
 <body>
 <section id="welcomeScreen" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
  <div class="welcome-inner">
-  <svg class="welcome-art" viewBox="0 0 360 430" role="img" aria-label="تصویر نمادین اهل‌بیت بدون نمایش چهره" xmlns="http://www.w3.org/2000/svg">
-   <defs><linearGradient id="welcomeGlow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf7"/><stop offset="1" stop-color="#e7d8b8"/></linearGradient><linearGradient id="welcomeRobe" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#82916a"/><stop offset="1" stop-color="#3e5637"/></linearGradient></defs>
-   <path d="M180 18 194 43 223 47 202 66 207 94 180 80 153 94 158 66 137 47 166 43Z" fill="#c59b4e" opacity=".8"/>
-   <path d="M180 102C85 102 30 170 30 258v144h300V258c0-88-55-156-150-156Z" fill="url(#welcomeGlow)" stroke="#d7bd85" stroke-width="2"/><path d="M180 126c-72 0-119 53-119 126v150h238V252c0-73-47-126-119-126Z" fill="none" stroke="#e2d0aa" stroke-width="2"/>
-   <g><path d="M63 402c4-80 27-131 73-157l26 22 18 135Z" fill="#b9a477"/><path d="M197 402l18-135 26-22c46 26 69 77 73 157Z" fill="url(#welcomeRobe)"/><path d="M136 245q44-42 88 0l-10 33h-68Z" fill="#6e8055"/><path d="M148 270q32-23 64 0l20 132h-104Z" fill="#f1e7d2"/><path d="M165 218q15-24 30 0l-2 22h-26Z" fill="#d8c6a0"/><path d="M150 215q30-42 60 0l-8 22h-44Z" fill="#65794c"/></g>
-   <g fill="#fffdf7" opacity=".95"><path d="M25 214q-20-26-12-43 15 12 19 29 3-20 18-27 4 25-16 43l-5 18Z"/><path d="M335 214q20-26 12-43-15 12-19 29-3-20-18-27-4 25 16 43l5 18Z"/></g>
-   <g stroke="#9b9d70" stroke-width="2" fill="none"><path d="M20 390q15-32 8-65m8 39-16-12m17-2 12-17M340 390q-15-32-8-65m-8 39 16-12m-17-2-12-17"/></g>
+  <svg class="welcome-art" viewBox="0 0 360 430" role="img" aria-label="نمای نمادین یک حرم با گنبد طلایی و مناره‌ها، بدون نمایش چهره" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="welcomeSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#e9dfc8"/></linearGradient>
+    <linearGradient id="welcomeGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e6a8"/><stop offset=".52" stop-color="#c69a42"/><stop offset="1" stop-color="#8f682d"/></linearGradient>
+    <linearGradient id="welcomeWall" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e9d8b8"/><stop offset="1" stop-color="#bca77e"/></linearGradient>
+   </defs>
+   <rect x="10" y="10" width="340" height="410" rx="34" fill="url(#welcomeSky)"/>
+   <circle cx="180" cy="158" r="112" fill="#fff" opacity=".42"/>
+   <path d="M35 365V224h40v-54h18v54h28v-32h18v32h82v-32h18v32h28v-54h18v54h40v141Z" fill="url(#welcomeWall)" stroke="#9e8b65" stroke-width="2"/>
+   <path d="M145 365V247q0-67 35-103 35 36 35 103v118Z" fill="url(#welcomeGold)" stroke="#9b783d" stroke-width="2"/>
+   <path d="M158 247q22-48 22-103 22 55 22 103" fill="none" stroke="#fff1c8" stroke-width="4" opacity=".7"/>
+   <path d="M180 144v-25m-8 9 8-12 8 12" fill="none" stroke="#9b783d" stroke-width="3" stroke-linecap="round"/>
+   <path d="M58 224v-72l17-23 17 23v72Zm210 0v-72l17-23 17 23v72Z" fill="url(#welcomeGold)" stroke="#9b783d" stroke-width="2"/>
+   <path d="M75 129v-20m-5 8 5-9 5 9m210 12v-20m-5 8 5-9 5 9" stroke="#9b783d" stroke-width="2" fill="none" stroke-linecap="round"/>
+   <path d="M130 365v-52q0-24 24-24t24 24v52m28 0v-52q0-24 24-24t24 24v52" fill="#667a56" stroke="#f6eddb" stroke-width="5"/>
+   <path d="M24 365h312" stroke="#8f805f" stroke-width="3" stroke-linecap="round"/>
+   <g fill="#b28b42"><path d="m180 47 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z"/><circle cx="55" cy="75" r="3"/><circle cx="305" cy="75" r="3"/></g>
+   <g fill="none" stroke="#b49b6a" stroke-width="2" opacity=".8"><path d="M45 280q-14-22 0-44 14 22 0 44Zm270 0q-14-22 0-44 14 22 0 44ZM42 320q-12-18 0-36 12 18 0 36Zm276 0q-12-18 0-36 12 18 0 36Z"/></g>
   </svg>
   <h1 class="welcome-title" id="welcomeTitle">خوش آمدید</h1>
   <button class="welcome-enter" id="welcomeEnter" type="button">ورود</button>
