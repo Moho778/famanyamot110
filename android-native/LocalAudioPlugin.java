@@ -125,7 +125,7 @@ public class LocalAudioPlugin extends Plugin {
                 while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
             }
             JSObject result = new JSObject();
-            result.put("path", target.getAbsolutePath());
+            result.put("path", Uri.fromFile(target).toString());
             result.put("name", name);
             call.resolve(result);
         } catch (Exception error) {
