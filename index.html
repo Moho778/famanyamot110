@@ -1381,11 +1381,9 @@ function setActiveNav(id){
  document.querySelectorAll('.side-nav-item').forEach(item=>item.classList.toggle('active',item.id===id));
 }
 function openDrawer(drawer){
- if(playerCard.classList.contains('player-ready')){document.body.append(playerCard);document.body.classList.remove('home-player');document.body.classList.add('has-player-dock');}
+ if(playerCard.classList.contains('player-ready')){document.body.append(playerCard);document.body.classList.remove('home-player');}
  document.getElementById('homePage').classList.remove('active-page');
  document.body.classList.remove('home-player');
- window.__setPlayerMode?.('normal');
- playerCard.classList.remove('player-expanded','player-floating','player-hidden');playerCard.classList.add('player-mini');
  drawers.forEach(item=>{item.classList.toggle('open',item===drawer);item.classList.toggle('active-page',item===drawer);item.setAttribute('aria-hidden',item===drawer?'false':'true');});
  setActiveNav(drawer===personalDrawer?'personalToggle':drawer===publicDrawer?'publicToggle':'adminToggle');
  window.__setPlayerMode?.('normal');
