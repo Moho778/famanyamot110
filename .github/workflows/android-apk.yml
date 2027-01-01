@@ -51,7 +51,7 @@ jobs:
         run: |
           mkdir -p www assets
           cp index.html icon.svg brand-art.webp manifest.webmanifest service-worker.js www/
-          node --input-type=module -e "import fs from 'node:fs'; import sharp from 'sharp'; const svg=fs.readFileSync('icon.svg','utf8'); const match=svg.match(/base64,([^\"']+)/); if(!match) throw new Error('Embedded app artwork was not found'); await sharp(Buffer.from(match[1],'base64')).resize(1024,1024).png().toFile('assets/icon.png');"
+          node --input-type=module -e "import fs from 'node:fs'; import sharp from 'sharp'; const artwork=fs.readFileSync('brand-art.webp'); await sharp(artwork).resize(1024,1024).png().toFile('assets/icon.png');"
 
       - name: Create Android project
         run: npx cap add android
