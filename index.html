@@ -685,7 +685,7 @@ async function deleteLocalAudio(id){
 async function restoreLocalAudio(){
  try{
   const saved=await readLocalAudio();
-  localTracks=saved.map((item,index)=>({name:item.name,path:null,localFile:true,localKey:item.id,sourceTrackId:item.sourceTrackId||null,localUrl:URL.createObjectURL(item.blob),size:item.size,blob:item.blob,localOrder:Number.isFinite(item.order)?item.order:index})).sort((a,b)=>a.localOrder-b.localOrder);
+  localTracks=saved.map((item,index)=>({name:item.name,path:null,localFile:true,localKey:item.id,sourceTrackId:item.sourceTrackId||null,localUrl:URL.createObjectURL(item.blob),size:item.size,blob:item.blob,lastModified:Number(item.lastModified)||Number(item.blob?.lastModified)||0,localOrder:Number.isFinite(item.order)?item.order:index})).sort((a,b)=>a.localOrder-b.localOrder);
   document.getElementById('localAudioInfo').textContent=localTracks.length?localTracks.length+' مداحی ذخیره‌شده در این گوشی':'هنوز مداحی از گوشی اضافه نشده است.';
   document.getElementById('count').textContent=localTracks.length+' مداحی';
  }catch(error){
@@ -782,6 +782,27 @@ function tagText(value){
  }
  return '';
 }
+function audioCoverBlob(tags){
+ const picture=tags?.picture||tags?.APIC||tags?.covr;
+ if(!picture)return null;
+ let data=picture.data??picture;
+ let bytes=null;
+ if(data instanceof Uint8Array)bytes=data;
+ else if(data instanceof ArrayBuffer)bytes=new Uint8Array(data);
+ else if(ArrayBuffer.isView(data))bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
+ else if(Array.isArray(data))bytes=Uint8Array.from(data);
+ else if(data&&Array.isArray(data.data))bytes=Uint8Array.from(data.data);
+ if(!bytes||!bytes.byteLength)return null;
+ let mime=String(picture.format||picture.type||'').toLowerCase();
+ if(!mime.startsWith('image/')){
+  const head=bytes.slice(0,12);
+  if(head[0]===0x89&&head[1]===0x50&&head[2]===0x4e&&head[3]===0x47)mime='image/png';
+  else if(head[0]===0x47&&head[1]===0x49&&head[2]===0x46)mime='image/gif';
+  else if(head[0]===0x52&&head[1]===0x49&&head[2]===0x46&&head[3]===0x46)mime='image/webp';
+  else mime='image/jpeg';
+ }
+ return new Blob([bytes],{type:mime});
+}
 
 function updateSystemMediaMetadata(file=currentQueue[currentIndex]){
  if(!('mediaSession'in navigator)||!file)return;
@@ -828,15 +849,12 @@ function showTrackTags(tags,file){
  document.getElementById('miniTrackArtist').textContent=subtitle;
  document.getElementById('playerSubtitle').textContent=subtitle;
  document.getElementById('trackTags').textContent='';
- const picture=tags.picture||tags.APIC||tags.covr;
  const cover=document.getElementById('coverArt');
  const miniCover=document.getElementById('miniCoverArt');
  if(activeCoverUrl){URL.revokeObjectURL(activeCoverUrl);activeCoverUrl=null;}
- const imageData=picture&&(picture.data||picture);
- if(imageData&&imageData.length){
-  const bytes=imageData instanceof Uint8Array?imageData:new Uint8Array(imageData);
-  const mime=(picture.format&&String(picture.format).startsWith('image/'))?picture.format:'image/jpeg';
-  activeCoverUrl=URL.createObjectURL(new Blob([bytes],{type:mime}));
+ const coverBlob=audioCoverBlob(tags);
+ if(coverBlob){
+  activeCoverUrl=URL.createObjectURL(coverBlob);
   cover.src=activeCoverUrl;cover.alt='کاور '+title;
  }else{cover.src='./brand-art.webp?v=2';cover.alt='بدون تصویر کاور';}
  miniCover.src=cover.src;
@@ -892,13 +910,36 @@ async function persistLocalOrder(){
   transaction.onerror=()=>{const error=transaction.error;database.close();reject(error||new Error('ذخیره ترتیب ناموفق بود.'));};
  });
 }
-function applyLocalSort(){
- if(localSortMode==='name-asc')localTracks.sort((a,b)=>displayName(a).localeCompare(displayName(b),'fa'));
- else if(localSortMode==='name-desc')localTracks.sort((a,b)=>displayName(b).localeCompare(displayName(a),'fa'));
- else if(localSortMode==='newest')localTracks.sort((a,b)=>(b.lastModified||b.blob?.lastModified||0)-(a.lastModified||a.blob?.lastModified||0));
- else localTracks.sort((a,b)=>(a.localOrder??0)-(b.localOrder??0));
+async function applyLocalSort(){
+ if(localSortMode==='name-asc'||localSortMode==='name-desc'){
+  await Promise.all(localTracks.map(async file=>{
+   try{
+    const tags=await getTrackTags(file);
+    const tagged=tagText(tags.title||tags.TIT2||tags['©nam']);
+    if(tagged)file.displayTitle=tagged;
+   }catch(_){}
+  }));
+  const direction=localSortMode==='name-asc'?1:-1;
+  localTracks.sort((a,b)=>direction*(displayName(a).localeCompare(displayName(b),'fa',{sensitivity:'base',numeric:true})));
+ }else if(localSortMode==='newest'){
+  localTracks.sort((a,b)=>(Number(b.lastModified)||Number(b.blob?.lastModified)||0)-(Number(a.lastModified)||Number(a.blob?.lastModified)||0));
+ }else{
+  localTracks.sort((a,b)=>(a.localOrder??0)-(b.localOrder??0));
+ }
 }
-document.getElementById('localSort')?.addEventListener('change',event=>{localSortMode=event.target.value;applyLocalSort();renderLocalTracks();});
+document.getElementById('localSort')?.addEventListener('change',async event=>{
+ localSortMode=event.target.value;
+ const info=document.getElementById('localAudioInfo');
+ try{
+  await applyLocalSort();
+  if(localSortMode!=='manual')await persistLocalOrder();
+  renderLocalTracks();
+  if(localSortMode!=='manual')info.textContent='مرتب‌سازی اعمال و ذخیره شد.';
+ }catch(error){
+  info.textContent='مرتب‌سازی انجام نشد: '+error.message;
+  renderLocalTracks();
+ }
+});
 function renderTrackRows(queue,target,query,mode,isLocal){
  const normalized=query.trim().toLocaleLowerCase('fa');
  const visible=queue.map((file,index)=>({file,index})).filter(item=>{
@@ -939,13 +980,10 @@ function renderTrackRows(queue,target,query,mode,isLocal){
     const usableTitle=taggedTitle&&!/^@/.test(taggedTitle)?taggedTitle:cleanName(item.file.name);
     name.textContent=usableTitle||'مداحی';
     meta.textContent=taggedArtist||(isLocal?'مداحی شخصی':'آرشیو عمومی');
-    const picture=tags.picture||tags.APIC||tags.covr;
-    const imageData=picture&&(picture.data||picture);
-    if(imageData&&imageData.length){
-     const bytes=imageData instanceof Uint8Array?imageData:new Uint8Array(imageData);
-     const mime=(picture.format&&String(picture.format).startsWith('image/'))?picture.format:'image/jpeg';
+    const coverBlob=audioCoverBlob(tags);
+    if(coverBlob){
      if(item.file._rowCoverUrl)URL.revokeObjectURL(item.file._rowCoverUrl);
-     item.file._rowCoverUrl=URL.createObjectURL(new Blob([bytes],{type:mime}));
+     item.file._rowCoverUrl=URL.createObjectURL(coverBlob);
      cover.src=item.file._rowCoverUrl;
      cover.alt='کاور '+name.textContent;
     }
