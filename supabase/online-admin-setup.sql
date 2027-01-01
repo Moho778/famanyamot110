@@ -104,3 +104,17 @@ with check (
 
 -- After registering the account that should manage the site, promote it:
 -- update public.profiles set role = 'admin' where email = 'YOUR_LOGIN_EMAIL';
+
+
+-- Allow only authenticated administrators to upload private files for review.
+-- The admin role is read from profiles; no shared upload password is needed.
+drop policy if exists "Admins can upload private submissions" on storage.objects;
+create policy "Admins can upload private submissions"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'newbucket'
+  and exists (
+    select 1 from public.profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  )
+);
