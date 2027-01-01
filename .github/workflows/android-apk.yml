@@ -13,6 +13,7 @@ on:
       - 'service-worker.js'
       - 'package.json'
       - 'media-session-bridge.js'
+      - 'android-native/**'
       - '.github/workflows/android-apk.yml'
 
 permissions:
@@ -55,6 +56,25 @@ jobs:
           npx esbuild media-session-bridge.js --bundle --format=iife --outfile=www/media-session-bridge.js
           python3 -c "from pathlib import Path; p=Path('www/index.html'); s=p.read_text(); s=s.replace('</head>', '<script src=\"./media-session-bridge.js\" defer></script></head>', 1); p.write_text(s)"
           node --input-type=module -e "import fs from 'node:fs'; import sharp from 'sharp'; const artwork=fs.readFileSync('brand-art.webp'); await sharp(artwork).resize(1024,1024).png().toFile('assets/icon.png');"
+          mkdir -p android/app/src/main/java/com/moho778/famanyamat
+          cp android-native/LocalAudioPlugin.java android/app/src/main/java/com/moho778/famanyamat/LocalAudioPlugin.java
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest=Path('android/app/src/main/AndroidManifest.xml')
+          text=manifest.read_text()
+          perms='''    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+          '''
+          if 'android.permission.READ_MEDIA_AUDIO' not in text:
+              text=text.replace('<application', perms+'    <application', 1)
+          manifest.write_text(text)
+          activity=Path('android/app/src/main/java/com/moho778/famanyamat/MainActivity.java')
+          source=activity.read_text()
+          if 'LocalAudioPlugin' not in source:
+              source=source.replace('import com.getcapacitor.BridgeActivity;', 'import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;')
+              source=source.replace('public class MainActivity extends BridgeActivity {', 'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(LocalAudioPlugin.class);\n        super.onCreate(savedInstanceState);\n    }')
+          activity.write_text(source)
+          PY
 
       - name: Create Android project
         run: npx cap add android
