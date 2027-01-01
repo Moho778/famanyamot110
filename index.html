@@ -680,7 +680,7 @@ window.addEventListener('unhandledrejection',event=>reportAppIssue(event.reason)
  if(!window.supabase?.createClient){
   const status=document.getElementById('status');
   if(status)status.textContent='اتصال کتابخانهٔ برنامه برقرار نشد. اینترنت گوشی را بررسی و صفحه را دوباره بارگذاری کن.';
-  document.querySelectorAll('button').forEach(button=>{if(button.id!=='themeToggle')button.disabled=true;});
+  window.__appCoreUnavailable=true;
   return;
  }
 const PROJECT_URL='https://eohtqhzgdryzjrqcbjly.supabase.co';
@@ -1943,6 +1943,42 @@ try{(()=>{
 #playerCard .cover-glow{display:none!important}
 .track-list{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 </style>
+
+<script>
+// Keep page navigation usable even if the remote data SDK cannot load.
+(function(){
+ if(!window.__appCoreUnavailable)return;
+ const $=id=>document.getElementById(id);
+ const stage=$('pageStage'),home=$('homePage'),player=$('playerCard'),slot=$('homePlayerSlot');
+ const personal=$('personalDrawer'),publicPage=$('publicDrawer'),account=$('pluginDrawer');
+ const drawers=[personal,publicPage,account].filter(Boolean);
+ if(stage){drawers.forEach(node=>stage.append(node));}
+ if(player&&slot){slot.append(player);player.classList.add('player-ready');player.classList.remove('player-mini','player-expanded','player-floating','player-hidden');}
+ if(document.querySelector('.layout > .library')&&$('personalContent'))$('personalContent').append(document.querySelector('.layout > .library'));
+ if($('publicLibrary')&&$('publicContent'))$('publicContent').append($('publicLibrary'));
+ if($('adminCard')&&$('pluginContent'))$('pluginContent').append($('adminCard'));
+ if($('accountCard')&&$('pluginContent'))$('pluginContent').append($('accountCard'));
+ document.body.classList.add('home-player');
+ function show(target){
+  if(home)home.classList.toggle('active-page',target==='home');
+  drawers.forEach(node=>{const active=node===target;node.classList.toggle('open',active);node.classList.toggle('active-page',active);node.setAttribute('aria-hidden',active?'false':'true');});
+  document.querySelectorAll('.side-nav-item').forEach(node=>node.classList.toggle('active',node.id===({home:'sideHome',[personal?'personal':'']: 'personalToggle',[publicPage?'public':'']:'publicToggle',[account?'account':'']:'adminToggle'}[target===home?'home':target===personal?'personal':target===publicPage?'public':'account'])));
+  if(player){if(target==='home'){slot.append(player);player.classList.remove('player-mini');document.body.classList.add('home-player');document.body.classList.remove('has-player-dock');}else{document.body.append(player);player.classList.add('player-mini');document.body.classList.remove('home-player');document.body.classList.add('has-player-dock');}}
+  $('sideNav')?.classList.remove('mobile-open');$('drawerBackdrop')?.classList.remove('open');
+ }
+ $('sideHome')?.addEventListener('click',()=>show('home'));
+ $('personalToggle')?.addEventListener('click',()=>show(personal));
+ $('publicToggle')?.addEventListener('click',()=>show(publicPage));
+ $('adminToggle')?.addEventListener('click',()=>show(account));
+ $('sideSaved')?.addEventListener('click',()=>{show(personal);document.querySelector('.filter[data-filter="favorites"]')?.click();});
+ $('homePersonalAction')?.addEventListener('click',()=>show(personal));
+ $('homePublicAction')?.addEventListener('click',()=>show(publicPage));
+ $('closePlugins')?.addEventListener('click',()=>show('home'));
+ document.querySelectorAll('[data-close-drawer]').forEach(node=>node.addEventListener('click',()=>show('home')));
+ $('drawerBackdrop')?.addEventListener('click',()=>{$('sideNav')?.classList.remove('mobile-open');$('drawerBackdrop')?.classList.remove('open');});
+ $('sideNavToggle')?.addEventListener('click',()=>{$('sideNav')?.classList.toggle('mobile-open');$('drawerBackdrop')?.classList.toggle('open');});
+})();
+</script>
 </body>
 </html>
 
