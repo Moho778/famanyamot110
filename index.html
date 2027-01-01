@@ -570,7 +570,7 @@ main{width:100%;max-width:none;margin:0;min-height:calc(100vh - 120px);padding:2
   </section>
   <section>
    <div class="card player-card pro-player" id="playerCard">
-<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><div class="mini-track-info" id="miniTrackInfo"><span id="miniTrackTitle"></span><span id="miniTrackArtist"></span></div><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt="کاور مداحی"><button class="mini-expand-toggle" id="miniExpandToggle" type="button" aria-label="باز کردن پخش‌کننده" title="باز کردن پخش‌کننده">⌃</button><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button></div>
+<div class="pro-player-top"><span class="player-source" id="playerSource"></span><span class="audio-visualizer" id="audioVisualizer" aria-label="در حال پخش"><i></i><i></i><i></i><i></i><i></i></span><div class="mini-track-info" id="miniTrackInfo"><span id="miniTrackTitle"></span><span id="miniTrackArtist"></span></div><img id="miniCoverArt" class="mini-cover" src="./brand-art.webp?v=2" alt="کاور مداحی"><button class="mini-expand-toggle" id="miniExpandToggle" type="button" aria-label="باز کردن پخش‌کننده" title="باز کردن پخش‌کننده">⌃</button><button class="mini-float-toggle" id="miniFloatToggle" type="button" aria-label="حالت شناور" title="حالت شناور">◉</button><button class="mini-queue-toggle" id="miniQueueToggle" type="button" aria-label="نمایش صف پخش" title="صف پخش">☷</button></div>
 <div class="pro-cover"><div class="cover-glow"></div><img id="coverArt" src="./brand-art.webp?v=2" alt="کاور مداحی"></div>
 <div class="pro-track-info"><div class="now-title" id="nowPlaying">مداحی انتخاب نشده</div><div class="pro-subtitle" id="playerSubtitle"></div><div class="track-tags" id="trackTags"></div></div>
 <audio id="player" preload="metadata"></audio>
@@ -635,6 +635,7 @@ main{width:100%;max-width:none;margin:0;min-height:calc(100vh - 120px);padding:2
   </section>
  </div>
 </main>
+<button id="miniPlayerRestoreTab" type="button" aria-label="نمایش دوباره پخش‌کننده" title="نمایش پخش‌کننده">♫</button>
 <nav class="bottom-nav" aria-label="ناوبری اصلی">
 <button class="nav-item active" id="bottomHome" type="button" aria-label="خانه">
  <span class="nav-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg></span><span>خانه</span>
@@ -1689,6 +1690,157 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
  sync();
 })();
 </script>
+
+<style id="mini-player-three-modes-v1">
+#playerCard{transition:left .24s ease,top .24s ease,right .24s ease,bottom .24s ease,width .24s ease,height .24s ease,border-radius .24s ease,opacity .2s ease,transform .24s ease}
+#playerCard.player-mini .mini-expand-toggle{display:grid!important;place-items:center;order:6;flex:0 0 34px;width:34px;height:34px;border:0;border-radius:11px;background:#E0B65C;color:#211719;font-size:20px;line-height:1}
+#playerCard.player-mini .mini-float-toggle{display:grid!important;place-items:center;order:7;flex:0 0 30px;width:30px;height:34px;border:0;border-radius:10px;background:#493038;color:#E0B65C;font-size:18px}
+#playerCard.player-mini .mini-queue-toggle{display:none!important}
+#playerCard.player-mini .mini-track-info{display:flex!important;flex:1;min-width:0;flex-direction:column;gap:2px;overflow:hidden}
+#playerCard.player-mini #miniTrackTitle{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#playerCard.player-mini #miniTrackArtist{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#C7B9B8;font-size:10px}
+#playerCard.player-mini .pro-player-top{touch-action:pan-y}
+#playerCard.player-expanded{position:fixed!important;z-index:2200!important;inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:clamp(14px,3vw,30px)!important;border-radius:0!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:clamp(10px,2vh,22px)!important;background:var(--player)!important;overscroll-behavior:contain}
+#playerCard.player-expanded .pro-player-top{width:100%;min-height:44px;touch-action:none}
+#playerCard.player-expanded .mini-expand-toggle{display:grid!important;place-items:center;order:6;width:42px;height:42px;border:0;border-radius:13px;background:#E0B65C;color:#211719;font-size:22px}
+#playerCard.player-expanded .mini-expand-toggle:before{content:"";display:none}
+#playerCard.player-expanded .mini-expand-toggle{font-size:0}
+#playerCard.player-expanded .mini-expand-toggle:after{content:"⌄";font-size:25px}
+#playerCard.player-expanded .mini-float-toggle{display:none!important}
+#playerCard.player-expanded .mini-queue-toggle{display:none!important}
+#playerCard.player-expanded .pro-cover{display:block!important;width:min(66vw, min(42vh,360px))!important;max-width:360px!important;aspect-ratio:1;margin:0 auto!important}
+#playerCard.player-expanded .pro-cover img{width:100%;height:100%;object-fit:cover}
+#playerCard.player-expanded .pro-track-info{display:block!important;text-align:center;width:100%}
+#playerCard.player-expanded .seek-area{display:block!important;width:100%;margin-top:8px}
+#playerCard.player-expanded .time-row{display:flex!important}
+#playerCard.player-expanded .mini-time-row{display:none!important}
+#playerCard.player-expanded .play-controls{display:flex!important;justify-content:center;order:initial;margin:8px auto!important;gap:clamp(8px,2vw,18px)!important}
+#playerCard.player-expanded .play-controls .control{display:grid!important}
+#playerCard.player-expanded .pro-tools{display:flex!important;flex-wrap:wrap;justify-content:center}
+#playerCard.player-expanded .player-extra{max-width:680px;width:100%;margin-inline:auto}
+#playerCard.player-expanded .volume-row{display:flex!important}
+#playerCard.player-floating{position:fixed!important;z-index:1800!important;left:12px!important;top:120px!important;right:auto!important;bottom:auto!important;width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;max-width:64px!important;max-height:64px!important;margin:0!important;padding:5px!important;border-radius:50%!important;overflow:visible!important;display:block!important;box-sizing:border-box!important;touch-action:none!important;cursor:grab!important;background:conic-gradient(#E0B65C var(--mini-progress,0%),#6A555B var(--mini-progress,0%))!important;border:0!important;box-shadow:0 5px 22px #0006!important;transition:left .2s ease,top .2s ease,transform .2s ease!important}
+#playerCard.player-floating:active{cursor:grabbing!important}
+#playerCard.player-floating:before{content:"";position:absolute;inset:3px;border-radius:50%;background:#2A1B20;z-index:0}
+#playerCard.player-floating .pro-player-top{position:relative;z-index:1;width:54px;height:54px;min-height:54px;margin:0!important;padding:0!important;display:block!important}
+#playerCard.player-floating .mini-cover{display:block!important;position:absolute;inset:0;width:54px!important;height:54px!important;min-width:54px!important;max-width:54px!important;object-fit:cover;border-radius:50%!important}
+#playerCard.player-floating .mini-track-info,#playerCard.player-floating .player-source,#playerCard.player-floating .audio-visualizer,#playerCard.player-floating .mini-expand-toggle,#playerCard.player-floating .mini-float-toggle,#playerCard.player-floating .mini-queue-toggle,#playerCard.player-floating .play-controls,#playerCard.player-floating .pro-cover,#playerCard.player-floating .pro-track-info,#playerCard.player-floating .seek-area,#playerCard.player-floating .pro-tools,#playerCard.player-floating .player-extra,#playerCard.player-floating .volume-row{display:none!important}
+#playerCard.player-hidden{display:none!important}
+#miniPlayerRestoreTab{display:none;position:fixed;z-index:1801;right:0;top:45%;width:23px;height:58px;border:1px solid #E0B65C;border-right:0;border-radius:14px 0 0 14px;background:#2A1B20;color:#E0B65C;font-size:17px;box-shadow:0 3px 14px #0005}
+body.mini-player-hidden #miniPlayerRestoreTab{display:grid;place-items:center}
+body.has-player-dock.mini-player-hidden{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+body.has-player-dock #playerCard.player-mini{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:600px){
+ #playerCard.player-expanded{padding:12px!important;gap:10px!important}
+ #playerCard.player-expanded .pro-cover{width:min(72vw,34vh,300px)!important}
+ #playerCard.player-floating{width:64px!important;height:64px!important}
+}
+</style>
+
+
+<script id="mini-player-three-modes-v1">
+(()=>{
+ const card=document.getElementById('playerCard'),restore=document.getElementById('miniPlayerRestoreTab');
+ if(!card||!restore||card.dataset.threeModesReady)return;
+ card.dataset.threeModesReady='1';
+ const expand=document.getElementById('miniExpandToggle'),floatButton=document.getElementById('miniFloatToggle');
+ const nav=document.querySelector('.bottom-nav'),header=document.querySelector('.topbar');
+ const MODE_KEY='faman-mini-player-mode-v1',POS_KEY='faman-mini-player-position-v1';
+ const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:JSON.parse(v);}catch(_){return fallback;}};
+ let mode=read(MODE_KEY,'normal');if(!['normal','expanded','floating','hidden'].includes(mode))mode='normal';
+ let pos=read(POS_KEY,null),drag=null,suppressClick=false;
+ const saveMode=()=>{try{localStorage.setItem(MODE_KEY,JSON.stringify(mode));}catch(_){}};
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ const bounds=()=>({minY:Math.max(8,(header?.getBoundingClientRect().bottom||0)+8),maxY:Math.max(8,window.innerHeight-(nav?.getBoundingClientRect().height||70)-72-8)});
+ function placeFloating(x,y,snap=false){
+  const maxX=Math.max(8,window.innerWidth-72),b=bounds();
+  x=clamp(x,8,maxX);y=clamp(y,b.minY,b.maxY);
+  if(snap)x=x+32<window.innerWidth/2?8:maxX;
+  card.style.left=x+'px';card.style.top=y+'px';card.style.right='auto';card.style.bottom='auto';
+  pos={x,y};try{localStorage.setItem(POS_KEY,JSON.stringify(pos));}catch(_){}
+ }
+ function applyMode(next,persist=true){
+  if(!['normal','expanded','floating','hidden'].includes(next))next='normal';
+  mode=next;if(persist)saveMode();
+  card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');
+  document.body.classList.remove('mini-player-hidden');
+  if(next==='normal'){
+   card.classList.add('player-mini');card.style.left='';card.style.top='';card.style.right='';card.style.bottom='';
+   if(expand){expand.textContent='⌃';expand.setAttribute('aria-label','بزرگ کردن پخش‌کننده');}
+  }else if(next==='expanded'){
+   card.classList.add('player-expanded');
+   if(expand){expand.textContent='⌄';expand.setAttribute('aria-label','بازگشت به مینی‌پلیر');}
+  }else if(next==='floating'){
+   card.classList.add('player-floating');if(!pos)pos={x:12,y:Math.max(90,Math.round(innerHeight*.42))};placeFloating(pos.x,pos.y,false);
+  }else{
+   card.classList.add('player-hidden','player-mini');document.body.classList.add('mini-player-hidden');
+  }
+  document.body.classList.toggle('has-player-dock',next!=='hidden'&&!document.body.classList.contains('home-player'));
+ }
+ function canUseDock(){return !document.body.classList.contains('home-player')&&card.parentElement===document.body;}
+ function restoreSavedMode(){
+  if(!canUseDock())return;
+  if(card.classList.contains('player-mini')||card.classList.contains('player-expanded')||card.classList.contains('player-floating')||card.classList.contains('player-hidden'))applyMode(mode,false);
+ }
+ // Reapply saved mode when app navigation or a new track moves the player into its dock.
+ new MutationObserver(()=>{if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')applyMode(mode,false);}).observe(card,{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')applyMode(mode,false);}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ if(expand){
+  expand.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();applyMode(mode==='expanded'?'normal':'expanded');},true);
+ }
+ if(floatButton)floatButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();applyMode('floating');});
+ restore.addEventListener('click',()=>applyMode('normal'));
+ card.addEventListener('click',e=>{
+  if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;return;}
+  if(card.classList.contains('player-floating')){e.preventDefault();e.stopImmediatePropagation();applyMode('normal');}
+ },true);
+ function startDrag(e){
+  const floating=card.classList.contains('player-floating'),expanded=card.classList.contains('player-expanded'),mini=card.classList.contains('player-mini');
+  if(!floating&&!expanded&&!mini)return;
+  if(!floating&&e.target.closest('button,input,select,textarea,a,.play-controls,.seek-area'))return;
+  if(expanded&&!e.target.closest('.pro-player-top'))return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,floating,expanded,mini,moved:false};
+  try{card.setPointerCapture(e.pointerId);}catch(_){}
+ }
+ function moveDrag(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.abs(dx)>7||Math.abs(dy)>7)drag.moved=true;
+  if(drag.floating){
+   placeFloating((pos?.x??12)+(e.clientX-drag.lastX),(pos?.y??120)+(e.clientY-drag.lastY),false);
+  }
+  drag.lastX=e.clientX;drag.lastY=e.clientY;
+ }
+ function endDrag(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const d=drag;drag=null;
+  if(d.moved){suppressClick=true;setTimeout(()=>{suppressClick=false;},350);}
+  const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(d.floating){
+   if(d.moved)placeFloating(pos?.x??12,pos?.y??120,true);
+   else applyMode('normal');
+  }else if(d.expanded&&dy>55){applyMode('normal');}
+  else if(d.mini){
+   if(dx>65||dx< -65)applyMode('hidden');
+   else if(dy< -55)applyMode('expanded');
+  }
+ }
+ card.addEventListener('pointerdown',startDrag);
+ card.addEventListener('pointermove',moveDrag);
+ card.addEventListener('pointerup',endDrag);
+ card.addEventListener('pointercancel',endDrag);
+ player.addEventListener('timeupdate',()=>{
+  const duration=Number.isFinite(player.duration)&&player.duration>0?player.duration:0;
+  const current=Number.isFinite(player.currentTime)?player.currentTime:0;
+  card.style.setProperty('--mini-progress',(duration?current/duration*100:0)+'%');
+ });
+ window.addEventListener('resize',()=>{if(mode==='floating'&&pos)placeFloating(pos.x,pos.y,false);});
+ if(mode==='floating'&&pos)placeFloating(pos.x,pos.y,false);
+ restoreSavedMode();
+})();
+</script>
+
 </body>
 </html>
 
