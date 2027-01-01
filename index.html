@@ -942,7 +942,11 @@ document.getElementById('localSort')?.addEventListener('change',async event=>{
   renderLocalTracks();
  }
 });
+const trackMetadataObservers=new WeakMap();
 function renderTrackRows(queue,target,query,mode,isLocal){
+ const previousObserver=trackMetadataObservers.get(target);if(previousObserver)previousObserver.disconnect();
+ const metadataObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){metadataObserver.unobserve(entry.target);entry.target._loadRowTags?.();}}},{root:target,rootMargin:'220px 0px',threshold:0.01}):null;
+ if(metadataObserver)trackMetadataObservers.set(target,metadataObserver);
  const normalized=query.trim().toLocaleLowerCase('fa');
  const visible=queue.map((file,index)=>({file,index})).filter(item=>{
   const matches=displayName(item.file).toLocaleLowerCase('fa').includes(normalized);
@@ -967,7 +971,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
    row.addEventListener('dragend',()=>{localDragIndex=-1;});
   }
   const no=document.createElement('span');no.className='track-no';no.textContent=active?'♫':String(position+1).padStart(2,'0');
-  const cover=document.createElement('img');cover.className='track-cover';cover.src='./brand-art.webp?v=2';cover.alt='';cover.loading='eager';cover.decoding='async';
+  const cover=document.createElement('img');cover.className='track-cover';cover.src='./brand-art.webp?v=2';cover.alt='';cover.loading='lazy';cover.decoding='async';
   const info=document.createElement('span');info.className='track-info';
   const name=document.createElement('span');name.className='track-name';name.textContent=displayName(item.file);
   const meta=document.createElement('span');meta.className='track-meta';meta.textContent=item.file.displayArtist||(isLocal?'مداحی شخصی':'آرشیو عمومی');
@@ -991,7 +995,8 @@ function renderTrackRows(queue,target,query,mode,isLocal){
     }
     play.setAttribute('aria-label','پخش '+name.textContent);
     }catch(error){console.warn('Row audio metadata:',error);}};
-   loadRowTags();
+   row._loadRowTags=loadRowTags;
+   if(metadataObserver)metadataObserver.observe(row);else loadRowTags();
   }
   const fav=document.createElement('button');fav.className='fav'+(favorites.has(key)?' on':'');fav.type='button';fav.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="'+(favorites.has(key)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.3 4.3 0 0 1 12 6.7a4.3 4.3 0 0 1 8.8 2.1Z"/></svg>';fav.setAttribute('aria-label',favorites.has(key)?'حذف از علاقه‌مندی‌ها':'افزودن به علاقه‌مندی‌ها');
   fav.addEventListener('click',event=>{event.stopPropagation();if(favorites.has(key))favorites.delete(key);else favorites.add(key);saveFavorites();const publicScroll=publicList.scrollTop,localScroll=list.scrollTop;renderTracks();renderLocalTracks();publicList.scrollTop=publicScroll;list.scrollTop=localScroll;});
