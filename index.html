@@ -1926,3 +1926,73 @@ body.has-player-dock{padding-bottom:calc(var(--mini-dock-height) + var(--mobile-
 }
 @media(prefers-reduced-motion:reduce){#playerCard.player-ready.player-mini{animation:none!important;transition:none!important}}
 </style>
+
+
+<style id="compact-whole-app-layout-v1">
+/* Reduce unused space across every app page without changing playback behavior. */
+:root{--page-gap:12px;--section-gap:10px}
+main{padding-top:18px!important;padding-bottom:18px!important}
+#pageStage{max-width:980px}
+.page-panel{min-width:0}
+.home-page-heading{margin:0 0 12px!important}
+.home-page-heading h1{margin-top:3px!important;line-height:1.4!important}
+.drawer-head{padding-bottom:10px!important;margin-bottom:12px!important}
+.drawer-head strong{font-size:20px!important}
+#pluginContent{gap:12px!important}
+.card,.library{padding:13px!important;border-radius:15px!important}
+.section-head{margin-bottom:10px!important}
+.search-wrap{margin-bottom:9px!important}
+.filters{gap:6px!important;margin-bottom:9px!important}
+.track-list{gap:2px!important}
+.track{min-height:62px!important;padding:6px 7px!important;gap:8px!important}
+.track-cover{width:48px!important;height:48px!important;flex-basis:48px!important}
+.track-play{width:40px!important;height:40px!important;flex-basis:40px!important}
+.side-nav-item{min-height:44px!important;padding-block:8px!important}
+.admin-inner{padding-top:10px!important}
+.field{margin:5px 0 8px!important}
+.player-extra{margin:8px 0!important;padding:11px!important}
+@media(max-width:760px){
+ main{padding:10px 10px 16px!important}
+ .topbar{min-height:54px!important;padding:6px 10px!important}
+ .brand{gap:7px!important}
+ .brand img{width:34px!important;height:34px!important}
+ .brand-title{font-size:16px!important}
+ .top-actions{gap:4px!important}
+ .side-action,.icon-btn,.theme-toggle{min-height:40px!important}
+ .side-action{width:40px!important;min-width:40px!important}
+ .home-page-heading{margin:0 0 9px!important}
+ .home-page-heading h1{font-size:20px!important}
+ .drawer-head{padding-bottom:8px!important;margin-bottom:10px!important}
+ .drawer-head strong{font-size:18px!important}
+ #pluginContent{gap:9px!important}
+ .card,.library{padding:10px!important;border-radius:13px!important}
+ .section-head{gap:7px!important;margin-bottom:8px!important}
+ .section-title{font-size:15px!important}
+ .search-wrap{margin-bottom:8px!important}
+ .search-wrap input{min-height:42px!important;padding-block:7px!important}
+ .filters{gap:5px!important;margin-bottom:7px!important}
+ .filter{min-height:34px!important;padding:5px 10px!important}
+ .track{min-height:56px!important;padding:5px 5px!important;gap:7px!important}
+ .track-cover{width:44px!important;height:44px!important;flex-basis:44px!important}
+ .track-name{font-size:12px!important}
+ .track-meta{font-size:10px!important}
+ .track-play{width:38px!important;height:38px!important;flex-basis:38px!important}
+ .track-play svg{width:17px!important;height:17px!important}
+ .empty{padding:18px 10px!important;margin:5px 0!important}
+ .plugin-panel.open{padding:0!important}
+ .field{min-height:42px!important;padding:8px 10px!important;margin:4px 0 7px!important}
+ .admin-card details summary{min-height:46px!important;padding:8px 10px!important}
+ .admin-inner{padding-top:8px!important}
+ .primary{min-height:42px!important}
+ /* Keep the mini-player and bottom navigation geometry untouched. */
+ #playerCard.player-mini,#playerCard.player-ready.player-mini,
+ .bottom-nav,.bottom-nav *{box-sizing:border-box}
+}
+@media(max-width:380px){
+ main{padding-inline:8px!important}
+ .card,.library{padding:9px!important}
+ .track{gap:6px!important}
+ .track-cover{width:42px!important;height:42px!important;flex-basis:42px!important}
+ .section-title{font-size:14px!important}
+}
+</style>
