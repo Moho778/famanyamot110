@@ -82,6 +82,25 @@ jobs:
           mkdir -p ../dist
           cp app/build/outputs/apk/debug/app-debug.apk ../dist/faman-yamat-debug.apk
 
+      - name: Launch app on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            adb install -r native-player/app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
+            adb shell am start -n com.moho778.famanyamat/.MainActivity
+            sleep 15
+            if ! adb shell pidof com.moho778.famanyamat; then
+              echo "App process exited after launch. Recent Android crash log:"
+              adb logcat -d -t 1200
+              exit 1
+            fi
+            echo "App process stayed alive after launch."
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
