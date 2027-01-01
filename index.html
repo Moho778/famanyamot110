@@ -2025,3 +2025,21 @@ document.getElementById('bottomSettings')?.addEventListener('click',()=>{documen
 #playerCard.player-mini .mini-expand-toggle:active,#playerCard.player-mini .play-controls button:active{transform:scale(.94)!important}
 @media(max-width:370px){#playerCard.player-mini{grid-template-columns:38px minmax(38px,1fr) 28px 29px 35px 28px!important;column-gap:3px!important;padding-left:7px!important;padding-right:7px!important}#playerCard.player-mini .mini-cover{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}#playerCard.player-mini .mini-expand-toggle{width:28px!important;min-width:28px!important}#playerCard.player-mini .play-controls #playPause{width:35px!important;height:36px!important}#playerCard.player-mini #miniTrackTitle{font-size:11px!important}#playerCard.player-mini #miniTrackArtist{font-size:9px!important}}
 </style>
+
+<style id="bottom-nav-white-black-v1">
+@media(max-width:760px){
+ .bottom-nav{
+  background:#fff!important;
+  border-top:1px solid #e7e7e7!important;
+  box-shadow:0 -3px 14px rgba(0,0,0,.06)!important;
+ }
+ .bottom-nav .nav-item,
+ .bottom-nav .nav-item.active{color:#000!important}
+ .bottom-nav .nav-icon-wrap,
+ .bottom-nav .nav-item.active .nav-icon-wrap{background:transparent!important}
+ .bottom-nav .nav-icon-wrap svg{
+  color:#000!important;stroke:#000!important;fill:none!important;
+ }
+ .bottom-nav .nav-item>span:last-child{color:#000!important}
+}
+</style>
