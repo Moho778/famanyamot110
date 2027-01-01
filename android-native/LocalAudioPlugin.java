@@ -67,7 +67,7 @@ public class LocalAudioPlugin extends Plugin {
             MediaStore.Audio.Media.SIZE,
             MediaStore.Audio.Media.MIME_TYPE
         };
-        String selection = MediaStore.Audio.Media.IS_MUSIC + " != 0";
+        String selection = null;
         String sort = MediaStore.Audio.Media.TITLE + " COLLATE NOCASE ASC";
         try (Cursor cursor = getContext().getContentResolver().query(collection, projection, selection, null, sort)) {
             if (cursor != null) {
