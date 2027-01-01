@@ -31,21 +31,41 @@ Deno.serve(async (req) => {
   try {
     const update = await req.json();
     const message = update.channel_post;
-    const channelUsername = message?.chat?.username?.toLowerCase();
+    const chat = message?.chat;
+    const channelUsername = typeof chat?.username === "string" ? chat.username.toLowerCase() : null;
     const channelKeys: Record<string, string> = {
       "famanyamot110": "famanyamot110",
       "famanyamot128": "famanyamot128",
     };
     const channelKey = channelUsername ? channelKeys[channelUsername] : undefined;
-    if (!message?.chat || !channelKey) {
-      return Response.json({ ok: true, ignored: "not a configured channel" });
-    }
 
-    const media = message.audio ?? message.voice ??
-      (message.document && (
+    const media = message?.audio ?? message?.voice ??
+      (message?.document && (
         message.document.mime_type?.startsWith("audio/") ||
         /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(message.document.file_name ?? "")
       ) ? message.document : null);
+
+    console.log("Telegram channel diagnostic", JSON.stringify({
+      update_type: Object.keys(update ?? {}).filter((key) => key !== "update_id"),
+      chat_id: chat?.id ? String(chat.id) : null,
+      chat_type: chat?.type ?? null,
+      chat_username: channelUsername,
+      chat_title: chat?.title ?? null,
+      message_id: message?.message_id ?? null,
+      channel_recognized: Boolean(channelKey),
+      media_kind: message?.audio ? "audio" : message?.voice ? "voice" : message?.document ? "document" : "other",
+      media_mime_type: message?.audio?.mime_type ?? message?.voice?.mime_type ?? message?.document?.mime_type ?? null,
+      media_file_name: message?.document?.file_name ?? null,
+      media_detected_as_audio: Boolean(media?.file_id),
+    }));
+
+    if (!chat || !channelKey) {
+      return Response.json({
+        ok: true,
+        ignored: "not a configured channel",
+        diagnostic: { chat_username: channelUsername, chat_id: chat?.id ? String(chat.id) : null },
+      });
+    }
 
     if (!media?.file_id) return Response.json({ ok: true, ignored: "no audio" });
     if (media.file_size && media.file_size > 20 * 1024 * 1024) {
