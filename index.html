@@ -1085,7 +1085,18 @@ function playTrack(index,queue=tracks){
  currentQueue=queue;currentIndex=index;const file=queue[index];document.getElementById('downloadCurrent').hidden=!!file.localFile;
  if(file.deviceMediaId&&!file.localUrl){
   document.getElementById('playerHint').textContent='در حال آماده‌سازی فایل از حافظه گوشی…';
-  window.famanPrepareDeviceAudio?.(file).then(()=>playTrack(index,queue)).catch(error=>{document.getElementById('playerHint').textContent='خواندن فایل از گوشی ناموفق بود: '+error.message;});
+  const prepare=window.famanPrepareDeviceAudio;
+  if(typeof prepare!=='function'){
+   document.getElementById('playerHint').textContent='ارتباط با بخش اندروید آماده نیست؛ برنامه را یک‌بار ببند و دوباره باز کن.';
+   return;
+  }
+  Promise.resolve().then(()=>prepare(file)).then(()=>{
+   if(!file.localUrl)throw new Error('مسیر فایل آماده نشد.');
+   playTrack(index,queue);
+  }).catch(error=>{
+   console.warn('Device audio preparation failed:',error);
+   document.getElementById('playerHint').textContent='آماده‌سازی فایل ناموفق بود؛ دسترسی موسیقی گوشی و وجود فایل را بررسی کن.';
+  });
   return;
  }
  recordPlay(file);
@@ -1177,15 +1188,19 @@ document.querySelectorAll('.filter[data-public-filter]').forEach(button=>button.
 }));
 
 function startPersonalLibraryPlayback(shuffle){
- const queue=[...localTracks];
- if(!queue.length){showAppToast('هنوز مداحی‌ای در پلی‌لیست شخصی وجود ندارد.');return;}
+ const queue=localTracks.filter(file=>file&&file.localFile&&(file.localUrl||file.deviceMediaId));
+ if(!queue.length){showAppToast('فایل قابل‌پخش در پلی‌لیست شخصی پیدا نشد.');return;}
  if(shuffle){
   for(let i=queue.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1));
    [queue[i],queue[j]]=[queue[j],queue[i]];
   }
  }
- playTrack(0,queue);
+ try{playTrack(0,queue);}
+ catch(error){
+  console.warn('Personal playlist playback failed:',error);
+  document.getElementById('playerHint').textContent='شروع پخش ناموفق بود؛ فایل یا دسترسی آن را بررسی کن.';
+ }
 }
 document.getElementById('playAll')?.addEventListener('click',()=>startPersonalLibraryPlayback(false));
 document.getElementById('shuffleAll')?.addEventListener('click',()=>startPersonalLibraryPlayback(true));
