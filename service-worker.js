@@ -1,4 +1,4 @@
-const CACHE_NAME = "faman-yamat-pwa-v121";
+const CACHE_NAME = "faman-yamat-pwa-v122";
 const CACHE_PREFIX = "faman-yamat-pwa-";
 const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./brand-art.webp?v=2"];
 
