@@ -1875,6 +1875,18 @@ private fun OnlineFeatureScreen() {
                 override fun onPageFinished(view: WebView, url: String?) {
                     canGoBack = view.canGoBack()
                 }
+
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: android.webkit.WebResourceRequest
+                ): Boolean {
+                    val uri = request.url
+                    if (uri.scheme == "https" && (uri.host == "t.me" || uri.host == "telegram.me")) {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                        return true
+                    }
+                    return false
+                }
             }
             setBackgroundColor(android.graphics.Color.BLACK)
             loadUrl("https://moho778.github.io/famanyamot110/")
