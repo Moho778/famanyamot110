@@ -1,12 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-// Temporary isolation: keep audio playback independent from the native MediaSession service.
-// This avoids starting the Android foreground media service while diagnosing playback crashes.
-const MediaSession = {
-  setMetadata: async () => {},
-  setPositionState: async () => {},
-  setPlaybackState: async () => {},
-  setActionHandler: async () => {}
-};
+import { MediaSession } from '@jofr/capacitor-media-session';
 
 const NativeAudio = registerPlugin('LocalAudioLibrary');
 
@@ -23,6 +16,7 @@ const start = () => {
     title: title(), artist: artist(), album: 'فمن یمت',
     artwork: [{ src: artwork(), sizes: '512x512', type: artwork().endsWith('.svg') ? 'image/svg+xml' : 'image/webp' }]
   }));
+  window.famanUpdateMediaSessionMetadata = updateMetadata;
   const updatePosition = () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
       call(MediaSession.setPositionState({ position: Math.min(audio.currentTime || 0, audio.duration), duration: audio.duration, playbackRate: audio.playbackRate || 1 }));
