@@ -21,6 +21,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -117,13 +118,19 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         resumeTick.value += 1 // هر بار برنامه باز می‌شود موسیقی‌های جدید گوشی دوباره بررسی می‌شوند
-        val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
-        val future = MediaController.Builder(this, token).buildAsync()
-        controllerFuture = future
-        future.addListener(
-            { runCatching { controllerState.value = future.get() } },
-            ContextCompat.getMainExecutor(this)
-        )
+        // اتصال سرویس اختیاری است؛ خطای راه‌اندازی MediaSession نباید خود Activity را ببندد.
+        runCatching {
+            val token = SessionToken(this, ComponentName(this, PlaybackService::class.java))
+            val future = MediaController.Builder(this, token).buildAsync()
+            controllerFuture = future
+            future.addListener(
+                { runCatching { controllerState.value = future.get() } },
+                ContextCompat.getMainExecutor(this)
+            )
+        }.onFailure {
+            controllerFuture = null
+            controllerState.value = null
+        }
     }
 
     override fun onStop() {
@@ -155,6 +162,7 @@ private fun FayaApp(player: MediaController?, resumeTick: Int) {
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("فمن یمت_library", Context.MODE_PRIVATE) }
     var welcomeVisible by remember { mutableStateOf(!prefs.getBoolean("native_welcome_seen_v1", false)) }
+    val brandArtwork = remember(context) { loadBrandArtwork(context)?.asImageBitmap() }
 
     LaunchedEffect(welcomeVisible) {
         if (welcomeVisible) {
@@ -819,12 +827,21 @@ private fun FayaApp(player: MediaController?, resumeTick: Int) {
                     .padding(horizontal = 28.dp, vertical = 38.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_logo),
-                    contentDescription = "نشان فمن یمت",
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(112.dp)
-                )
+                if (brandArtwork != null) {
+                    Image(
+                        bitmap = brandArtwork,
+                        contentDescription = "نشان فمن یمت",
+                        modifier = Modifier.size(144.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_logo),
+                        contentDescription = "نشان فمن یمت",
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(112.dp)
+                    )
+                }
                 Spacer(Modifier.height(18.dp))
                 Text(
                     "خوش آمدید",
