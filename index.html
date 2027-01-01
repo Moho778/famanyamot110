@@ -1150,18 +1150,7 @@ function playTrack(index,queue=tracks){
   document.getElementById('playerSubtitle').textContent=artist;
   document.getElementById('trackTags').textContent='';
   updateSystemMediaMetadata(file);
-  const getArtwork=window.famanGetDeviceArtwork;
-  if(typeof getArtwork==='function'){
-   Promise.resolve().then(()=>getArtwork(file)).then(url=>{
-    if(url&&currentQueue===queue&&currentIndex===index){
-     const cover=document.getElementById('coverArt');
-     const miniCover=document.getElementById('miniCoverArt');
-     cover.src=url;cover.alt='کاور '+title;
-     miniCover.src=url;
-     updateSystemMediaMetadata(file);
-    }
-   }).catch(error=>console.warn('Device artwork:',error));
-  }
+  // Native artwork extraction is temporarily disabled while isolating Android playback crashes.
  }else{
   getTrackTags(file).then(tags=>{
    if(currentQueue===queue&&currentIndex===index)showTrackTags(tags,file);
