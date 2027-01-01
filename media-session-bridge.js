@@ -77,6 +77,7 @@ const start = () => {
           localUrl: null,
           size: Number(item.size) || 0,
           duration: Number(item.duration) || 0,
+          lastModified: Number(item.dateAdded) || 0,
           blob: null,
           localOrder: scanned.length
         });
