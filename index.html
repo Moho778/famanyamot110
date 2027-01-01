@@ -939,6 +939,16 @@ function renderTrackRows(queue,target,query,mode,isLocal){
     const usableTitle=taggedTitle&&!/^@/.test(taggedTitle)?taggedTitle:cleanName(item.file.name);
     name.textContent=usableTitle||'مداحی';
     meta.textContent=taggedArtist||(isLocal?'مداحی شخصی':'آرشیو عمومی');
+    const picture=tags.picture||tags.APIC||tags.covr;
+    const imageData=picture&&(picture.data||picture);
+    if(imageData&&imageData.length){
+     const bytes=imageData instanceof Uint8Array?imageData:new Uint8Array(imageData);
+     const mime=(picture.format&&String(picture.format).startsWith('image/'))?picture.format:'image/jpeg';
+     if(item.file._rowCoverUrl)URL.revokeObjectURL(item.file._rowCoverUrl);
+     item.file._rowCoverUrl=URL.createObjectURL(new Blob([bytes],{type:mime}));
+     cover.src=item.file._rowCoverUrl;
+     cover.alt='کاور '+name.textContent;
+    }
     play.setAttribute('aria-label','پخش '+name.textContent);
    }).catch(()=>{});
   }
