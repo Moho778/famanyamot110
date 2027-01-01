@@ -1739,7 +1739,7 @@ body.has-player-dock #playerCard.player-mini{bottom:calc(76px + env(safe-area-in
 
 
 <script id="mini-player-three-modes-v1">
-(()=>{
+try{(()=>{
  const card=document.getElementById('playerCard'),restore=document.getElementById('miniPlayerRestoreTab');
  if(!card||!restore||card.dataset.threeModesReady)return;
  card.dataset.threeModesReady='1';
@@ -1839,7 +1839,7 @@ body.has-player-dock #playerCard.player-mini{bottom:calc(76px + env(safe-area-in
  window.addEventListener('resize',()=>{if(mode==='floating'&&pos)placeFloating(pos.x,pos.y,false);});
  if(mode==='floating'&&pos)placeFloating(pos.x,pos.y,false);
  restoreSavedMode();
-})();
+})();}catch(error){console.error("Mini player modes disabled:",error);}
 </script>
 
 </body>
