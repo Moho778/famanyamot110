@@ -974,7 +974,7 @@ function renderTrackRows(queue,target,query,mode,isLocal){
   info.append(name,document.createElement('br'),meta);
   {
    // نمایش نام و خواننده از تگ صوتی؛ اطلاعات اضافی فایل در فهرست نشان داده نمی‌شود.
-   if(!(item.file.deviceMediaId&&!item.file.localUrl))getTrackTags(item.file).then(tags=>{
+   const loadRowTags=async()=>{try{if(item.file.deviceMediaId&&!item.file.localUrl)await window.famanPrepareDeviceAudio?.(item.file);const tags=await getTrackTags(item.file);
     if(!row.isConnected)return;
     const first=(...values)=>values.map(tagText).find(value=>value.length>0)||'';
     const taggedTitle=first(tags.title,tags.TIT2,tags['©nam']);
@@ -990,7 +990,8 @@ function renderTrackRows(queue,target,query,mode,isLocal){
      cover.alt='کاور '+name.textContent;
     }
     play.setAttribute('aria-label','پخش '+name.textContent);
-   }).catch(()=>{});
+    }catch(error){console.warn('Row audio metadata:',error);}};
+   loadRowTags();
   }
   const fav=document.createElement('button');fav.className='fav'+(favorites.has(key)?' on':'');fav.type='button';fav.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="'+(favorites.has(key)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10.1-8.8 10.1S3.2 14 3.2 8.8A4.3 4.3 0 0 1 12 6.7a4.3 4.3 0 0 1 8.8 2.1Z"/></svg>';fav.setAttribute('aria-label',favorites.has(key)?'حذف از علاقه‌مندی‌ها':'افزودن به علاقه‌مندی‌ها');
   fav.addEventListener('click',event=>{event.stopPropagation();if(favorites.has(key))favorites.delete(key);else favorites.add(key);saveFavorites();const publicScroll=publicList.scrollTop,localScroll=list.scrollTop;renderTracks();renderLocalTracks();publicList.scrollTop=publicScroll;list.scrollTop=localScroll;});
