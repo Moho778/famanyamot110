@@ -1752,12 +1752,24 @@ try{(()=>{
  const expand=document.getElementById('miniExpandToggle'),floatButton=document.getElementById('miniFloatToggle');
  const nav=document.querySelector('.bottom-nav'),header=document.querySelector('.topbar');
  const MODE_KEY='faman-mini-player-mode-v1',POS_KEY='faman-mini-player-position-v1';
+ const VALID_MODES=['normal','expanded','floating','hidden'];
  const read=(key,fallback)=>{try{const v=localStorage.getItem(key);return v===null?fallback:JSON.parse(v);}catch(_){return fallback;}};
- let mode=read(MODE_KEY,'normal');if(!['normal','expanded','floating','hidden'].includes(mode))mode='normal';
- let pos=read(POS_KEY,null),drag=null,suppressClick=false,rafId=0,pendingPoint=null,dragBase=null,guideShown=read('faman-floating-guide-v1',false);
+ let mode=read(MODE_KEY,'normal');if(!VALID_MODES.includes(mode))mode='normal';
+ let pos=read(POS_KEY,null),drag=null,suppressClick=false,suppressTimer=0,rafId=0,pendingPoint=null,dragBase=null,guideShown=read('faman-floating-guide-v1',false);
  const saveMode=()=>{try{localStorage.setItem(MODE_KEY,JSON.stringify(mode));}catch(_){}};
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  const bounds=()=>({minY:Math.max(8,(header?.getBoundingClientRect().bottom||0)+8),maxY:Math.max(8,window.innerHeight-(nav?.getBoundingClientRect().height||70)-72-8)});
+ function clearFloatingStyles(){
+  ['left','top','right','bottom','width','height','transform','transition'].forEach(name=>card.style.removeProperty(name));
+ }
+ function releaseDragCapture(pointerId){
+  try{if(pointerId!==undefined&&card.hasPointerCapture(pointerId))card.releasePointerCapture(pointerId);}catch(_){}
+ }
+ function resetDrag(pointerId){
+  if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+  pendingPoint=null;dragBase=null;drag=null;
+  releaseDragCapture(pointerId);
+ }
  function placeFloating(x,y,snap=false,persist=true){
   const maxX=Math.max(8,window.innerWidth-72),b=bounds();
   x=clamp(x,8,maxX);y=clamp(y,b.minY,b.maxY);
@@ -1767,21 +1779,32 @@ try{(()=>{
   pos={x,y};
   if(persist)try{localStorage.setItem(POS_KEY,JSON.stringify(pos));}catch(_){}
  }
- function applyMode(next,persist=true){
-  if(!['normal','expanded','floating','hidden'].includes(next))next='normal';
-  mode=next;if(persist)saveMode();
+ function setPlayerMode(next,persist=true){
+  if(!VALID_MODES.includes(next))next='normal';
+  const previous=mode;
+  if(previous==='floating'&&next!=='floating'){
+   const pointerId=drag?.id;resetDrag(pointerId);
+   clearFloatingStyles();
+  }else if(next!=='floating'){
+   clearFloatingStyles();
+  }
+  mode=next;
+  if(persist)saveMode();
   card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');
   document.body.classList.remove('mini-player-hidden');
   if(next==='normal'){
-   card.classList.add('player-mini');card.style.left='';card.style.top='';card.style.right='';card.style.bottom='';card.style.transform='';
+   card.classList.add('player-mini');
    if(expand){expand.textContent='⌃';expand.setAttribute('aria-label','بزرگ کردن پخش‌کننده');}
   }else if(next==='expanded'){
    card.classList.add('player-expanded');
    if(expand){expand.textContent='⌄';expand.setAttribute('aria-label','بازگشت به مینی‌پلیر');}
   }else if(next==='floating'){
-   card.classList.add('player-floating');if(!pos)pos={x:12,y:Math.max(90,Math.round(innerHeight*.42))};placeFloating(pos.x,pos.y,false);
+   card.classList.add('player-floating');
+   if(!pos||!Number.isFinite(pos.x)||!Number.isFinite(pos.y))pos={x:12,y:Math.max(90,Math.round(innerHeight*.42))};
+   placeFloating(pos.x,pos.y,false,false);
   }else{
-   card.classList.add('player-hidden');document.body.classList.add('mini-player-hidden');
+   card.classList.add('player-hidden');
+   document.body.classList.add('mini-player-hidden');
   }
   document.body.classList.toggle('has-player-dock',next!=='hidden'&&!document.body.classList.contains('home-player'));
   window.__syncMiniPlayerControls?.();
@@ -1789,78 +1812,75 @@ try{(()=>{
  function canUseDock(){return !document.body.classList.contains('home-player')&&card.parentElement===document.body;}
  function restoreSavedMode(){
   if(!canUseDock())return;
-  if(card.classList.contains('player-mini')||card.classList.contains('player-expanded')||card.classList.contains('player-floating')||card.classList.contains('player-hidden'))applyMode(mode,false);
+  if(card.classList.contains('player-mini')||card.classList.contains('player-expanded')||card.classList.contains('player-floating')||card.classList.contains('player-hidden'))setPlayerMode(mode,false);
  }
- // Reapply saved mode when app navigation or a new track moves the player into its dock.
  const modeObserver=new MutationObserver(()=>{
   if(document.body.classList.contains('home-player')){card.classList.remove('player-mini','player-expanded','player-floating','player-hidden');document.body.classList.remove('mini-player-hidden');return;}
-  if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')applyMode(mode,false);
+  if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')setPlayerMode(mode,false);
  });
  modeObserver.observe(card,{attributes:true,attributeFilter:['class']});
  modeObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
- if(expand){
-  expand.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();applyMode(mode==='expanded'?'normal':'expanded');},true);
- }
+ if(expand)expand.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();setPlayerMode(mode==='expanded'?'normal':'expanded');},true);
  if(floatButton)floatButton.addEventListener('click',e=>{
   e.preventDefault();e.stopPropagation();
   if(!guideShown){
    guideShown=true;try{localStorage.setItem('faman-floating-guide-v1','true');}catch(_){}
    if(typeof showAppToast==='function')showAppToast('برای کوچک و شناور کردن پخش‌کننده، اینجا بزنید');
   }
-  applyMode('floating');
+  setPlayerMode('floating');
  });
- restore.addEventListener('click',()=>applyMode('normal'));
+ restore.addEventListener('click',()=>setPlayerMode('normal'));
  card.addEventListener('click',e=>{
-  if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;return;}
-  if(card.classList.contains('player-floating')){e.preventDefault();e.stopImmediatePropagation();applyMode('normal');}
+  if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;if(suppressTimer)clearTimeout(suppressTimer);suppressTimer=0;return;}
+  if(card.classList.contains('player-floating')){e.preventDefault();e.stopImmediatePropagation();setPlayerMode('normal');}
  },true);
  function startDrag(e){
-  const floating=card.classList.contains('player-floating'),expanded=card.classList.contains('player-expanded'),mini=card.classList.contains('player-mini');
-  if(!floating&&!expanded&&!mini)return;
-  if(!floating&&e.target.closest('button,input,select,textarea,a,.play-controls,.seek-area'))return;
-  if(expanded&&!e.target.closest('.pro-player-top'))return;
+  const floating=mode==='floating';
+  if(!floating)return;
+  if(e.target.closest('button,input,select,textarea,a,.play-controls,.seek-area'))return;
   if(e.pointerType==='mouse'&&e.button!==0)return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,floating,expanded,mini,moved:false};
-  if(floating)dragBase={x:pos?.x??12,y:pos?.y??120};
+  if(drag)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  dragBase={x:pos?.x??12,y:pos?.y??120};
   try{card.setPointerCapture(e.pointerId);}catch(_){}
  }
  function moveDrag(e){
   if(!drag||drag.id!==e.pointerId)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(Math.abs(dx)>7||Math.abs(dy)>7)drag.moved=true;
-  if(drag.floating){
-   pendingPoint={x:(dragBase?.x??12)+dx,y:(dragBase?.y??120)+dy};
+  if(drag.moved){
+   pendingPoint={x:dragBase.x+dx,y:dragBase.y+dy};
    if(!rafId)rafId=requestAnimationFrame(()=>{
-    rafId=0;if(!pendingPoint)return;
+    rafId=0;if(!pendingPoint||mode!=='floating')return;
     const point=pendingPoint;pendingPoint=null;
     placeFloating(point.x,point.y,false,false);
    });
   }
-  drag.lastX=e.clientX;drag.lastY=e.clientY;
  }
  function endDrag(e){
   if(!drag||drag.id!==e.pointerId)return;
-  const d=drag;drag=null;
-  if(rafId){cancelAnimationFrame(rafId);rafId=0;}
-  if(pendingPoint){placeFloating(pendingPoint.x,pendingPoint.y,false,false);pendingPoint=null;}
-  if(d.moved){suppressClick=true;setTimeout(()=>{suppressClick=false;},350);}
+  const d=drag;
   const dx=e.clientX-d.x,dy=e.clientY-d.y;
-  if(d.floating){
-   if(d.moved)placeFloating(pos?.x??12,pos?.y??120,true,true);
-   else applyMode('normal');
-  }else if(d.expanded&&dy>55){applyMode('normal');}
-  else if(d.mini){
-   if(dx>65||dx< -65)applyMode('hidden');
-   else if(dy< -55)applyMode('expanded');
+  if(rafId){cancelAnimationFrame(rafId);rafId=0;}
+  if(pendingPoint&&mode==='floating'){placeFloating(pendingPoint.x,pendingPoint.y,false,false);}
+  pendingPoint=null;drag=null;dragBase=null;
+  releaseDragCapture(d.id);
+  if(d.moved){
+   suppressClick=true;
+   if(suppressTimer)clearTimeout(suppressTimer);
+   suppressTimer=setTimeout(()=>{suppressClick=false;suppressTimer=0;},500);
+   if(mode==='floating')placeFloating(pos?.x??12,pos?.y??120,true,true);
+  }else if(e.type==='pointerup'&&mode==='floating'){
+   setPlayerMode('normal');
   }
  }
+ // Register the pointer handlers exactly once for this player instance.
  card.addEventListener('pointerdown',startDrag);
  card.addEventListener('pointermove',moveDrag);
  card.addEventListener('pointerup',endDrag);
  card.addEventListener('pointercancel',endDrag);
- const audio=document.getElementById('player');
- window.addEventListener('resize',()=>{if(mode==='floating'&&pos)placeFloating(pos.x,pos.y,false);});
- if(mode==='floating'&&pos)placeFloating(pos.x,pos.y,false);
+ window.addEventListener('resize',()=>{if(mode==='floating'&&pos)placeFloating(pos.x,pos.y,false,false);});
+ if(mode==='floating'&&pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))placeFloating(pos.x,pos.y,false,false);
  restoreSavedMode();
 })();}catch(error){console.error("Mini player modes disabled:",error);}
 </script>
