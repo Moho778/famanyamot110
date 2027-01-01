@@ -1388,6 +1388,7 @@ function openDrawer(drawer){
  playerCard.classList.remove('player-expanded','player-floating','player-hidden');playerCard.classList.add('player-mini');
  drawers.forEach(item=>{item.classList.toggle('open',item===drawer);item.classList.toggle('active-page',item===drawer);item.setAttribute('aria-hidden',item===drawer?'false':'true');});
  setActiveNav(drawer===personalDrawer?'personalToggle':drawer===publicDrawer?'publicToggle':'adminToggle');
+ window.__setPlayerMode?.('normal');
  drawerBackdrop.classList.remove('open');document.getElementById('sideNav').classList.remove('mobile-open');
 }
 function closePlugins(){
@@ -1397,7 +1398,6 @@ function closePlugins(){
  playerCard.classList.remove('player-mini','player-expanded');
  document.body.classList.add('home-player');
  window.__setPlayerMode?.('normal');
- playerCard.classList.remove('player-mini','player-expanded','player-floating','player-hidden');
  document.body.classList.remove('has-player-dock','mini-player-hidden');
  document.getElementById('homePage').classList.add('active-page');
  setActiveNav('sideHome');
@@ -1846,6 +1846,8 @@ try{(()=>{
   if(card.classList.contains('player-mini')||card.classList.contains('player-expanded')||card.classList.contains('player-floating')||card.classList.contains('player-hidden'))setPlayerMode(mode,false);
  }
  window.__setPlayerMode=setPlayerMode;
+ // Observe only the page mode. Observing the player class as well caused this
+ // observer to react to the class changes it performs itself.
  const modeObserver=new MutationObserver(()=>{
   if(document.body.classList.contains('home-player')){
    if(mode!=='normal'){mode='normal';saveMode();}
@@ -1856,7 +1858,6 @@ try{(()=>{
   }
   if(canUseDock()&&card.classList.contains('player-mini')&&mode!=='normal')setPlayerMode(mode,false);
  });
- modeObserver.observe(card,{attributes:true,attributeFilter:['class']});
  modeObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
  if(expand)expand.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();setPlayerMode(mode==='expanded'?'normal':'expanded');},true);
  if(floatButton)floatButton.addEventListener('click',e=>{
