@@ -1405,7 +1405,6 @@ function closePlugins(){
  drawers.forEach(item=>{item.classList.remove('open','active-page');item.setAttribute('aria-hidden','true');});
  if(playerCard.parentElement!==homePlayerSlot)homePlayerSlot.append(playerCard);
  playerCard.classList.add('player-ready');
- playerCard.classList.remove('player-mini','player-expanded');
  document.body.classList.add('home-player');
  window.__setPlayerMode?.('normal');
  document.body.classList.remove('has-player-dock','mini-player-hidden');
