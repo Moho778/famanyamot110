@@ -26,6 +26,6 @@ class EmbeddedArtBitmapLoader(private val context: Context) : BitmapLoader {
 
     override fun loadBitmap(uri: Uri): ListenableFuture<Bitmap> =
         executor.submit(Callable<Bitmap> {
-            TagEditor.coverBitmap(context, uri, 512) ?: throw IllegalStateException("no embedded art")
+            TagEditor.coverBitmap(context, uri, 512) ?: loadBrandArtwork(context) ?: throw IllegalStateException("no artwork available")
         })
 }
