@@ -365,9 +365,30 @@ body.home-player #playerCard .volume-row{flex:0 0 auto;max-width:680px;width:100
  #playerCard.player-ready.player-mini{left:12px;right:12px;transform:none;width:min(680px,calc(100vw - 24px))}
 }
 
+
+/* First-launch welcome screen */
+#welcomeScreen{position:fixed;z-index:6000;inset:0;display:grid;place-items:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 35%,#34271b 0%,#1b1517 42%,#121011 78%);color:#F5EFE6;transition:opacity .28s ease,visibility .28s ease}
+#welcomeScreen.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.welcome-inner{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;text-align:center}
+.welcome-logo{width:116px;height:116px;object-fit:contain;border-radius:30px;margin-bottom:26px;filter:drop-shadow(0 12px 28px #0008)}
+.welcome-title{margin:0;color:#F5EFE6;font-size:30px;line-height:1.5;font-weight:800;letter-spacing:-.5px}
+.welcome-subtitle{margin:8px 0 34px;color:#B9AA98;font-size:13px;line-height:2}
+.welcome-enter{width:min(100%,260px);min-height:50px;border:0;border-radius:15px;background:#D4A853;color:#21190D;font-size:14px;font-weight:800;box-shadow:0 8px 24px #D4A85330;transition:transform .16s ease,filter .16s ease}
+.welcome-enter:active{transform:scale(.98);filter:brightness(.94)}
+.welcome-mark{width:42px;height:3px;margin:0 0 22px;border-radius:9px;background:#D4A853}
+@media(prefers-reduced-motion:reduce){#welcomeScreen,.welcome-enter{transition:none}}
 </style>
 </head>
 <body>
+<section id="welcomeScreen" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+ <div class="welcome-inner">
+  <img class="welcome-logo" src="./brand-art.webp?v=2" alt="نشان فمن یمت">
+  <span class="welcome-mark" aria-hidden="true"></span>
+  <h1 class="welcome-title" id="welcomeTitle">فمن یمت</h1>
+  <p class="welcome-subtitle">به محفل صوتی فمن یمت خوش آمدی</p>
+  <button class="welcome-enter" id="welcomeEnter" type="button">ورود به برنامه</button>
+ </div>
+</section>
 <header class="topbar">
  <div class="brand"><img src="./brand-art.webp?v=2" alt=""><div><div class="brand-title">فمن یمت</div></div></div>
  <div class="top-actions">
@@ -1667,6 +1688,23 @@ try{(()=>{
 </script>
 
 
+<script id="welcome-screen-controller-v1">
+(()=>{
+ const screen=document.getElementById('welcomeScreen');
+ const enter=document.getElementById('welcomeEnter');
+ if(!screen||!enter)return;
+ let alreadyEntered=false;
+ try{alreadyEntered=sessionStorage.getItem('faman-welcome-seen')==='1';}catch(_){}
+ const dismiss=()=>{
+  if(screen.classList.contains('is-leaving'))return;
+  try{sessionStorage.setItem('faman-welcome-seen','1');}catch(_){}
+  screen.classList.add('is-leaving');
+  window.setTimeout(()=>screen.remove(),320);
+ };
+ if(alreadyEntered)screen.remove();
+ else{enter.addEventListener('click',dismiss);enter.focus({preventScroll:true});}
+})();
+</script>
 </body>
 </html>
 
